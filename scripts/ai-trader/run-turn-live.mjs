@@ -10,6 +10,11 @@
  *          [--slug <slug>] [--persona <이름>] [--scans 2] [--skip-scan]
  * 사전: paper-trade(3041)·ai-trader(3042) 기동, dev 스택(3002 — 딥스캔), krchart(13100)
  *       news 소스는 naver-mainnews(:13020), finance는 dart-fs(:8088)
+ * 환경변수(모두 기본값 = pop-os 로컬 — prod 이전 대비 추출, 2026-11-30):
+ *   AITRADER_URL · PAPERTRADE_URL · DEEPSCAN_API · OPENGATEWAY_API_KEY (기존)
+ *   KRCHART_BASE_URL(기본 http://localhost:13100)
+ *   NEWS_BASE_URL(기본 http://pop-os.tailcff214.ts.net:13020)
+ *   FINANCE_BASE_URL(기본 http://localhost:8088)
  */
 
 import fs from "node:fs/promises";
@@ -27,12 +32,16 @@ const SCANS = Number(argOf("scans", "2"));
 const SKIP_SCAN = args.includes("--skip-scan");
 const SLUG_ARG = argOf("slug", null);
 
+const trimSlash = (u) => u.replace(/\/+$/, "");
 const AITRADER = process.env.AITRADER_URL ?? "http://localhost:3042";
 const PAPERTRADE = process.env.PAPERTRADE_URL ?? "http://localhost:3041";
 const DEEPSCAN_API = process.env.DEEPSCAN_API ?? "http://localhost:3002/api/deepscan";
-const API_NEWS = "http://pop-os.tailcff214.ts.net:13020/api/news?fresh=1";
-const API_FINANCE_RANK = "http://localhost:8088/api/scores/rank?top=30";
-const KRCHART_ANALYZE = (code) => `http://localhost:13100/api/analyze?symbol=${code}`;
+const KRCHART_BASE = trimSlash(process.env.KRCHART_BASE_URL ?? "http://localhost:13100");
+const NEWS_BASE = trimSlash(process.env.NEWS_BASE_URL ?? "http://pop-os.tailcff214.ts.net:13020");
+const FINANCE_BASE = trimSlash(process.env.FINANCE_BASE_URL ?? "http://localhost:8088");
+const API_NEWS = `${NEWS_BASE}/api/news?fresh=1`;
+const API_FINANCE_RANK = `${FINANCE_BASE}/api/scores/rank?top=30`;
+const KRCHART_ANALYZE = (code) => `${KRCHART_BASE}/api/analyze?symbol=${code}`;
 const UNIVERSE_PATH = path.resolve(__dirname, "..", "..", "src/lib/data/instrument-universe.json");
 
 const SRC = {
@@ -89,8 +98,8 @@ let priceOf = async () => null; // 코드 → 실행 시세
 
 if (SOURCE === "chart") {
   const [bull, bear] = await Promise.all([
-    j(`http://localhost:13100/api/screener?top=25&direction=bullish&sort=rank`, null, 150000),
-    j(`http://localhost:13100/api/screener?top=15&direction=bearish&sort=rank`, null, 150000),
+    j(`${KRCHART_BASE}/api/screener?top=25&direction=bullish&sort=rank`, null, 150000),
+    j(`${KRCHART_BASE}/api/screener?top=15&direction=bearish&sort=rank`, null, 150000),
   ]);
   const chartRows = [
     ...bull.results.map((r) => ({ ...r, side: "상승" })),
@@ -99,7 +108,8 @@ if (SOURCE === "chart") {
   sourceData = { chartRows };
   const byCode = new Map(chartRows.map((r) => [String(r.symbol), r]));
   for (const r of chartRows) if (!nameToCode.has(r.name)) nameToCode.set(r.name, String(r.symbol));
-  priceOf = async (code) => byCode.get(code)?.close ?? null;
+  // 보유 종목이 스크리너 상위 덤프에 없으면 krchart 종가로 폴백 — 가격 부재로 매도가 스킵되는 사고 방지(2026-11-27).
+  priceOf = async (code) => byCode.get(code)?.close ?? (await quoteClose(code));
   log(`차트 덤프: 상승 ${bull.results.length} + 하락 ${bear.results.length} (${bull.results[0]?.last_date ?? "?"} 기준)`);
 } else if (SOURCE === "news") {
   // 네이버 업스트림이 pageSize>20을 400으로 거부(2026-11-20 실측) — 20씩 3페이지로 50건 조립
@@ -180,8 +190,18 @@ for (const s of toScan) {
 
 // ---------------------------------------------------------------- 4. ⑤ 매매 결정 턴
 
+// 스캔 집합 전체의 실행 시세 — ⑤ 꼬리에 참고로 싣는다.
+// 뉴스 덤프엔 가격이 없어 캐릭터가 1주 가격을 모른 채 금액을 배정하다 고액주에서 unaffordable 로 죽는
+// 사고(2026-11-26/30 SK하이닉스·삼성전기·키움증권)를 막는다. 시세가 확보 안 된 종목은 알려주고 뺀다.
+const priceRows = [];
+for (const s of scanSet) {
+  const px = await priceOf(s.code);
+  if (px) priceRows.push({ code: s.code, name: s.name ?? "", priceKrw: px });
+}
+log(`실행 시세 확보 ${priceRows.length}/${scanSet.length}종목 (⑤ 꼬리에 참고로 첨부)`);
+
 const account = { cashKrw: acct0.cashKrw, valuationPct: null, lossStreak: null };
-const tail = buildDecisionTail({ interest, advices, account, memory: { lines: [] }, scanCodes: scanSet.map((s) => s.code), holdings });
+const tail = buildDecisionTail({ interest, advices, account, memory: { lines: [] }, scanCodes: scanSet.map((s) => s.code), holdings, prices: priceRows });
 const decision = await runDecisionTurn({ key, personaKey: PERSONA, dumpText: dump.text, tail });
 const dv = validateDecision(decision, scanSet.map((s) => s.code), holdings);
 log(`⑤ ok=${dv.ok} decisions=${(decision.parsed?.decisions ?? []).length} ${dv.problems.join("; ")}`);
