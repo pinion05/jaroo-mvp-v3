@@ -32,6 +32,9 @@ export const PERSONAS = {
 const GUARDRAIL_NOTICE = `
 [실행 규칙 — 시스템이 소유, 너는 바꿀 수 없다]
 - 매수 단가는 현재 시가로 고정된다. 너는 금액(amountKrw)만 말한다. 단가·수량 계산 금지.
+- '실행 시세' 목록에 있는 종목만 이번 턴에 체결된다.
+- 1주 가격이 현금과 같거나 크면 사지 마라 — 어떤 금액을 말해도 1주도 체결되지 않는다.
+- 매수 금액은 1주 가격보다 조금 크게 배정해라(수수료가 붙는다) — 정확히 1주 값만 배정하면 거절된다.
 - 현금을 초과하는 금액을 말하면 시스템이 살 수 있는 만큼으로 수량을 줄여 체결한다.
 - 팔 때는 전량(1.0) 또는 비율로 말한다. 보유하지 않은 종목은 팔 수 없다.
 - 매매는 네 판단에서만 발생한다. 자동 손절·익절 규칙은 존재하지 않는다.`;
@@ -112,13 +115,16 @@ export function renderAdviceBlock(a) {
   return lines.join("\n");
 }
 
-export function buildDecisionTail({ interest, advices, account, memory, scanCodes, holdings }) {
+export function buildDecisionTail({ interest, advices, account, memory, scanCodes, holdings, prices }) {
   const parts = [];
   const i = interest.parsed ?? {};
   parts.push(`[② 당신의 오늘 흥미 결과]\n${JSON.stringify(
     { 신규: i["신규"] ?? [], 재확인: i["재확인"] ?? [], 소멸: i["소멸"] ?? [] }, null, 0
   )}`);
   if (advices?.length) parts.push(`[④ 위원회 조언 — 스캔한 종목별]\n${advices.map(renderAdviceBlock).join("\n\n")}`);
+  if (prices?.length) {
+    parts.push(`[실행 시세 — 이번 체결가, 사실]\n${prices.map((p) => `- ${p.code} ${p.name}: ${won(p.priceKrw)}원/주`).join("\n")}`);
+  }
   const acc = [
     `[계좌 상황 — 사실, 참고만 한다]`,
     `현금 ${won(account.cashKrw)}원 · 보유 ${holdings.length}종목`,
