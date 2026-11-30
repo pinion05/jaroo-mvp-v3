@@ -10,6 +10,11 @@
  *          [--slug <slug>] [--persona <이름>] [--scans 2] [--skip-scan]
  * 사전: paper-trade(3041)·ai-trader(3042) 기동, dev 스택(3002 — 딥스캔), krchart(13100)
  *       news 소스는 naver-mainnews(:13020), finance는 dart-fs(:8088)
+ * 환경변수(모두 기본값 = pop-os 로컬 — prod 이전 대비 추출, 2026-11-30):
+ *   AITRADER_URL · PAPERTRADE_URL · DEEPSCAN_API · OPENGATEWAY_API_KEY (기존)
+ *   KRCHART_BASE_URL(기본 http://localhost:13100)
+ *   NEWS_BASE_URL(기본 http://pop-os.tailcff214.ts.net:13020)
+ *   FINANCE_BASE_URL(기본 http://localhost:8088)
  */
 
 import fs from "node:fs/promises";
@@ -27,12 +32,16 @@ const SCANS = Number(argOf("scans", "2"));
 const SKIP_SCAN = args.includes("--skip-scan");
 const SLUG_ARG = argOf("slug", null);
 
+const trimSlash = (u) => u.replace(/\/+$/, "");
 const AITRADER = process.env.AITRADER_URL ?? "http://localhost:3042";
 const PAPERTRADE = process.env.PAPERTRADE_URL ?? "http://localhost:3041";
 const DEEPSCAN_API = process.env.DEEPSCAN_API ?? "http://localhost:3002/api/deepscan";
-const API_NEWS = "http://pop-os.tailcff214.ts.net:13020/api/news?fresh=1";
-const API_FINANCE_RANK = "http://localhost:8088/api/scores/rank?top=30";
-const KRCHART_ANALYZE = (code) => `http://localhost:13100/api/analyze?symbol=${code}`;
+const KRCHART_BASE = trimSlash(process.env.KRCHART_BASE_URL ?? "http://localhost:13100");
+const NEWS_BASE = trimSlash(process.env.NEWS_BASE_URL ?? "http://pop-os.tailcff214.ts.net:13020");
+const FINANCE_BASE = trimSlash(process.env.FINANCE_BASE_URL ?? "http://localhost:8088");
+const API_NEWS = `${NEWS_BASE}/api/news?fresh=1`;
+const API_FINANCE_RANK = `${FINANCE_BASE}/api/scores/rank?top=30`;
+const KRCHART_ANALYZE = (code) => `${KRCHART_BASE}/api/analyze?symbol=${code}`;
 const UNIVERSE_PATH = path.resolve(__dirname, "..", "..", "src/lib/data/instrument-universe.json");
 
 const SRC = {
@@ -89,8 +98,8 @@ let priceOf = async () => null; // 코드 → 실행 시세
 
 if (SOURCE === "chart") {
   const [bull, bear] = await Promise.all([
-    j(`http://localhost:13100/api/screener?top=25&direction=bullish&sort=rank`, null, 150000),
-    j(`http://localhost:13100/api/screener?top=15&direction=bearish&sort=rank`, null, 150000),
+    j(`${KRCHART_BASE}/api/screener?top=25&direction=bullish&sort=rank`, null, 150000),
+    j(`${KRCHART_BASE}/api/screener?top=15&direction=bearish&sort=rank`, null, 150000),
   ]);
   const chartRows = [
     ...bull.results.map((r) => ({ ...r, side: "상승" })),
