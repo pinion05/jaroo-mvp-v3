@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { History, House, ScanLine, UserRound, Waypoints } from 'lucide-react'
+import { BotMessageSquare, History, House, ScanLine, UserRound, Waypoints } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -26,6 +26,7 @@ type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   { href: '/home', label: '홈', icon: House, activePrefixes: ['/home'] },
   { href: '/mypage/watchlist', label: '워치', icon: Waypoints, activePrefixes: ['/mypage/watchlist'] },
+  { href: '/ai-trader/ledger', label: 'AI 트레이더', icon: BotMessageSquare, activePrefixes: ['/ai-trader'] },
   { href: '/screenshot', label: '스캔', icon: ScanLine, activePrefixes: ['/screenshot', '/ocr', '/merge'], emphasized: true },
   { href: '/mypage/history', label: '기록', icon: History, activePrefixes: ['/mypage/history'] },
   { href: '/mypage', label: '마이', icon: UserRound, activePrefixes: ['/mypage'] },

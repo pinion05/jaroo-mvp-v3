@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BookOpen, ChevronDown, CircleDollarSign, RefreshCw } from 'lucide-react'
+import { BookOpen, ChevronDown, CircleDollarSign, MessageCircle, RefreshCw } from 'lucide-react'
 
 import { JarooShell } from '@/components/jaroo-shell'
 import { Badge } from '@/components/ui/badge'
@@ -65,12 +65,69 @@ type Trader = {
   account?: Account | null
   positions?: Position[]
   judgments?: Judgment[]
+  /** 캐릭터 상태 메시지 — 실행 환경이 하루 1회 생성해 원장 스냅샷에 실린다(유저별 LLM 호출 없음) */
+  statusMessage?: { text?: string | null; at?: string | null; fallback?: boolean | null } | null
 }
 
 type LedgerPayload = { traders: Trader[]; generatedAt: string }
 
-/** 접힌 상태로 보여주는 판단 건수 — 나머지는 '더 보기'로 펼친다 */
+/** 접힌 상태로 보여주는 하루(일기 단락) 수 — 나머지는 '이전 기록 더 보기' */
 const JUDGMENT_PREVIEW = 8
+
+/** 판단 로그를 KST 날짜별로 묶는다 — 일기 단락. 키는 '2026-11-30' 형태(내림차순 정렬). */
+const kstDateOf = (j: Judgment): string =>
+  (j.at ?? j.loopAt ?? '')
+    ? new Date((j.at ?? j.loopAt) as string).toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' })
+    : ''
+
+type DayGroup = {
+  date: string
+  weekday: string
+  items: Array<{ judgment: Judgment; index: number }>
+  filledBuys: number
+  filledSells: number
+  holds: number
+  failed: number
+}
+
+function groupJudgmentsByDay(judgments: Judgment[]): DayGroup[] {
+  const byDate = new Map<string, DayGroup>()
+  for (const [index, judgment] of judgments.entries()) {
+    const date = kstDateOf(judgment)
+    if (!date) continue
+    let group = byDate.get(date)
+    if (!group) {
+      const weekday = new Date(`${date}T12:00:00+09:00`).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', weekday: 'long' })
+      group = { date, weekday, items: [], filledBuys: 0, filledSells: 0, holds: 0, failed: 0 }
+      byDate.set(date, group)
+    }
+    group.items.push({ judgment, index })
+    const ord = orderOf(judgment)
+    if (judgment.decision === 'hold') group.holds += 1
+    else if (ord.orderStatus === 'filled') {
+      if (judgment.decision === 'buy') group.filledBuys += 1
+      else group.filledSells += 1
+    } else group.failed += 1
+  }
+  return [...byDate.values()].sort((a, b) => (a.date < b.date ? 1 : -1))
+}
+
+/** 하루 요약줄 — 펼쳤을 때 보이는 매매 건수 (접힌 헤더에는 나오지 않는다) */
+function daySummaryLine(group: DayGroup): string {
+  const parts: string[] = []
+  if (group.filledBuys > 0) parts.push(`매수 ${group.filledBuys}`)
+  if (group.filledSells > 0) parts.push(`매도 ${group.filledSells}`)
+  if (group.holds > 0) parts.push(`관망 ${group.holds}`)
+  if (group.failed > 0) parts.push(`미체결 ${group.failed}`)
+  return parts.length > 0 ? parts.join(' · ') : '기록 없음'
+}
+
+/** 하루 대표 서사(접힌 일기 문장) — 체결 건 우선, 없으면 첫 판단 서사 */
+function dayHeadlineRationale(group: DayGroup): string | null {
+  const filled = group.items.find(({ judgment }) => orderOf(judgment).orderStatus === 'filled' && judgment.rationale)
+  const first = group.items.find(({ judgment }) => judgment.rationale)
+  return (filled ?? first)?.judgment.rationale ?? null
+}
 
 // ---------------------------------------------------------------- 현재가 기반 평가손익
 // 시세는 홈 화면과 같은 프록시(/api/quotes/current → crawler → 네이버 금융)를 쓴다.
@@ -212,6 +269,14 @@ export default function AiTraderLedgerPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  // 날짜별 일기 단락 — 데이터가 로드될 때마다 한 번 묶는다(렌더마다 재계산하지 않게 useMemo)
+  const dayGroupsBySlug = useMemo(() => {
+    const map: Record<string, DayGroup[]> = {}
+    for (const trader of data?.traders ?? []) {
+      map[trader.slug] = groupJudgmentsByDay(trader.judgments ?? [])
+    }
+    return map
+  }, [data])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -349,7 +414,12 @@ export default function AiTraderLedgerPage() {
             const a = t.account
             const judgments = t.judgments ?? []
             const isExpanded = Boolean(expanded[t.slug])
-            const hiddenCount = judgments.length - JUDGMENT_PREVIEW
+            const dayGroups = dayGroupsBySlug[t.slug] ?? []
+            const visibleDayCount = isExpanded ? dayGroups.length : Math.min(dayGroups.length, JUDGMENT_PREVIEW)
+            const visibleJudgments = isExpanded
+              ? judgments.length
+              : dayGroups.slice(0, visibleDayCount).reduce((sum, g) => sum + g.items.length, 0)
+            const hiddenCount = judgments.length - visibleJudgments
             // 현재가 기반 평가 — 시세가 아직 없으면 평단가로 계산(로딩 중엔 '…')
             const valuation = evaluatePositions(t.positions ?? [], quotes)
             const equityKrw = a ? a.cashKrw + valuation.valueKrw : null
@@ -365,6 +435,18 @@ export default function AiTraderLedgerPage() {
                     <span className="w-full text-[12.5px] leading-5 text-[#6E7D91]">목표: {t.narrativeGoal}</span>
                   ) : null}
                 </div>
+
+                {t.statusMessage?.text ? (
+                  <div className="flex items-start gap-2 border-b border-[#EFF1F4] bg-[#F7F9FC] px-4 py-3">
+                    <MessageCircle className="mt-0.5 size-4 shrink-0 text-[#185FA5]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13.5px] leading-[1.6] text-[#0F1419]">{t.statusMessage.text}</p>
+                      <p className="mt-1 text-[12px] text-[#6E7D91]">
+                        {t.statusMessage.at ? `${atKst({ at: t.statusMessage.at })} · ` : ''}최근 거래·실적 기준
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
 
                 <div className="space-y-5 px-4 py-4">
                   <div>
@@ -452,70 +534,100 @@ export default function AiTraderLedgerPage() {
 
                   <div>
                     <p className="mb-2 flex flex-wrap items-center gap-x-1.5 text-[12px] font-bold tracking-wide text-[#6E7D91]">
-                      <BookOpen className="size-3.5" /> 거래 판단 기록 <span className="font-normal">(최근 {judgments.length}건)</span>
+                      <BookOpen className="size-3.5" /> 거래 일지 <span className="font-normal">(최근 {judgments.length}건)</span>
                     </p>
                     {judgments.length === 0 ? (
                       <p className="text-[13px] text-[#6E7D91]">아직 판단 기록이 없습니다 — 첫 턴을 돌리면 채워집니다.</p>
                     ) : (
-                      <>
-                        <ol className="space-y-2">
-                          {judgments.map((j, idx) => {
-                            const ord = orderOf(j)
-                            const collapsed = !isExpanded && idx >= JUDGMENT_PREVIEW
-                            const quantityText =
-                              j.quantity != null && j.priceKrw != null ? `${j.quantity}주 @ ${won(j.priceKrw)}` : null
-                            return (
-                              <li
-                                key={j.logId ?? idx}
-                                className={cn('rounded-[10px] border border-[#EFF1F4] px-3.5 py-3', collapsed && 'hidden')}
+                      <div className="space-y-3">
+                        {dayGroups.slice(0, visibleDayCount).map((group) => {
+                          const dayKey = `${t.slug}:${group.date}`
+                          const dayOpen = Boolean(expanded[dayKey])
+                          return (
+                            <div key={group.date} className="overflow-hidden rounded-[12px] border border-[#EFF1F4]">
+                              <button
+                                type='button'
+                                onClick={() => setExpanded((prev) => ({ ...prev, [dayKey]: !prev[dayKey] }))}
+                                aria-expanded={dayOpen}
+                                className='w-full bg-[#F7F9FC] px-3.5 py-3 text-left'
                               >
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                  <DecisionBadge decision={j.decision} />
-                                  <span className="min-w-0 text-[14.5px] font-bold text-[#0F1419]">
-                                    {j.symbolName ? (
-                                      <>
-                                        <span className="break-keep">{j.symbolName}</span>
-                                        <span className="ml-1.5 font-mono text-[12px] font-normal text-[#6E7D91]">{j.symbol}</span>
-                                      </>
-                                    ) : (
-                                      j.symbol ?? '–'
-                                    )}
+                                <span className="flex items-center gap-x-2">
+                                  <span className="text-[14px] font-bold tabular-nums text-[#0F1419]">{group.date.slice(5).replace('-', '. ')}</span>
+                                  <span className="text-[12.5px] text-[#6E7D91]">{group.weekday}</span>
+                                  <span className="ml-auto flex items-center gap-1 text-[12.5px] font-semibold text-[#185FA5]">
+                                    {dayOpen ? '접기' : '자세히 보기'}
+                                    <ChevronDown className={cn('size-4 transition-transform', dayOpen && 'rotate-180')} />
                                   </span>
-                                  <span className="ml-auto whitespace-nowrap text-[12px] tabular-nums text-[#6E7D91]">{atKst(j)}</span>
-                                </div>
-                                {j.rationale ? (
-                                  <p className="mt-1.5 text-[14px] leading-[1.65] text-[#374151] [overflow-wrap:anywhere]">{j.rationale}</p>
+                                </span>
+                                {/* 간단 일기 — 하루 대표 서사 한 줄. 매매 건수는 펼쳤을 때만 나온다. */}
+                                {dayHeadlineRationale(group) ? (
+                                  <span className="mt-1.5 block text-[13px] leading-[1.55] text-[#374151] line-clamp-2">
+                                    {dayHeadlineRationale(group)}
+                                  </span>
                                 ) : null}
-                                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                                  {quantityText ? (
-                                    <span className="whitespace-nowrap tabular-nums text-[12.5px] text-[#5A6473]">{quantityText}</span>
-                                  ) : null}
-                                  <OrderStatus decision={j.decision} orderStatus={ord.orderStatus} errorMessage={ord.errorMessage} />
-                                  {j.reasonCode ? (
-                                    <span className="rounded-[5px] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[12px] text-[#5A6473]">
-                                      {j.reasonCode}
-                                    </span>
-                                  ) : null}
-                                  {ord.errorMessage ? (
-                                    <span className="w-full text-[12.5px] leading-5 text-[#854F0B]">{orderErrorLabel(ord.errorMessage)}</span>
-                                  ) : null}
+                              </button>
+                              {dayOpen ? (
+                                <div className="space-y-2 px-3 py-3">
+                                  <p className="px-0.5 text-[12.5px] font-semibold tabular-nums text-[#6E7D91]">
+                                    {daySummaryLine(group)}
+                                  </p>
+                                  {group.items.map(({ judgment: j }) => {
+                                    const ord = orderOf(j)
+                                    const quantityText =
+                                      j.quantity != null && j.priceKrw != null ? `${j.quantity}주 @ ${won(j.priceKrw)}` : null
+                                    return (
+                                      <div key={j.logId} className="rounded-[10px] border border-[#EFF1F4] px-3.5 py-3">
+                                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                          <DecisionBadge decision={j.decision} />
+                                          <span className="min-w-0 text-[14.5px] font-bold text-[#0F1419]">
+                                            {j.symbolName ? (
+                                              <>
+                                                <span className="break-keep">{j.symbolName}</span>
+                                                <span className="ml-1.5 font-mono text-[12px] font-normal text-[#6E7D91]">{j.symbol}</span>
+                                              </>
+                                            ) : (
+                                              j.symbol ?? '–'
+                                            )}
+                                          </span>
+                                          <span className="ml-auto whitespace-nowrap text-[12px] tabular-nums text-[#6E7D91]">{atKst(j)}</span>
+                                        </div>
+                                        {j.rationale ? (
+                                          <p className="mt-1.5 text-[14px] leading-[1.65] text-[#374151] [overflow-wrap:anywhere]">{j.rationale}</p>
+                                        ) : null}
+                                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                          {quantityText ? (
+                                            <span className="whitespace-nowrap tabular-nums text-[12.5px] text-[#5A6473]">{quantityText}</span>
+                                          ) : null}
+                                          <OrderStatus decision={j.decision} orderStatus={ord.orderStatus} errorMessage={ord.errorMessage} />
+                                          {j.reasonCode ? (
+                                            <span className="rounded-[5px] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[12px] text-[#5A6473]">
+                                              {j.reasonCode}
+                                            </span>
+                                          ) : null}
+                                          {ord.errorMessage ? (
+                                            <span className="w-full text-[12.5px] leading-5 text-[#854F0B]">{orderErrorLabel(ord.errorMessage)}</span>
+                                          ) : null}
+                                        </div>
+                                      </div>
+                                    )
+                                  })}
                                 </div>
-                              </li>
-                            )
-                          })}
-                        </ol>
+                              ) : null}
+                            </div>
+                          )
+                        })}
                         {hiddenCount > 0 ? (
                           <button
                             type='button'
                             onClick={() => setExpanded((prev) => ({ ...prev, [t.slug]: !prev[t.slug] }))}
                             aria-expanded={isExpanded}
-                            className='mt-2 flex w-full items-center justify-center gap-1 rounded-[10px] border border-[#D5D8DD] bg-white px-3 py-2.5 text-[13px] font-semibold text-[#0F1419]'
+                            className='flex w-full items-center justify-center gap-1 rounded-[10px] border border-[#D5D8DD] bg-white px-3 py-2.5 text-[13px] font-semibold text-[#0F1419]'
                           >
                             <ChevronDown className={cn('size-3.5 transition-transform', isExpanded && 'rotate-180')} />
-                            {isExpanded ? '접기' : `더 보기 · 남은 ${hiddenCount}건`}
+                            {isExpanded ? '접기' : `이전 기록 더 보기 · ${hiddenCount}건`}
                           </button>
                         ) : null}
-                      </>
+                      </div>
                     )}
                   </div>
                 </div>
