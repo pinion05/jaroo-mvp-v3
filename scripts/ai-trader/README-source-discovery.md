@@ -1,5 +1,47 @@
 # 소스별 AI 트레이더 발굴 파이프라인 (issue #369 멀티소스 v1)
 
+## 소스 레지스트리 (v3 — `sources.mjs`, #394·#395)
+
+**소스 정의는 `scripts/ai-trader/sources.mjs` 하나다.** 라이브 러너(`run-turn-live.mjs`)·덤프 빌더
+(`dump-builder.mjs`)·흥미 지시문(`turns.mjs`)·일일 스크립트의 소스 목록이 모두 여기를 본다.
+그전에는 소스가 일곱 곳에 흩어져 있었고, 마지막 `else` 분기가 재무 전용이라 새 소스의 fetch 분기를
+빠뜨리면 재무 데이터를 다른 이름으로 내보내는 일이 에러 없이 일어났다(2026-12-01 조사).
+
+| 키 | 캐릭터(label·slug) | 소스 | fetch (전부 krchart `/api/screener` 계열은 `KRCHART_BASE_URL`) |
+|---|---|---|---|
+| `chart` | 차트콕 · `chart-cok` | 차트 패턴 점수 상위 | `?top=25&direction=bullish&sort=rank` + `top=15&direction=bearish` |
+| `news` | 뉴스콕 · `news-cok` | 네이버 메인뉴스 50건 | `NEWS_BASE_URL/api/news?fresh=1&limit=20&page=1..3` |
+| `finance` | 재무콕 · `finance-cok` | 재무 스코어 상위 30 | `FINANCE_BASE_URL/api/scores/rank?top=30` |
+| `volume` | 거래량콕 · `volume-cok` | 평소(20일 평균) 거래량의 **배율 순** | `?top=30&sort=volume&min_vr=5&min_value=300` (krchart#1) |
+| `drop` | 급락콕 · `drop-cok` | **전일 대비 급락폭 순** | `?top=30&sort=change_asc&max_change=-5&min_value=300` (krchart#1) |
+
+- 거래량·급락 덤프의 각 행: `거래량 배율 vr20배 · 평균 초과 N일 연속 · 전일 ±x% · 거래대금 · 종가 · 추세 · 대표 패턴`.
+  `vr20` = 최근 봉 거래량 ÷ 직전 20봉 평균(krchart#1). 기준은 2026-12-01 전종목 실측 — 배율 5배 이상·
+  거래대금 3억 이상 54종목, −5% 이하·3억 이상은 날마다 다르다(`sources.mjs` 의 `VOLUME_PARAMS`·`DROP_PARAMS`).
+- **응답 가드**: 구버전 krchart는 모르는 정렬·필터를 에러 없이 무시한다. fetch 는 `vr20`·`vol_streak`·
+  `change_pct` 조건을 검사해 어긋나면 **throw** 한다("krchart#1 배포·재스캔 필요") — 엉뚱한 기본 랭킹이
+  조용히 들어가는 사고를 막는다.
+- 장중 스캔이면 `vr20` 이 낮게 나온다(최근 봉 미완성). 일일 스크립트는 16:10 장후 스캔 반영을 기다린 뒤 돈다.
+
+### 새 소스 추가 — 세 곳만
+
+1. `scripts/ai-trader/sources.mjs` 의 `SOURCES` 에 항목 추가(`key·label·slug·unit·dataKey·evidenceLabel·
+   serialize·count·evidence·fetch`)
+2. `scripts/ai-trader/turns.mjs` 의 `PERSONAS` 에 `${label}` 카드 1장(`source` 는 그 키)
+3. `packages/ai-trader/src/characters.ts` 에 slug·displayName 시드 1항목 → **ai-trader 재시작**(시드는 기동 시에만 INSERT)
+
+`test/sources.test.mjs`(삼자 일치)와 `test:ai-trader` 가 셋이 맞는지 검증한다. 일일 스크립트의 소스 목록은
+`node scripts/ai-trader/sources.mjs` 에서 파생되므로 손대지 않는다. 모르는 `--source` 는 후보를 나열하며 throw 한다.
+
+```bash
+node scripts/ai-trader/sources.mjs            # chart news finance volume drop
+node scripts/ai-trader/sources.mjs --labels   # chart=차트콕 …
+node scripts/ai-trader/run-turn-live.mjs --source volume
+```
+
+> `discovery.mjs`·`run-pipeline.mjs`(아래 v1/v2 데모 경로, 웹 3002 필요)는 레지스트리를 쓰지 않는 **레거시**다.
+> 차트·뉴스·재무 세 소스만 알고, 거래량·급락은 모른다. 라이브 일일 턴은 `run-turn-live.mjs` 경로만 쓴다.
+
 ## v2 덤프 빌더 (2.5a — [시안 v2](../../docs/superpowers/specs/2026-11-19-ai-trader-multiturn-loop-design.md) §4)
 
 `dump-builder.mjs`는 ②흥미 선정 턴과 ⑤매매 결정 턴이 **바이트 단위로 공유하는** 반고정층
@@ -75,7 +117,11 @@ node scripts/ai-trader/run-pipeline.mjs                      # 기존 세트(소
 
 ## 구현 메모
 
-- `discovery.mjs` — 소스 어댑터(news/chart/finance) × 캐릭터 프롬프트. jaroo_characters.js와
+- **`sources.mjs` — 소스 레지스트리(v3).** 소스별 정의와 라이브 fetch 어댑터·HTTP 헬퍼(`j`)·krchart 종가
+  캐시(`quoteClose`)가 여기 있다. `run-turn-live.mjs` 에는 소스 분기가 없다 — `SRC.fetch()` 한 번으로
+  `{ sourceData, nameToCode, priceOf, log }` 을 받는다. `dump-builder.mjs` 의 직렬화·카운트·증거도 여기를 본다
+  (`serializeNewsBlock` 등 세 export 는 호환용 재export).
+- `discovery.mjs` — (레거시 v1) 소스 어댑터(news/chart/finance) × 캐릭터 프롬프트. jaroo_characters.js와
   같은 기계(system 고정 + 후보 블록 + 꼬리 캐릭터 지시). 차트/재무 픽의 `"이름(코드·시장)"` 통째
   반환에 대비해 3단계(정확명→괄호 제거→코드 추출) 매칭으로 코드를 확정한다.
 - 재무 소스는 `/api/scores/rank` 실패 시 `/tmp/all_scores.tsv` 스냅샷으로 폴백한다(휘발성 — API가 정규 경로).
