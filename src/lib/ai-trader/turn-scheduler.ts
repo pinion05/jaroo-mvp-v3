@@ -11,7 +11,10 @@
 // 환경변수(모두 기본값 있음 — dev 스택에서도 동작):
 //   AI_TRADER_TURN_HOUR_KST(기본 16) · AI_TRADER_TURN_MINUTE_KST(기본 45)
 //   JAROO_DISABLE_AI_TRADER_SCHEDULER  '1'이면 상시 스케줄러 비활성화(tick 라우트는 동작)
-//   AI_TRADER_URL(3042) · PAPER_TRADE_URL(3041) · KRCHART_BASE_URL(13100)
+//   AITRADER_URL(3042) · PAPER_TRADE_URL(3041) · KRCHART_BASE_URL(13100) · NEWS_BASE_URL · FINANCE_BASE_URL
+//     — 러너(run-turn-live.mjs)·호스트 스크립트와 같은 이름. 사이드카 주소 하나로 턴과 저널이 같은 원장을 봐야 한다.
+//     (AI_TRADER_URL 도 하위호환으로 받지만 혼용 금지 — 2026-12-01 사고: 테스트가 AITRADER_URL 로 스크래치를
+//      지정했는데 스케줄러가 AI_TRADER_URL 만 읽어 실제 저널에 허위 기록이 쓰였다.)
 //   AI_TRADER_DEEPSCAN_API  ④딥스캔 엔드포인트. 기본 웹 /api/deepscan(dev 무과금).
 //     prod는 과금 게이트(401)를 피하려 크롤러 canonical 직통을 설정한다:
 //     http://127.0.0.1:3040/api/source/wisereport-fnguide-krx-polygon-fmp-deepscan-package/deepscan/canonical
@@ -109,7 +112,7 @@ type RunnerEnv = {
 function resolveRunnerEnv(): RunnerEnv {
   const webPort = process.env.PORT ?? '3000'
   return {
-    aiTraderUrl: trimTrailingSlash(process.env.AI_TRADER_URL ?? 'http://127.0.0.1:3042'),
+    aiTraderUrl: trimTrailingSlash(process.env.AITRADER_URL ?? process.env.AI_TRADER_URL ?? 'http://127.0.0.1:3042'),
     paperTradeUrl: trimTrailingSlash(process.env.PAPER_TRADE_URL ?? 'http://127.0.0.1:3041'),
     deepScanApi: process.env.AI_TRADER_DEEPSCAN_API ?? `http://127.0.0.1:${webPort}/api/deepscan`,
     krchartBaseUrl: trimTrailingSlash(process.env.KRCHART_BASE_URL ?? 'http://127.0.0.1:13100'),
