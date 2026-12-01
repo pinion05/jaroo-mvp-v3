@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BookOpen, ChevronDown, CircleDollarSign, RefreshCw } from 'lucide-react'
 
 import { JarooShell } from '@/components/jaroo-shell'
@@ -59,6 +59,8 @@ type Trader = {
   temperament?: string | null
   narrativeGoal?: string | null
   principles?: string[]
+  /** 초기 자금 — 총수익률 분모 */
+  initialCashKrw?: number | null
   accountId?: string | null
   account?: Account | null
   positions?: Position[]
@@ -69,6 +71,94 @@ type LedgerPayload = { traders: Trader[]; generatedAt: string }
 
 /** 접힌 상태로 보여주는 판단 건수 — 나머지는 '더 보기'로 펼친다 */
 const JUDGMENT_PREVIEW = 8
+
+// ---------------------------------------------------------------- 현재가 기반 평가손익
+// 시세는 홈 화면과 같은 프록시(/api/quotes/current → crawler → 네이버 금융)를 쓴다.
+// 장중(평일 09:00~15:30 KST)엔 15초마다 자동 갱신, 장 밖에는 종가를 1회만 조회한다.
+// 원장 스냅샷은 하루 1회 동기화되지만 평가손익은 보유 수량×평단(스냅샷) × 현재가(실시간)라서 프론트에서 바로 계산된다.
+
+type CurrentQuote = { code?: string | null; price?: number | null; asOf?: string | null; status?: string | null }
+type QuoteMap = Record<string, CurrentQuote>
+
+const QUOTES_POLL_MS = 15_000
+const QUOTES_FETCH_TIMEOUT_MS = 12_000
+/** 장중인데 시세가 이보다 오래됐으면 '지연'으로 표시한다 (휴장·소스 장애) */
+const QUOTE_STALE_MS = 5 * 60_000
+
+const kstParts = (date: Date) =>
+  Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Seoul',
+      weekday: 'short',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  )
+
+function isKrxMarketOpen(now = new Date()): boolean {
+  const parts = kstParts(now)
+  if (parts.weekday === 'Sat' || parts.weekday === 'Sun') return false
+  const hour = Number(parts.hour) % 24
+  const minutes = hour * 60 + Number(parts.minute)
+  return minutes >= 9 * 60 && minutes <= 15 * 60 + 30
+}
+
+const clockKst = (iso: string, withSeconds = true) => {
+  const parts = kstParts(new Date(iso))
+  const time = `${parts.hour}:${parts.minute}${withSeconds ? `:${parts.second}` : ''}`
+  return withSeconds ? time : `${parts.month}. ${parts.day}. ${time}`
+}
+
+/** 평가액·평가손익 — 시세가 없는 종목은 평단가로 대체하고 그 수를 알린다(손익 0으로 계산). */
+function evaluatePositions(positions: Position[], quotes: QuoteMap) {
+  const acc = { valueKrw: 0, basisKrw: 0, missingQuotes: 0 }
+  for (const p of positions) {
+    const price = quotes[p.symbol]?.price
+    const current = typeof price === 'number' && price > 0 ? price : null
+    if (current === null) acc.missingQuotes += 1
+    acc.valueKrw += p.quantity * (current ?? p.avgPriceKrw)
+    acc.basisKrw += p.quantity * p.avgPriceKrw
+  }
+  return { ...acc, unrealizedKrw: acc.valueKrw - acc.basisKrw }
+}
+
+const signedWon = (n: number) => `${n >= 0 ? '+' : '-'}${won(Math.abs(n))}`
+const signedPct = (ratio: number | null) => (ratio == null ? '' : `${ratio >= 0 ? '+' : '-'}${(Math.abs(ratio) * 100).toFixed(2)}%`)
+const pnlTone = (n: number) =>
+  n > 0 ? 'text-[color:var(--jaroo-profit)]' : n < 0 ? 'text-[color:var(--jaroo-loss)]' : 'text-[#0F1419]'
+
+/** 계좌 블록 머리의 시세 상태 — 실시간 / 종가 / 지연 / 불가 */
+function QuoteStatus({ asOf, loadedAt, failed, hasPositions }: { asOf: string | null; loadedAt: number | null; failed: boolean; hasPositions: boolean }) {
+  if (!hasPositions) return null
+  if (failed) {
+    return <span className="text-[12px] font-semibold text-[#854F0B]">시세 불가</span>
+  }
+  if (!asOf || loadedAt === null) {
+    return <span className="text-[12px] text-[#6E7D91]">현재가 불러오는 중…</span>
+  }
+  const stale = loadedAt - new Date(asOf).getTime() > QUOTE_STALE_MS
+  const live = isKrxMarketOpen(new Date(loadedAt)) && !stale
+  return (
+    <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#6E7D91]">
+      <span className={cn('size-1.5 rounded-full', live ? 'bg-[#15803D]' : 'bg-[#B4BCC8]')} />
+      {live ? (
+        <>실시간 · <span className="tabular-nums">{clockKst(asOf)}</span></>
+      ) : stale ? (
+        <>시세 지연 · <span className="tabular-nums">{clockKst(asOf, false)}</span></>
+      ) : (
+        <>
+          종가 · <span className="tabular-nums">{clockKst(asOf, false)}</span>
+        </>
+      )}
+    </span>
+  )
+}
 
 const won = (n?: number | null) =>
   n == null ? '–' : `${Math.round(n).toLocaleString('ko-KR')}원`
@@ -146,6 +236,66 @@ export default function AiTraderLedgerPage() {
     void load()
   }, [load])
 
+  // ---------------------------------------------------------------- 현재가 조회 (평가손익용)
+  const [quotes, setQuotes] = useState<QuoteMap>({})
+  const [quotesAsOf, setQuotesAsOf] = useState<string | null>(null)
+  const [quotesLoadedAt, setQuotesLoadedAt] = useState<number | null>(null)
+  const [quotesFailed, setQuotesFailed] = useState(false)
+
+  const quoteSymbols = useMemo(
+    () => [...new Set((data?.traders ?? []).flatMap((t) => (t.positions ?? []).map((p) => p.symbol)))],
+    [data],
+  )
+
+  const loadQuotes = useCallback(
+    async (signal?: AbortSignal) => {
+      if (quoteSymbols.length === 0) return
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), QUOTES_FETCH_TIMEOUT_MS)
+      signal?.addEventListener('abort', () => controller.abort(), { once: true })
+      try {
+        const res = await fetch(`/api/quotes/current?codes=${quoteSymbols.join(',')}`, { cache: 'no-store', signal: controller.signal })
+        const body = await res.json()
+        const items = (body?.data?.items ?? []) as CurrentQuote[]
+        const ok = items.filter((item) => item.status === 'ok' && typeof item.price === 'number' && item.code)
+        if (ok.length === 0) throw new Error('현재가 응답 없음')
+        setQuotes(Object.fromEntries(ok.map((item) => [item.code as string, item])))
+        // 기준 시각은 응답 중 가장 늦은 asOf — 장 마감 후에는 종가 시각이 그대로 보인다
+        const asOfList = ok.map((item) => item.asOf ?? '').filter(Boolean).sort()
+        setQuotesAsOf(asOfList[asOfList.length - 1] ?? null)
+        setQuotesLoadedAt(Date.now())
+        setQuotesFailed(false)
+      } catch {
+        if (!signal?.aborted) setQuotesFailed(true)
+      } finally {
+        clearTimeout(timer)
+      }
+    },
+    [quoteSymbols],
+  )
+
+  useEffect(() => {
+    if (quoteSymbols.length === 0) return
+    const controller = new AbortController()
+    void loadQuotes(controller.signal)
+    if (!isKrxMarketOpen()) return () => controller.abort() // 장 밖: 종가 1회만
+    const timer = setInterval(() => {
+      if (!isKrxMarketOpen()) {
+        clearInterval(timer) // 15:30 장 마감 — 마지막 종가를 한 번 더 받고 멈춘다
+        void loadQuotes(controller.signal)
+        return
+      }
+      if (document.visibilityState === 'visible') void loadQuotes(controller.signal)
+    }, QUOTES_POLL_MS)
+    return () => {
+      controller.abort()
+      clearInterval(timer)
+    }
+  }, [quoteSymbols, loadQuotes])
+
+  const quotesReady = quotesLoadedAt !== null
+  const hasPositions = quoteSymbols.length > 0
+
   const basisLabel = data ? atKst({ at: data.generatedAt }) : ''
 
   return (
@@ -161,7 +311,10 @@ export default function AiTraderLedgerPage() {
       action={
         <button
           type='button'
-          onClick={() => void load()}
+          onClick={() => {
+            void load()
+            void loadQuotes()
+          }}
           className='flex items-center gap-1.5 rounded-full border border-[#D5D8DD] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#0F1419] transition-colors hover:bg-[#F0F1F3]'
         >
           <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} /> 새로고침
@@ -171,6 +324,8 @@ export default function AiTraderLedgerPage() {
       <div className='mx-auto max-w-5xl'>
         <p className='mb-4 text-[12.5px] leading-5 text-[#6E7D91]'>
           판단은 캐릭터(LLM), 숫자는 원장이 진실입니다. 가상 자금 100만원으로 하는 모의투자 기록이에요.
+          <br />
+          평가손익은 보유 종목의 현재가 기준이에요 — 장중에는 실시간, 장 마감 후에는 종가로 계산합니다.
         </p>
 
         {error ? (
@@ -195,6 +350,11 @@ export default function AiTraderLedgerPage() {
             const judgments = t.judgments ?? []
             const isExpanded = Boolean(expanded[t.slug])
             const hiddenCount = judgments.length - JUDGMENT_PREVIEW
+            // 현재가 기반 평가 — 시세가 아직 없으면 평단가로 계산(로딩 중엔 '…')
+            const valuation = evaluatePositions(t.positions ?? [], quotes)
+            const equityKrw = a ? a.cashKrw + valuation.valueKrw : null
+            const totalReturn = equityKrw != null && t.initialCashKrw ? equityKrw / t.initialCashKrw - 1 : null
+            const unrealizedPct = valuation.basisKrw > 0 ? valuation.unrealizedKrw / valuation.basisKrw : null
             return (
               <section key={t.slug} className="overflow-hidden rounded-[16px] border border-[#E8EAEE] bg-white">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4">
@@ -208,19 +368,42 @@ export default function AiTraderLedgerPage() {
 
                 <div className="space-y-5 px-4 py-4">
                   <div>
-                    <p className="mb-2 text-[12px] font-bold tracking-wide text-[#6E7D91]">계좌 (모의투자)</p>
+                    <div className="mb-2 flex items-baseline justify-between gap-2">
+                      <p className="text-[12px] font-bold tracking-wide text-[#6E7D91]">계좌 (모의투자)</p>
+                      <QuoteStatus asOf={quotesAsOf} loadedAt={quotesLoadedAt} failed={quotesFailed} hasPositions={hasPositions} />
+                    </div>
                     {a ? (
                       <div className="space-y-1.5 text-[14px]">
-                        <Row label="현금" value={won(a.cashKrw)} />
-                        <Row label="투자 원금" value={won(a.investedBasisKrw ?? 0)} />
                         <Row
-                          label="실현 손익"
+                          label="총자산"
                           value={
-                            <span className={(a.realizedPnlTotalKrw ?? 0) >= 0 ? 'text-[color:var(--jaroo-profit)]' : 'text-[color:var(--jaroo-loss)]'}>
-                              {won(a.realizedPnlTotalKrw ?? 0)}
+                            <span className="text-[15px]">
+                              {quotesReady || quotesFailed ? won(equityKrw) : '…'}
+                              {totalReturn != null ? (
+                                <span className={cn('ml-1.5 text-[12.5px]', pnlTone(totalReturn))}>{signedPct(totalReturn)}</span>
+                              ) : null}
                             </span>
                           }
                         />
+                        <Row
+                          label="평가손익"
+                          value={
+                            quotesReady || quotesFailed ? (
+                              <span className={pnlTone(valuation.unrealizedKrw)}>
+                                {signedWon(valuation.unrealizedKrw)}
+                                {unrealizedPct != null ? <span className="ml-1.5 text-[12.5px]">{signedPct(unrealizedPct)}</span> : null}
+                              </span>
+                            ) : (
+                              '…'
+                            )
+                          }
+                        />
+                        <Row
+                          label="실현 손익"
+                          value={<span className={pnlTone(a.realizedPnlTotalKrw ?? 0)}>{won(a.realizedPnlTotalKrw ?? 0)}</span>}
+                        />
+                        <Row label="현금" value={won(a.cashKrw)} />
+                        <Row label="투자 원금" value={won(a.investedBasisKrw ?? 0)} />
                         <Row label="수수료 누적" value={won(a.feeTotalKrw ?? 0)} />
                       </div>
                     ) : (
@@ -229,20 +412,40 @@ export default function AiTraderLedgerPage() {
                     {(t.positions ?? []).length > 0 ? (
                       <div className="mt-4 space-y-1.5">
                         <p className="text-[12px] font-bold tracking-wide text-[#6E7D91]">보유 종목</p>
-                        {(t.positions ?? []).map((p) => (
-                          <div
-                            key={p.symbol}
-                            className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[8px] bg-[#F7F8FA] px-2.5 py-2 text-[13.5px]"
-                          >
-                            <span className="min-w-0 font-bold text-[#0F1419]">
-                              {p.name ?? p.symbol}
-                              <span className="ml-1.5 font-mono text-[12px] font-normal text-[#6E7D91]">{p.symbol}</span>
-                            </span>
-                            <span className="ml-auto whitespace-nowrap tabular-nums text-[#374151]">
-                              {p.quantity}주 · 평단 {won(p.avgPriceKrw)}
-                            </span>
-                          </div>
-                        ))}
+                        {(t.positions ?? []).map((p) => {
+                          const price = quotes[p.symbol]?.price
+                          const current = typeof price === 'number' && price > 0 ? price : null
+                          const pnl = current != null ? (current - p.avgPriceKrw) * p.quantity : null
+                          const pct = current != null && p.avgPriceKrw > 0 ? current / p.avgPriceKrw - 1 : null
+                          return (
+                            <div
+                              key={p.symbol}
+                              className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[8px] bg-[#F7F8FA] px-2.5 py-2 text-[13.5px]"
+                            >
+                              <span className="min-w-0 font-bold text-[#0F1419]">
+                                {p.name ?? p.symbol}
+                                <span className="ml-1.5 font-mono text-[12px] font-normal text-[#6E7D91]">{p.symbol}</span>
+                              </span>
+                              <span className="ml-auto whitespace-nowrap tabular-nums text-[#374151]">
+                                {p.quantity}주 · 평단 {won(p.avgPriceKrw)}
+                              </span>
+                              {pnl != null ? (
+                                <span className={cn('flex w-full flex-wrap items-baseline gap-x-1.5 text-[12.5px] tabular-nums', pnlTone(pnl))}>
+                                  <span className="text-[#6E7D91]">현재 {won(current)}</span>
+                                  <span>{signedPct(pct)}</span>
+                                  <span className="text-[#374151]">({signedWon(pnl)})</span>
+                                </span>
+                              ) : quotesFailed ? (
+                                <span className="w-full text-[12px] text-[#6E7D91]">현재가 확인 불가 · 평단 기준</span>
+                              ) : null}
+                            </div>
+                          )
+                        })}
+                        {quotesReady && valuation.missingQuotes > 0 ? (
+                          <p className="px-0.5 text-[12px] text-[#854F0B]">
+                            {valuation.missingQuotes}종목 시세 지연 — 평단가로 계산했어요
+                          </p>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>
