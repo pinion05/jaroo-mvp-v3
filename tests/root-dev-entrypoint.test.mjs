@@ -72,7 +72,12 @@ test('root test script runs root smoke tests and key workspace package suites', 
   assert.equal(packageJson.scripts['test:runtime-core'], 'npm --prefix packages/deepscan-runtime-core run test')
   assert.equal(packageJson.scripts['test:paper-trade'], 'npm --prefix packages/paper-trade run test')
   // ai-trader(node:test 23개)는 2026-11-23 Node 사이드카 전환(#378)부터 체인에 편입.
-  assert.equal(packageJson.scripts['test:ai-trader'], 'npm --prefix packages/ai-trader run test')
+  // scripts/ai-trader/test(덤프 골든·소스 레지스트리 20개)는 2026-12-01 레지스트리 도입(#396)부터 편입 —
+  // 캐릭터 시드(.ts)를 import 하므로 transform 플래그가 필요하다.
+  assert.equal(
+    packageJson.scripts['test:ai-trader'],
+    'npm --prefix packages/ai-trader run test && node --experimental-transform-types --disable-warning=ExperimentalWarning --test "scripts/ai-trader/test/*.test.mjs"',
+  )
 })
 
 test('dev stack launcher starts web, crawler and paper-trade dev scripts and stops siblings on exit', () => {
