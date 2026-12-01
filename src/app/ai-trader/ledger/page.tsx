@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
 /**
- * AI 트레이더 원장 — 트레이더별 계좌(paper-trade)와 거래 판단 기록(ai-trader journal).
+ * AI 트레이더 — 트레이더별 계좌(paper-trade)와 거래 판단 기록(ai-trader journal).
  * 공개 데모(2026-11-20 사용자 결정). 데이터는 /api/ai-trader/ledger가 서버에서 모은다.
  *
  * 가독성(2026-12-01): 앱 전체가 390px 폰 프레임 안에 렌더되므로(layout.tsx sm:max-w-[390px])
@@ -152,7 +152,7 @@ export default function AiTraderLedgerPage() {
     <JarooShell
       title={
         <span className='flex items-center gap-1.5'>
-          <CircleDollarSign className='size-4' /> AI 트레이더 원장
+          <CircleDollarSign className='size-4' /> AI 트레이더
         </span>
       }
       // 셸 부제목은 한 줄 truncate 라 길면 짤린다 — 기준 시각만 싣고 설명은 본문 캡션으로.
