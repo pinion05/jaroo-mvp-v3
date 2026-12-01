@@ -58,10 +58,10 @@ describe('라우팅 기본', () => {
     assert.equal(notFound.json.error.code, 'not_found')
   })
 
-  test('캐릭터 목록 — v1 소심이 포함 4인 시드 + 자기 원칙 문구', async () => {
+  test('캐릭터 목록 — v1 소심이 포함, 시드 전원 + 자기 원칙 문구', async () => {
     const { status, json } = await req('/v1/characters')
     assert.equal(status, 200)
-    assert.equal(json.data.count, 4)
+    assert.equal(json.data.count, DEFAULT_CHARACTERS.length)
     const sosimi = json.data.items.find((i: any) => i.slug === 'sosimi')
     assert.equal(sosimi.displayName, '소심이')
     assert.ok(sosimi.principles.length > 0) // §5.2 자기 원칙
@@ -182,19 +182,23 @@ describe('bootstrap → load → judgments → orders', () => {
     store.db.exec(`UPDATE characters SET persona_card = '{broken' WHERE slug = 'sosimi'`)
     const list = await req('/v1/characters')
     assert.equal(list.status, 200)
-    assert.equal(list.json.data.count, 4) // 나머지 3인은 무사
+    assert.equal(list.json.data.count, DEFAULT_CHARACTERS.length) // 손상된 1명을 제외한 나머지는 무사
     const sosimi = list.json.data.items.find((i: any) => i.slug === 'sosimi')
     assert.ok(String(sosimi.temperament).includes('손상'))
   })
 
-  test('캐릭터 목록 — 소스 페르소나 3인 추가 (chart-cok·news-cok·finance-cok)', async () => {
+  test('캐릭터 목록 — 소스 페르소나(chart-cok·news-cok·finance-cok·volume-cok·drop-cok) + 소심이, slug 오름차순', async () => {
     const { json } = await req('/v1/characters')
     const slugs = json.data.items.map((i: any) => i.slug)
-    assert.deepEqual(slugs, ['chart-cok', 'finance-cok', 'news-cok', 'sosimi']) // slug 오름차순
+    assert.deepEqual(slugs, DEFAULT_CHARACTERS.map((c) => c.slug).sort()) // slug 오름차순
     const chart = json.data.items.find((i: any) => i.slug === 'chart-cok')
     assert.equal(chart.displayName, '차트콕')
     assert.ok(chart.principles.length >= 3)
     assert.equal(chart.cashGoalKrw, null)
+    assert.deepEqual(
+      DEFAULT_CHARACTERS.filter((c) => c.slug.endsWith('-cok')).map((c) => c.slug).sort(),
+      ['chart-cok', 'drop-cok', 'finance-cok', 'news-cok', 'volume-cok'],
+    )
   })
 
   test('계좌 매핑 전 orders는 빈 목록 + 힌트', async () => {

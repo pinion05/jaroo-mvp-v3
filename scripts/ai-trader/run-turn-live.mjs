@@ -6,15 +6,15 @@
  *   → ⑤매매 결정(LLM) → fit/ratio 체결(paper-trade :3041)
  *   → 판단 로그 저장(ai-trader :3042 /judgments) → 계좌·저널 요약 출력
  *
- * 사용: node scripts/ai-trader/run-turn-live.mjs [--source chart|news|finance]
+ * 사용: node scripts/ai-trader/run-turn-live.mjs --source <키>   (키 목록: node scripts/ai-trader/sources.mjs)
  *          [--slug <slug>] [--persona <이름>] [--scans 2] [--skip-scan]
  * 사전: paper-trade(3041)·ai-trader(3042) 기동, dev 스택(3002 — 딥스캔), krchart(13100)
- *       news 소스는 naver-mainnews(:13020), finance는 dart-fs(:8088)
+ *       소스별 의존 서비스는 sources.mjs 의 각 fetch() 주석 참고
+ * 소스 정의(가져오기·직렬화·캐릭터 매핑)는 레지스트리 sources.mjs 하나다 — 이 파일은
+ * 소스 비의존적인 턴 진행(덤프 → ② → ④ → ⑤ → 체결 → 기록)만 담당한다.
  * 환경변수(모두 기본값 = pop-os 로컬 — prod 이전 대비 추출, 2026-11-30):
  *   AITRADER_URL · PAPERTRADE_URL · DEEPSCAN_API · OPENGATEWAY_API_KEY (기존)
- *   KRCHART_BASE_URL(기본 http://localhost:13100)
- *   NEWS_BASE_URL(기본 http://pop-os.tailcff214.ts.net:13020)
- *   FINANCE_BASE_URL(기본 http://localhost:8088)
+ *   KRCHART_BASE_URL · NEWS_BASE_URL · FINANCE_BASE_URL (sources.mjs 가 읽는다)
  */
 
 import fs from "node:fs/promises";
@@ -22,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDump } from "./dump-builder.mjs";
 import { getKey } from "./llm.mjs";
+import { getSource, j } from "./sources.mjs";
 import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision } from "./turns.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -32,45 +33,17 @@ const SCANS = Number(argOf("scans", "2"));
 const SKIP_SCAN = args.includes("--skip-scan");
 const SLUG_ARG = argOf("slug", null);
 
-const trimSlash = (u) => u.replace(/\/+$/, "");
 const AITRADER = process.env.AITRADER_URL ?? "http://localhost:3042";
 const PAPERTRADE = process.env.PAPERTRADE_URL ?? "http://localhost:3041";
 const DEEPSCAN_API = process.env.DEEPSCAN_API ?? "http://localhost:3002/api/deepscan";
-const KRCHART_BASE = trimSlash(process.env.KRCHART_BASE_URL ?? "http://localhost:13100");
-const NEWS_BASE = trimSlash(process.env.NEWS_BASE_URL ?? "http://pop-os.tailcff214.ts.net:13020");
-const FINANCE_BASE = trimSlash(process.env.FINANCE_BASE_URL ?? "http://localhost:8088");
-const API_NEWS = `${NEWS_BASE}/api/news?fresh=1`;
-const API_FINANCE_RANK = `${FINANCE_BASE}/api/scores/rank?top=30`;
-const KRCHART_ANALYZE = (code) => `${KRCHART_BASE}/api/analyze?symbol=${code}`;
-const UNIVERSE_PATH = path.resolve(__dirname, "..", "..", "src/lib/data/instrument-universe.json");
 
-const SRC = {
-  chart: { slug: "chart-cok", persona: "차트콕" },
-  news: { slug: "news-cok", persona: "뉴스콕" },
-  finance: { slug: "finance-cok", persona: "재무콕" },
-}[SOURCE];
-if (!SRC) throw new Error(`--source 는 chart|news|finance (받은 것: ${SOURCE})`);
+// 소스 → 캐릭터 매핑은 레지스트리가 들고 있다. 모르는 키는 여기서 즉시 throw (조용한 재무 폴백 없음).
+const SRC = getSource(SOURCE);
 
-const j = async (url, opts, timeoutMs = 60000) => {
-  const res = await fetch(url, { ...opts, signal: AbortSignal.timeout(timeoutMs) });
-  const body = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(`HTTP ${res.status} ${url}: ${JSON.stringify(body).slice(0, 200)}`);
-  return body;
-};
 const log = (m) => console.error(`[${new Date().toISOString().slice(11, 19)}] ${m}`);
 const won = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lastErr = null; // 딥스캔 429 백오프 공유
-
-/** 뉴스·재무 소스의 실행 시세 — krchart 종목별 분석의 last_close (캐시) */
-const quoteCache = new Map();
-async function quoteClose(code) {
-  if (quoteCache.has(code)) return quoteCache.get(code);
-  let v = null;
-  try { v = (await j(KRCHART_ANALYZE(code), null, 60000))?.last_close ?? null; } catch { v = null; }
-  quoteCache.set(code, v);
-  return v;
-}
 
 // ---------------------------------------------------------------- 0. 사전 점검 + 캐릭터 확정
 
@@ -82,7 +55,7 @@ log(`서비스 점검 ok (3041·3042)`);
 const chars = (await j(`${AITRADER}/v1/characters`)).data.items;
 const slug = SLUG_ARG ?? SRC.slug;
 if (!chars.some((c) => c.slug === slug)) throw new Error(`캐릭터 '${slug}' 없음: ${JSON.stringify(chars.map((c) => c.slug))}`);
-const PERSONA = argOf("persona", SRC.persona);
+const PERSONA = argOf("persona", SRC.label); // 페르소나 카드 키 = 캐릭터 표시명(turns.mjs PERSONAS)
 log(`캐릭터: ${slug} (페르소나 ${PERSONA}, 소스 ${SOURCE})`);
 
 const boot = (await j(`${AITRADER}/v1/characters/${slug}/bootstrap`, { method: "POST" })).data;
@@ -91,56 +64,11 @@ const acct0 = (await j(`${PAPERTRADE}/v1/accounts/${accountId}`)).data;
 log(`계좌 ${accountId.slice(0, 8)}… 현금 ${won(acct0.cashKrw)}원 · 보유 ${acct0.positionCount ?? 0}종목`);
 
 // ---------------------------------------------------------------- 1. 실소스 덤프
+// 소스 가져오기는 레지스트리 어댑터(sources.mjs fetch)가 한다 — 여기엔 소스 분기가 없다.
+// priceOf 는 코드 → 실행 시세(체결가), nameToCode 는 종목명 → 6자리 코드(②픽 해석용).
 
-let sourceData = {};
-let nameToCode = new Map(); // 종목명 → 6자리 코드 (②픽 해석용)
-let priceOf = async () => null; // 코드 → 실행 시세
-
-if (SOURCE === "chart") {
-  const [bull, bear] = await Promise.all([
-    j(`${KRCHART_BASE}/api/screener?top=25&direction=bullish&sort=rank`, null, 150000),
-    j(`${KRCHART_BASE}/api/screener?top=15&direction=bearish&sort=rank`, null, 150000),
-  ]);
-  const chartRows = [
-    ...bull.results.map((r) => ({ ...r, side: "상승" })),
-    ...bear.results.map((r) => ({ ...r, side: "하락" })),
-  ];
-  sourceData = { chartRows };
-  const byCode = new Map(chartRows.map((r) => [String(r.symbol), r]));
-  for (const r of chartRows) if (!nameToCode.has(r.name)) nameToCode.set(r.name, String(r.symbol));
-  // 보유 종목이 스크리너 상위 덤프에 없으면 krchart 종가로 폴백 — 가격 부재로 매도가 스킵되는 사고 방지(2026-11-27).
-  priceOf = async (code) => byCode.get(code)?.close ?? (await quoteClose(code));
-  log(`차트 덤프: 상승 ${bull.results.length} + 하락 ${bear.results.length} (${bull.results[0]?.last_date ?? "?"} 기준)`);
-} else if (SOURCE === "news") {
-  // 네이버 업스트림이 pageSize>20을 400으로 거부(2026-11-20 실측) — 20씩 3페이지로 50건 조립
-  const pages = await Promise.all([1, 2, 3].map((p) => j(`${API_NEWS}&limit=20&page=${p}`, null, 60000)));
-  const seen = new Set();
-  const articles = pages.flatMap((d) => d.articles ?? []).filter((a) => {
-    if (seen.has(a.url)) return false;
-    seen.add(a.url);
-    return true;
-  });
-  sourceData = { articles: articles.slice(0, 50) };
-  const universe = JSON.parse(await fs.readFile(UNIVERSE_PATH, "utf8"));
-  for (const it of universe) {
-    if (it.locale !== "KR" || it.kind !== "stock") continue;
-    if (!nameToCode.has(it.name)) nameToCode.set(it.name, it.code);
-    for (const alias of it.aliases ?? []) if (!nameToCode.has(alias)) nameToCode.set(alias, it.code);
-  }
-  priceOf = quoteClose;
-  log(`뉴스 덤프: ${articles.length}건(${pages.length}페이지 병합) · 유니버스 매칭표 ${nameToCode.size}항목`);
-} else {
-  const d = await j(API_FINANCE_RANK, null, 120000);
-  const items = d.list.map((r, i) => ({
-    no: i + 1, code: r.stock_code, name: r.corp_name, market: r.market,
-    score: r.total_score, grade: r.grade ?? "", basis: r.basis ?? "", fscore: r.fscore ?? null,
-    cats: Array.isArray(r.categories) ? Object.fromEntries(r.categories.map((c) => [c.name, c.points])) : null,
-  }));
-  sourceData = { financeItems: items };
-  for (const it of items) if (!nameToCode.has(it.name)) nameToCode.set(it.name, String(it.code));
-  priceOf = quoteClose;
-  log(`재무 덤프: ${items.length}종목 (${d.generated_at ?? "?"} 생성, ${d.basis ?? d.filter?.sort ?? ""})`);
-}
+const { sourceData, nameToCode, priceOf, log: sourceLog } = await SRC.fetch();
+log(sourceLog);
 
 const positions = acct0.positionCount ? (await j(`${PAPERTRADE}/v1/accounts/${accountId}/positions`)).data.items ?? [] : [];
 const holdings = positions.map((p) => ({

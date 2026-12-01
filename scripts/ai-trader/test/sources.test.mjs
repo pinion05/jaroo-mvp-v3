@@ -1,0 +1,231 @@
+// 소스 레지스트리 테스트 — 세 곳(레지스트리·페르소나 카드·캐릭터 시드)의 일치와
+// 거래량·급락 덤프의 바이트 재현성(골든)을 보증한다.
+//
+// 실행: node --experimental-transform-types --disable-warning=ExperimentalWarning \
+//         --test scripts/ai-trader/test/sources.test.mjs
+//       (캐릭터 시드가 .ts 라 transform 플래그가 필요하다 — test:ai-trader 에서 같은 명령으로 돈다)
+// 골든 갱신: UPDATE_GOLDEN=1 + 위 명령
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource } from "../sources.mjs";
+import { PERSONAS } from "../turns.mjs";
+import { buildDump, collectEvidence, serializeHoldingsSection, withEvidence } from "../dump-builder.mjs";
+import { DEFAULT_CHARACTERS } from "../../../packages/ai-trader/src/characters.ts";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const FIX = JSON.parse(await fs.readFile(path.join(__dirname, "fixtures", "screener-fixtures.json"), "utf8"));
+const AS_OF = FIX.asOf;
+
+const goldenPath = (name) => path.join(__dirname, "golden", `${name}-dump.md`);
+async function assertGolden(name, text) {
+  const p = goldenPath(name);
+  if (process.env.UPDATE_GOLDEN || !(await fs.stat(p).then(() => true, () => false))) {
+    await fs.mkdir(path.dirname(p), { recursive: true });
+    await fs.writeFile(p, text);
+    return;
+  }
+  assert.equal(text, await fs.readFile(p, "utf8"), `${name} 골든 불일치 — 포맷을 바꿨다면 UPDATE_GOLDEN=1 로 갱신`);
+}
+
+const dataOf = (key) => ({ [SOURCES[key].dataKey]: FIX[`${key}Rows`] });
+const dumpOf = (key, holdings = FIX.holdings) =>
+  buildDump({ source: key, sourceData: dataOf(key), holdings: withEvidence(holdings, dataOf(key)), asOf: AS_OF });
+
+// ---------------------------------------------------------------- 레지스트리 구조
+
+test("레지스트리 — 모든 항목이 계약 필드를 갖고 label·slug·dataKey 는 고유하다", () => {
+  assert.deepEqual(SOURCE_KEYS, ["chart", "news", "finance", "volume", "drop"]);
+  const uniq = (f) => new Set(SOURCE_KEYS.map((k) => f(SOURCES[k]))).size === SOURCE_KEYS.length;
+  for (const key of SOURCE_KEYS) {
+    const s = SOURCES[key];
+    assert.equal(s.key, key);
+    for (const f of ["label", "slug", "unit", "dataKey", "evidenceLabel"]) assert.equal(typeof s[f], "string", `${key}.${f}`);
+    assert.ok(s.label && s.slug && s.unit && s.dataKey && s.evidenceLabel, `${key} 빈 문자열 필드`);
+    assert.equal(typeof s.serialize, "function", `${key}.serialize`);
+    assert.equal(typeof s.count, "function", `${key}.count`);
+    assert.equal(typeof s.evidence, "function", `${key}.evidence`);
+    assert.equal(typeof s.fetch, "function", `${key}.fetch`);
+  }
+  assert.ok(uniq((s) => s.label), "label 중복");
+  assert.ok(uniq((s) => s.slug), "slug 중복");
+  assert.ok(uniq((s) => s.dataKey), "dataKey 중복");
+  assert.deepEqual(EVIDENCE_LINE_ORDER.slice(0, 3), ["chart", "finance", "news"], "증거 줄 앞 세 표시 순서는 기존 덤프 포맷 계약");
+  assert.deepEqual([...EVIDENCE_LINE_ORDER].sort(), [...SOURCE_KEYS].sort(), "증거 줄은 레지스트리 전원을 담는다");
+});
+
+test("모르는 소스는 후보를 나열하며 throw — 조용한 재무 폴백은 없다", () => {
+  assert.throws(() => getSource("volum"), /알 수 없는 소스 'volum'.*chart \| news \| finance \| volume \| drop/);
+  assert.throws(() => buildDump({ source: "volum", sourceData: {}, holdings: [], asOf: AS_OF }), /알 수 없는 소스/);
+});
+
+test("흥미 지시문 단위 — 뉴스만 '기사', 나머지는 '후보'", () => {
+  assert.equal(SOURCES.news.unit, "기사");
+  for (const key of SOURCE_KEYS.filter((k) => k !== "news")) assert.equal(SOURCES[key].unit, "후보", key);
+});
+
+// ---------------------------------------------------------------- 삼자 일치 (이 테스트가 shotgun surgery 를 막는다)
+
+test("삼자 일치 — SOURCES ↔ turns.mjs PERSONAS ↔ characters.ts 시드", () => {
+  for (const key of SOURCE_KEYS) {
+    const s = SOURCES[key];
+    const persona = PERSONAS[s.label];
+    assert.ok(persona, `turns.mjs PERSONAS 에 '${s.label}' 카드 없음 (소스 ${key})`);
+    assert.equal(persona.source, key, `PERSONAS['${s.label}'].source 가 ${key} 이 아님`);
+    const seed = DEFAULT_CHARACTERS.find((c) => c.slug === s.slug);
+    assert.ok(seed, `characters.ts 에 slug '${s.slug}' 시드 없음 (소스 ${key})`);
+    assert.equal(seed.displayName, s.label, `시드 '${s.slug}'.displayName 가 '${s.label}' 이 아님`);
+  }
+  // 소스 캐릭터 시드가 레지스트리에 없는 경우 — 레지스트리에 항목을 빠뜨린 것
+  for (const c of DEFAULT_CHARACTERS.filter((x) => x.slug.endsWith("-cok"))) {
+    assert.ok(SOURCE_KEYS.some((k) => SOURCES[k].slug === c.slug), `시드 '${c.slug}' 에 대응하는 소스 없음`);
+  }
+});
+
+// ---------------------------------------------------------------- 직렬화·골든
+
+test("거래량·급락 골든 — 같은 입력 → 같은 바이트", async () => {
+  for (const key of ["volume", "drop"]) {
+    const a = dumpOf(key);
+    const b = dumpOf(key);
+    assert.equal(a.text, b.text);
+    assert.equal(a.hash, b.hash);
+    assert.equal(a.meta.source, key);
+    assert.equal(a.meta.sourceCount, FIX[`${key}Rows`].length);
+    await assertGolden(key, a.text);
+  }
+});
+
+test("거래량 덤프 — 배율·연속·등락·거래대금(억원)·종가 포맷", () => {
+  const t = SOURCES.volume.serialize(dataOf("volume"));
+  assert.match(t, /^\[1\] 케이씨에스\(115500·KOSPI\) \[거래량 상위 1위\]\n거래량 배율 30\.15배 · 평균 초과 3일 연속 · 전일 \+14\.99% · 거래대금 414억 · 종가 7,860\n/m);
+  assert.match(t, /추세 상승 · MA20 위 · 상승패턴 3\/14개 · 하락패턴 1\/14개 · 대표 패턴: 상승 삼각형\(상승·확정\)/);
+  // 1억 미만은 억 단위로 반올림하면 0억 이 되므로 백만원으로 나간다
+  assert.match(t, /거래대금 11억 · 종가 8,940/);
+  // 대표 패턴 없음(null) — 꼬리표 없이 끝난다
+  assert.match(t, /\n추세 혼조 · MA20 아래 · 상승패턴 2\/12개 · 하락패턴 2\/12개$/);
+});
+
+test("급락 덤프 — 음수 등락률·배율(공포 매도 구분용)", () => {
+  const t = SOURCES.drop.serialize(dataOf("drop"));
+  assert.match(t, /^\[1\] 롯데관광개발\(032350·KOSPI\) \[급락 상위 1위\]\n거래량 배율 6\.83배 · 평균 초과 1일 연속 · 전일 -18\.65% · 거래대금 323억 · 종가 21,250\n/m);
+  assert.match(t, /\[2\] 퀀텀레일\(070300·KOSDAQ\) \[급락 상위 2위\]\n거래량 배율 8\.55배 · 평균 초과 2일 연속 · 전일 -16\.07% · 거래대금 42억/);
+});
+
+test("모든 소스 — 빈 데이터면 빈 블록 + sourceCount 0, 보유 섹션만 남는다", () => {
+  for (const key of SOURCE_KEYS) {
+    const d = buildDump({ source: key, sourceData: {}, holdings: [], asOf: AS_OF });
+    assert.equal(d.meta.sourceCount, 0, key);
+    assert.equal(d.meta.source, key);
+    assert.equal(d.text, `\n\n## 보유 종목 — 매도/홀드 심사 대상\n(없음 — 오늘은 신규 진입만 고려한다)`, key);
+    assert.equal(SOURCES[key].count({}), 0, key);
+  }
+});
+
+// ---------------------------------------------------------------- 보유 종목 증거
+
+test("보유 증거 줄 — 차트·재무·뉴스 고정 3표시는 유지, 거래량·급락은 값이 있을 때만", () => {
+  const base = "- 오늘 소스 증거: [차트] 수집 안 됨 · [재무] 수집 안 됨 · [뉴스] 수집 안 됨";
+  const h = FIX.holdings;
+  const plain = serializeHoldingsSection(h, AS_OF);
+  assert.ok(plain.includes(base), "evidence 없음 → 기존 3표시만");
+  assert.doesNotMatch(plain, /\[거래량\]|\[급락\]/);
+
+  // 기존 소스 데이터(차트·재무·뉴스)만 있을 때 — 거래량·급락 키는 생기지 않는다
+  const evChart = collectEvidence(h[1], { chartRows: [], articles: [], financeItems: [] });
+  assert.deepEqual(Object.keys(evChart).sort(), ["chart", "finance", "news"]);
+
+  // 거래량 데이터가 있으면 보유 종목이 상위권인지 알려준다
+  const withVol = withEvidence(h, dataOf("volume"));
+  const lineOf = (x) => serializeHoldingsSection([x], AS_OF).split("\n").find((l) => l.startsWith("- 오늘 소스 증거"));
+  assert.equal(lineOf(withVol[0]), `${base} · [거래량] 거래량 상위 1위 · 30.15배`);
+  assert.equal(lineOf(withVol[1]), `${base} · [거래량] 거래량 상위 밖`);
+
+  const withDrop = collectEvidence(h[0], dataOf("drop"));
+  assert.equal(withDrop.drop, "급락 상위 밖");
+  assert.equal(collectEvidence({ code: "032350", name: "롯데관광개발" }, dataOf("drop")).drop, "급락 상위 1위 · -18.65%");
+  assert.equal(withDrop.volume, undefined, "급락 데이터만 있으면 거래량 키는 없다");
+});
+
+// ---------------------------------------------------------------- CLI (daily.sh 가 소스 목록을 여기서 파생한다)
+
+test("CLI — 기본 출력은 공백 구분 키 목록, --labels 는 key=라벨", () => {
+  const cli = (...a) => execFileSync(process.execPath, [path.join(__dirname, "..", "sources.mjs"), ...a], { encoding: "utf8" });
+  assert.equal(cli().trim(), "chart news finance volume drop");
+  assert.equal(cli("--labels"), "chart=차트콕\nnews=뉴스콕\nfinance=재무콕\nvolume=거래량콕\ndrop=급락콕\n");
+  assert.deepEqual(JSON.parse(cli("--json")).map((x) => x.slug), SOURCE_KEYS.map((k) => SOURCES[k].slug));
+});
+
+// ---------------------------------------------------------------- fetch 어댑터 (fetch 스텁 — 네트워크 없음)
+
+/** 전역 fetch 를 경로별 JSON 응답으로 바꾸고, fn 이 끝나면 원복한다. 호출 URL 도 기록한다. */
+async function withFetch(routes, fn) {
+  const orig = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    const hit = Object.entries(routes).find(([re]) => new RegExp(re).test(String(url)));
+    if (!hit) return new Response(JSON.stringify({ error: "no route" }), { status: 404 });
+    return new Response(JSON.stringify(typeof hit[1] === "function" ? hit[1](String(url)) : hit[1]), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try { return { result: await fn(), calls }; } finally { globalThis.fetch = orig; }
+}
+const krchartRow = (o) => ({
+  symbol: "115500", name: "케이씨에스", market: "KOSPI", close: 7860, change_pct: 14.99, value_mn: 41400, candles: 2000,
+  last_date: "2026-12-01", volume: 1280000, vr20: 30.15, vol_streak: 3, trend: 0.8, trend_label: "상승", ma20: 7100.0,
+  above_ma20: true, net: 70.0, bias: "상승 우위", bullish_score: 60.0, bearish_score: 10.0, bullish_count: 3, bearish_count: 1,
+  rank: 60.2, top_score: 75.0, top: null, patterns: 14, pivot_k: 4, tol_pct: 2.5, min_span: 15, ...o,
+});
+
+test("fetch 거래량 — krchart sort=volume 호출·no 부여·이름표·시세·로그", async () => {
+  const { result, calls } = await withFetch({ "/api/screener\\?": { results: [krchartRow({}), krchartRow({ symbol: "006570", name: "대림통상", vr20: 21.42 })], started_at: "2026-12-01 16:10:26" } }, () => SOURCES.volume.fetch());
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /\/api\/screener\?top=30&sort=volume&min_vr=5&min_value=300$/);
+  assert.deepEqual(result.sourceData.volumeRows.map((r) => r.no), [1, 2]);
+  assert.equal(result.sourceData.volumeRows[0].symbol, "115500");
+  assert.equal(result.nameToCode.get("케이씨에스"), "115500");
+  assert.equal(await result.priceOf("115500"), 7860);
+  assert.equal(result.log, "거래량 덤프: 2종목 · 배율 5배 이상 · 거래대금 300백만원 이상 (2026-12-01 기준)");
+});
+
+test("fetch 급락 — krchart sort=change_asc&max_change 호출", async () => {
+  const { result, calls } = await withFetch({ "/api/screener\\?": { results: [krchartRow({ symbol: "032350", name: "롯데관광개발", change_pct: -18.65, vr20: 6.83 })] } }, () => SOURCES.drop.fetch());
+  assert.match(calls[0], /\/api\/screener\?top=30&sort=change_asc&max_change=-5&min_value=300$/);
+  assert.equal(result.sourceData.dropRows.length, 1);
+  assert.equal(result.log, "급락 덤프: 1종목 · 전일 대비 -5% 이하 · 거래대금 300백만원 이상 (2026-12-01 기준)");
+});
+
+test("fetch 가드 — 구버전 krchart 가 파라미터를 무시하면 에러 없이 넘기지 않고 throw 한다", async () => {
+  // 구버전: sort=volume 을 무시하고 vr20 없는 기본 랭킹 행을 돌려준다
+  await assert.rejects(
+    () => withFetch({ "/api/screener\\?": { results: [krchartRow({ vr20: undefined, vol_streak: undefined })] } }, () => SOURCES.volume.fetch()),
+    /krchart#1 배포·재스캔 필요/,
+  );
+  // 구버전: max_change 를 무시하고 오른 종목을 섞어 돌려준다
+  await assert.rejects(
+    () => withFetch({ "/api/screener\\?": { results: [krchartRow({ change_pct: 1.5 })] } }, () => SOURCES.drop.fetch()),
+    /krchart#1 배포·재스캔 필요/,
+  );
+  // results 자체가 없으면
+  await assert.rejects(() => withFetch({ "/api/screener\\?": { error: "스캔 결과가 없습니다" } }, () => SOURCES.volume.fetch()), /results 없음/);
+});
+
+test("fetch 기존 소스 — 차트(상승 25+하락 15)·재무(list→financeItems) 모양 유지", async () => {
+  const chart = await withFetch({
+    "direction=bullish": { results: [krchartRow({})], started_at: "2026-12-01 16:10:26" },
+    "direction=bearish": { results: [krchartRow({ symbol: "006570", name: "대림통상", rank: 1 })] },
+  }, () => SOURCES.chart.fetch());
+  assert.deepEqual(chart.result.sourceData.chartRows.map((r) => r.side), ["상승", "하락"]);
+  assert.equal(chart.calls.length, 2);
+  assert.match(chart.result.log, /^차트 덤프: 상승 1 \+ 하락 1 \(2026-12-01 기준\)$/);
+
+  const fin = await withFetch({ "/api/scores/rank": { basis: "2025/12", list: [{ stock_code: "093320", corp_name: "케이아이엔엑스", market: "KOSDAQ", total_score: 71.2, grade: "B+", basis: "2025/12", fscore: 7, categories: [{ name: "수익성", points: 24.5 }] }], generated_at: "2026-11-25T23:10:53Z" } }, () => SOURCES.finance.fetch());
+  assert.equal(fin.result.sourceData.financeItems[0].cats["수익성"], 24.5);
+  assert.equal(fin.result.nameToCode.get("케이아이엔엑스"), "093320");
+  assert.match(fin.result.log, /^재무 덤프: 1종목 \(2026-11-25T23:10:53Z 생성, 2025\/12\)$/);
+  await assert.rejects(() => withFetch({ "/api/scores/rank": { error: "x" } }, () => SOURCES.finance.fetch()), /list 없음/);
+});

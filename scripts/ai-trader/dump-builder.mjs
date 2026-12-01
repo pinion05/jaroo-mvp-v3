@@ -8,6 +8,7 @@
  *   - 같은 입력 → 항상 같은 바이트 → sha256 해시로 검증(골든 테스트)
  *
  * 포맷은 discovery.mjs(#369)의 소스 블록을 그대로 승계한다. 신규는 보유종목 섹션뿐.
+ * 소스 정의(어느 소스가 있고 어떻게 직렬화하는지)는 레지스트리 sources.mjs 가 들고 있다.
  *
  * 사용:
  *   node scripts/ai-trader/dump-builder.mjs --source chart \
@@ -23,6 +24,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { EVIDENCE_ALWAYS, EVIDENCE_LINE_ORDER, SOURCE_KEYS, getSource, SOURCES } from "./sources.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -39,45 +41,21 @@ const dayIndex = (isoDate) => Math.floor(Date.parse(`${String(isoDate).slice(0, 
 const daysBetween = (fromIso, toIso) => dayIndex(toIso) - dayIndex(fromIso);
 export const sha256 = (text) => crypto.createHash("sha256").update(text, "utf8").digest("hex");
 
-// ---------------------------------------------------------------- 소스 블록 직렬화 (discovery.mjs 포맷 승계)
+// ---------------------------------------------------------------- 소스 블록 직렬화
+// 정의는 소스 레지스트리(sources.mjs)에 있다 — 이 모듈은 조립만 담당한다.
+// 아래 세 export 는 기존 사용처 호환용 재export 다.
 
-/** 뉴스 — `[n]\n본문` 연결 */
-export function serializeNewsBlock(articles) {
-  return articles.map((a, i) => `[${i + 1}]\n${a.text}`).join("\n\n");
-}
-
-/** 차트 — 3행 카드 (discovery.mjs fetchChart 포맷) */
-export function serializeChartBlock(rows) {
-  return rows
-    .map((r, i) => {
-      const p = r.top ?? {};
-      const tgt = [p.target ? `목표 ${p.target}` : null, p.stop ? `손절 ${p.stop}` : null].filter(Boolean).join("·");
-      return [
-        `[${i + 1}] ${r.name}(${r.symbol}·${r.market}) [${r.side} 후보]`,
-        `스코어 ${r.top_score} · ${r.bias} · 최상 패턴: ${p.kind ?? "?"}(${p.direction ?? "?"}·${p.status ?? "?"})${tgt ? " · " + tgt : ""}`,
-        `추세 ${r.trend_label ?? "?"} · MA20 ${r.above_ma20 ? "위" : "아래"} · 전일 ${r.change_pct}% · 상승패턴 ${r.bullish_count}/${r.patterns}개 · 하락패턴 ${r.bearish_count}/${r.patterns}개`,
-      ].join("\n");
-    })
-    .join("\n\n");
-}
-
-/** 재무 — 총점·등급·F-Score·카테고리 (discovery.mjs blockFinance 포맷) */
-export function serializeFinanceBlock(items) {
-  return items
-    .map((it) => {
-      const cats = it.cats ? Object.entries(it.cats).map(([k, v]) => `${k} ${v}`).join(" · ") : "";
-      return `[${it.no ?? "?"}] ${it.name}(${it.code}·${it.market}) 총점 ${it.score} · ${it.grade} · F-Score ${it.fscore ?? "?"} · 결산 ${it.basis}${cats ? `\n  ${cats}` : ""}`;
-    })
-    .join("\n\n");
-}
+export { serializeNewsBlock, serializeChartBlock, serializeFinanceBlock } from "./sources.mjs";
 
 // ---------------------------------------------------------------- 보유종목 섹션 (시안 §4.2 — 신규)
 
 /**
  * holdings: [{ code, name, market, quantity, avgPriceKrw, currentPriceKrw, openedAt,
  *              thesis: { entryReasons: string[] },
- *              evidence: { chart, finance, news } | undefined }]
+ *              evidence: { chart, finance, news, …소스키 } | undefined }]
  * evidence가 없으면 해당 줄은 "수집 안 됨"으로 나간다(빈 문자열보다 덤프가 자명하다).
+ * 꼬리표 순서는 EVIDENCE_LINE_ORDER — 차트·재무·뉴스는 항상 표시(기존 덤프 포맷·골든 불변),
+ * 그 밖의 소스(거래량·급락)는 evidence 값이 있을 때만 뒤에 붙는다.
  */
 export function serializeHoldingsSection(holdings, asOf) {
   const head = "## 보유 종목 — 매도/홀드 심사 대상";
@@ -89,10 +67,14 @@ export function serializeHoldingsSection(holdings, asOf) {
       const reasons = h.thesis?.entryReasons?.length ? h.thesis.entryReasons.join(" + ") : "기록 없음";
       const ev = h.evidence ?? {};
       const line = (label, v) => (v == null || v === "" ? `${label} 수집 안 됨` : `${label} ${v}`);
+      const evidenceLine = EVIDENCE_LINE_ORDER
+        .filter((k) => EVIDENCE_ALWAYS.has(k) || ev[k] != null)
+        .map((k) => line(SOURCES[k].evidenceLabel, ev[k]))
+        .join(" · ");
       return [
         `### ${h.name} (${h.code}) · 보유 ${h.quantity}주 · 진입 ${days}일째 · 평단 ${won(h.avgPriceKrw)} · 현재 ${won(h.currentPriceKrw)} (${pct(h.avgPriceKrw, h.currentPriceKrw)}%)`,
         `- 진입 근거(${days}일 전): ${reasons}`,
-        `- 오늘 소스 증거: ${line("[차트]", ev.chart)} · ${line("[재무]", ev.finance)} · ${line("[뉴스]", ev.news)}`,
+        `- 오늘 소스 증거: ${evidenceLine}`,
       ].join("\n");
     });
   return [head, ...cards].join("\n\n");
@@ -100,20 +82,15 @@ export function serializeHoldingsSection(holdings, asOf) {
 
 // ---------------------------------------------------------------- 덤프 조립
 
-const SOURCE_BLOCK = {
-  news: (d) => serializeNewsBlock(d.articles ?? []),
-  chart: (d) => serializeChartBlock(d.chartRows ?? []),
-  finance: (d) => serializeFinanceBlock(d.financeItems ?? []),
-};
-
 /**
  * buildDump({ source, sourceData, holdings, asOf }) → { text, hash, meta }
- * text가 ②·⑤ 프롬프트의 반고정층 그 자체다. meta는 프롬프트에 못 박지 않는다(캐시 보존).
+ * text가 ②·⑤ 프롬프트의 반고정층 그 자체다. meta는 프롬프트에 못 박지 않는다(캐시 보전).
+ * source 는 레지스트리 키(sources.mjs SOURCES) — 모르는 키는 getSource 가 후보를 나열하며 throw 한다.
  */
 export function buildDump({ source, sourceData = {}, holdings = [], asOf }) {
-  if (!SOURCE_BLOCK[source]) throw new Error(`알 수 없는 소스: ${source}`);
+  const src = getSource(source);
   if (!asOf) throw new Error("asOf(YYYY-MM-DD) 필수 — 직렬화 결정성 요건");
-  const block = SOURCE_BLOCK[source](sourceData);
+  const block = src.serialize(sourceData);
   const holdingsText = serializeHoldingsSection(holdings, asOf);
   const text = `${block}\n\n${holdingsText}`;
   return {
@@ -125,10 +102,7 @@ export function buildDump({ source, sourceData = {}, holdings = [], asOf }) {
       asOf,
       hash: sha256(text),
       bytes: Buffer.byteLength(text, "utf8"),
-      sourceCount:
-        source === "news" ? (sourceData.articles ?? []).length
-        : source === "chart" ? (sourceData.chartRows ?? []).length
-        : (sourceData.financeItems ?? []).length,
+      sourceCount: src.count(sourceData),
       holdingsCount: holdings.length,
     },
   };
@@ -138,28 +112,23 @@ export function buildDump({ source, sourceData = {}, holdings = [], asOf }) {
 
 /**
  * 이미 수집한 소스 데이터에서 보유 종목의 오늘 증거를 뽑는다(추가 API 호출 없음).
- * chartRows: fetchChart 결과 rows(상승+하락, side/rank 포함)와 같은 모양.
+ * 소스별 계산은 레지스트리의 evidence() — 수집한 데이터에 종목이 없으면 그 소스의 고정 문구
+ * ("상위권 이탈"·"권외"·"언급 없음")가 나온다. sourceData 에 없는 소스는 키 자체가 없고,
+ * 보유 섹션은 그 자리를 "수집 안 됨"으로 그린다 — "권외"(찾았는데 없음)와 구분된다.
  */
-export function collectEvidence(holding, { articles = [], chartRows = [], financeItems = [] }) {
-  const byName = articles
-    .map((a, i) => (String(a.text || "").includes(holding.name) ? i + 1 : 0))
-    .filter((n) => n > 0);
-  const chartRow = chartRows.find((r) => String(r.symbol) === String(holding.code));
-  const finItem = financeItems.find((it) => String(it.code) === String(holding.code));
-  return {
-    chart: chartRow
-      ? `${chartRow.side} 후보 ${chartRow.rank}위 · 스코어 ${chartRow.top_score} · ${chartRow.top?.kind ?? "?"}`
-      : "상위권 이탈",
-    finance: finItem ? `total ${finItem.score} (${finItem.no}위) · ${finItem.grade}` : "권외",
-    news: byName.length > 0 ? `언급 ${byName.length}건(${byName.slice(0, 5).join(", ")})` : "언급 없음",
-  };
+export function collectEvidence(holding, sourceData = {}) {
+  const ev = {};
+  for (const key of EVIDENCE_LINE_ORDER) {
+    const src = SOURCES[key];
+    if (sourceData[src.dataKey] == null) continue;
+    const v = src.evidence?.(holding, sourceData);
+    if (v != null) ev[key] = v;
+  }
+  return ev;
 }
 
 export function withEvidence(holdings, sourceData) {
-  const articles = sourceData.articles ?? [];
-  const chartRows = sourceData.chartRows ?? [];
-  const financeItems = sourceData.financeItems ?? [];
-  return holdings.map((h) => ({ ...h, evidence: collectEvidence(h, { articles, chartRows, financeItems }) }));
+  return holdings.map((h) => ({ ...h, evidence: collectEvidence(h, sourceData) }));
 }
 
 // ---------------------------------------------------------------- CLI
@@ -189,7 +158,7 @@ async function main() {
   }
 
   const source = argOf("source");
-  if (!source) { console.error("--source news|chart|finance 필수 (또는 --self-test)"); process.exit(1); }
+  if (!source) { console.error(`--source ${SOURCE_KEYS.join("|")} 필수 (또는 --self-test)`); process.exit(1); }
   const asOf = argOf("as-of", new Date().toISOString().slice(0, 10));
   const holdingsPath = argOf("holdings");
   const holdings = holdingsPath ? JSON.parse(await fs.readFile(holdingsPath, "utf8")) : [];
