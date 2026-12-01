@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { BookOpen, CircleDollarSign, RefreshCw } from 'lucide-react'
+import { BookOpen, ChevronDown, CircleDollarSign, RefreshCw } from 'lucide-react'
 
 import { JarooShell } from '@/components/jaroo-shell'
 import { Badge } from '@/components/ui/badge'
@@ -10,6 +10,10 @@ import { cn } from '@/lib/utils'
 /**
  * AI 트레이더 원장 — 트레이더별 계좌(paper-trade)와 거래 판단 기록(ai-trader journal).
  * 공개 데모(2026-11-20 사용자 결정). 데이터는 /api/ai-trader/ledger가 서버에서 모은다.
+ *
+ * 가독성(2026-12-01): 앱 전체가 390px 폰 프레임 안에 렌더되므로(layout.tsx sm:max-w-[390px])
+ * 뷰포트 중단점(md:) 대신 프레임 폭 전용 단일 레이아웃을 쓴다 — 다른 모든 페이지와 같은 관례.
+ * 보조 텍스트 12px+, 본문 14px. 판단 기록은 처음 8건 + '더 보기'(내부 스크롤 없이 페이지 흐름대로).
  */
 
 type Judgment = {
@@ -18,6 +22,8 @@ type Judgment = {
   loopAt?: string
   decision?: 'buy' | 'sell' | 'hold'
   symbol?: string | null
+  /** 종목명 — 원격 스냅샷(pop-os 동기화)이 채워준다. 없으면 코드만 표시 */
+  symbolName?: string | null
   quantity?: number | null
   priceKrw?: number | null
   reasonCode?: string
@@ -61,6 +67,9 @@ type Trader = {
 
 type LedgerPayload = { traders: Trader[]; generatedAt: string }
 
+/** 접힌 상태로 보여주는 판단 건수 — 나머지는 '더 보기'로 펼친다 */
+const JUDGMENT_PREVIEW = 8
+
 const won = (n?: number | null) =>
   n == null ? '–' : `${Math.round(n).toLocaleString('ko-KR')}원`
 const atKst = (j?: { at?: string; loopAt?: string }) =>
@@ -81,13 +90,38 @@ const decisionTone: Record<string, { label: string; cls: string }> = {
 
 function DecisionBadge({ decision }: { decision?: string }) {
   const tone = decisionTone[decision ?? ''] ?? { label: decision ?? '?', cls: 'bg-[#F1F3F5] text-[#5A6473]' }
-  return <span className={cn('rounded-[6px] px-2 py-0.5 text-[11.5px] font-bold', tone.cls)}>{tone.label}</span>
+  return <span className={cn('rounded-[6px] px-2 py-0.5 text-[12px] font-bold', tone.cls)}>{tone.label}</span>
+}
+
+/** 원장 오류 코드 → 사람이 읽는 이유. 원문은 title 로만 남긴다(공개 페이지에 URL·JSON 노출 방지). */
+const ORDER_ERROR_LABELS: Array<[RegExp, string]> = [
+  [/unaffordable/i, '주문 금액·잔고로는 1주도 살 수 없었어요'],
+  [/insufficient_cash/i, '현금이 부족했어요'],
+  [/insufficient_ratio_quantity|insufficient_quantity|not_found/i, '판 수량·보유 수량이 맞지 않았어요'],
+  [/invalid_/i, '주문 내용이 규칙에 맞지 않았어요'],
+]
+const orderErrorLabel = (message: string): string =>
+  (ORDER_ERROR_LABELS.find(([pattern]) => pattern.test(message))?.[1]) ?? '주문이 거절됐어요'
+
+/** 체결 상태 — 매수·매도에만 의미가 있다(관망은 주문이 없으므로 'skipped'여도 표시하지 않는다) */
+function OrderStatus({ decision, orderStatus, errorMessage }: { decision?: string; orderStatus: string | null; errorMessage: string | null }) {
+  if (!orderStatus || decision === 'hold') return null
+  const filled = orderStatus === 'placed' || orderStatus === 'filled'
+  const failed = orderStatus === 'failed'
+  const label = filled ? '체결 완료' : failed ? '체결 실패' : '미체결'
+  const cls = filled ? 'bg-[#E8F7EE] text-[#15803D]' : failed ? 'bg-[#FDECEC] text-[#C03636]' : 'bg-[#FAEEDA] text-[#854F0B]'
+  return (
+    <span className={cn('rounded-[5px] px-1.5 py-0.5 text-[12px] font-semibold', cls)} title={errorMessage ?? undefined}>
+      {label}
+    </span>
+  )
 }
 
 export default function AiTraderLedgerPage() {
   const [data, setData] = useState<LedgerPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -112,6 +146,8 @@ export default function AiTraderLedgerPage() {
     void load()
   }, [load])
 
+  const basisLabel = data ? atKst({ at: data.generatedAt }) : ''
+
   return (
     <JarooShell
       title={
@@ -119,35 +155,36 @@ export default function AiTraderLedgerPage() {
           <CircleDollarSign className='size-4' /> AI 트레이더 원장
         </span>
       }
-      subtitle={
-        data
-          ? `판단은 캐릭터(LLM), 숫자는 원장이 진실 · ${atKst({ at: data.generatedAt })} 기준`
-          : '판단은 캐릭터(LLM), 숫자는 원장이 진실'
-      }
+      // 셸 부제목은 한 줄 truncate 라 길면 짤린다 — 기준 시각만 싣고 설명은 본문 캡션으로.
+      subtitle={basisLabel ? `모의투자 원장 · ${basisLabel} 기준` : '모의투자 원장'}
       backHref='/home'
       action={
         <button
           type='button'
           onClick={() => void load()}
-          className='flex items-center gap-1.5 rounded-full border border-[#D5D8DD] bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-[#0F1419] transition-colors hover:bg-[#F0F1F3]'
+          className='flex items-center gap-1.5 rounded-full border border-[#D5D8DD] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#0F1419] transition-colors hover:bg-[#F0F1F3]'
         >
           <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} /> 새로고침
         </button>
       }
     >
       <div className='mx-auto max-w-5xl'>
+        <p className='mb-4 text-[12.5px] leading-5 text-[#6E7D91]'>
+          판단은 캐릭터(LLM), 숫자는 원장이 진실입니다. 가상 자금 100만원으로 하는 모의투자 기록이에요.
+        </p>
+
         {error ? (
-          <div className="rounded-[14px] border border-[#E8EAEE] bg-white p-6 text-[13.5px] leading-6 text-[#5A6473]">
+          <div className="rounded-[14px] border border-[#E8EAEE] bg-white p-6 text-[14px] leading-6 text-[#5A6473]">
             <p className="font-bold text-[#0F1419]">원장 서비스에 닿지 않습니다</p>
-            <p className="mt-1">{error}</p>
-            <p className="mt-2 text-[12.5px] text-[#97A0AE]">
+            <p className="mt-1 [overflow-wrap:anywhere]">{error}</p>
+            <p className="mt-2 text-[13px] text-[#6E7D91]">
               ai-trader(:3042)·paper-trade(:3041) 기동 후 새로고침하세요. 턴이 한 번도 돌지 않았다면 계좌만 있고 기록은 비어 있습니다.
             </p>
           </div>
         ) : null}
 
         {data && data.traders.length === 0 ? (
-          <div className="rounded-[14px] border border-[#E8EAEE] bg-white p-6 text-[13.5px] text-[#5A6473]">
+          <div className="rounded-[14px] border border-[#E8EAEE] bg-white p-6 text-[14px] text-[#5A6473]">
             등록된 트레이더가 없습니다 (ai-trader 레지스트리 비어 있음).
           </div>
         ) : null}
@@ -155,20 +192,25 @@ export default function AiTraderLedgerPage() {
         <div className="space-y-5">
           {(data?.traders ?? []).map((t) => {
             const a = t.account
+            const judgments = t.judgments ?? []
+            const isExpanded = Boolean(expanded[t.slug])
+            const hiddenCount = judgments.length - JUDGMENT_PREVIEW
             return (
               <section key={t.slug} className="overflow-hidden rounded-[16px] border border-[#E8EAEE] bg-white">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#EFF1F4] px-5 py-4">
-                  <h2 className="text-[15.5px] font-bold text-[#0F1419]">{t.displayName}</h2>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4">
+                  <h2 className="text-[17px] font-bold text-[#0F1419]">{t.displayName}</h2>
                   {t.temperament ? <Badge variant="secondary">{t.temperament}</Badge> : null}
-                  {t.narrativeGoal ? <span className="text-[12px] text-[#97A0AE]">목표: {t.narrativeGoal}</span> : null}
-                  <span className="ml-auto font-mono text-[11px] text-[#97A0AE]">{t.slug}</span>
+                  <span className="ml-auto font-mono text-[12px] text-[#6E7D91]">{t.slug}</span>
+                  {t.narrativeGoal ? (
+                    <span className="w-full text-[12.5px] leading-5 text-[#6E7D91]">목표: {t.narrativeGoal}</span>
+                  ) : null}
                 </div>
 
-                <div className="grid gap-4 px-5 py-4 md:grid-cols-[1fr_1.4fr]">
+                <div className="space-y-5 px-4 py-4">
                   <div>
-                    <p className="mb-2 text-[11px] font-bold tracking-wide text-[#97A0AE]">계좌 (paper-trade)</p>
+                    <p className="mb-2 text-[12px] font-bold tracking-wide text-[#6E7D91]">계좌 (모의투자)</p>
                     {a ? (
-                      <div className="space-y-1 text-[13px]">
+                      <div className="space-y-1.5 text-[14px]">
                         <Row label="현금" value={won(a.cashKrw)} />
                         <Row label="투자 원금" value={won(a.investedBasisKrw ?? 0)} />
                         <Row
@@ -182,16 +224,23 @@ export default function AiTraderLedgerPage() {
                         <Row label="수수료 누적" value={won(a.feeTotalKrw ?? 0)} />
                       </div>
                     ) : (
-                      <p className="text-[12.5px] text-[#97A0AE]">계좌 없음 — bootstrap 필요</p>
+                      <p className="text-[13px] text-[#6E7D91]">계좌 없음 — 첫 턴을 돌면 만들어집니다.</p>
                     )}
                     {(t.positions ?? []).length > 0 ? (
-                      <div className="mt-3 space-y-1.5">
-                        <p className="text-[11px] font-bold tracking-wide text-[#97A0AE]">보유</p>
+                      <div className="mt-4 space-y-1.5">
+                        <p className="text-[12px] font-bold tracking-wide text-[#6E7D91]">보유 종목</p>
                         {(t.positions ?? []).map((p) => (
-                          <div key={p.symbol} className="flex items-center gap-2 rounded-[8px] bg-[#F7F8FA] px-2.5 py-1.5 text-[12.5px]">
-                            <span className="font-bold text-[#0F1419]">{p.name ?? p.symbol}</span>
-                            <span className="font-mono text-[11px] text-[#97A0AE]">{p.symbol}</span>
-                            <span className="ml-auto text-[#5A6473]">{p.quantity}주 · 평단 {won(p.avgPriceKrw)}</span>
+                          <div
+                            key={p.symbol}
+                            className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[8px] bg-[#F7F8FA] px-2.5 py-2 text-[13.5px]"
+                          >
+                            <span className="min-w-0 font-bold text-[#0F1419]">
+                              {p.name ?? p.symbol}
+                              <span className="ml-1.5 font-mono text-[12px] font-normal text-[#6E7D91]">{p.symbol}</span>
+                            </span>
+                            <span className="ml-auto whitespace-nowrap tabular-nums text-[#374151]">
+                              {p.quantity}주 · 평단 {won(p.avgPriceKrw)}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -199,58 +248,85 @@ export default function AiTraderLedgerPage() {
                   </div>
 
                   <div>
-                    <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#97A0AE]">
-                      <BookOpen className="size-3.5" /> 거래 판단 기록 (최근 {t.judgments?.length ?? 0}건)
+                    <p className="mb-2 flex flex-wrap items-center gap-x-1.5 text-[12px] font-bold tracking-wide text-[#6E7D91]">
+                      <BookOpen className="size-3.5" /> 거래 판단 기록 <span className="font-normal">(최근 {judgments.length}건)</span>
                     </p>
-                    {(t.judgments ?? []).length === 0 ? (
-                      <p className="text-[12.5px] text-[#97A0AE]">아직 판단 기록이 없습니다 — 첫 턴을 돌리면 채워집니다.</p>
+                    {judgments.length === 0 ? (
+                      <p className="text-[13px] text-[#6E7D91]">아직 판단 기록이 없습니다 — 첫 턴을 돌리면 채워집니다.</p>
                     ) : (
-                      <ol className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
-                        {(t.judgments ?? []).map((j, idx) => {
-                          const ord = orderOf(j)
-                          return (
-                          <li key={j.logId ?? idx} className="rounded-[10px] border border-[#EFF1F4] px-3 py-2.5">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <DecisionBadge decision={j.decision} />
-                              <span className="text-[13px] font-bold text-[#0F1419]">{j.symbol ?? '–'}</span>
-                              {j.quantity != null && j.priceKrw != null ? (
-                                <span className="text-[12px] text-[#5A6473]">{j.quantity}주 @ {won(j.priceKrw)}</span>
-                              ) : null}
-                              <span className="ml-auto text-[11px] text-[#97A0AE]">{atKst(j)}</span>
-                            </div>
-                            {j.rationale ? <p className="mt-1.5 text-[12.5px] leading-5 text-[#374151]">{j.rationale}</p> : null}
-                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                              {j.reasonCode ? (
-                                <span className="rounded-[5px] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[10.5px] text-[#5A6473]">{j.reasonCode}</span>
-                              ) : null}
-                              {ord.orderStatus ? (
-                                <span
-                                  className={cn(
-                                    'rounded-[5px] px-1.5 py-0.5 text-[10.5px] font-semibold',
-                                    ord.orderStatus === 'placed' || ord.orderStatus === 'filled' ? 'bg-[#E8F7EE] text-[#15803D]' : 'bg-[#FAEEDA] text-[#854F0B]',
-                                  )}
-                                >
-                                  체결 {ord.orderStatus === 'placed' || ord.orderStatus === 'filled' ? '완료' : ord.orderStatus}
-                                </span>
-                              ) : null}
-                              {ord.errorMessage ? (
-                                <span className="text-[10.5px] text-[#854F0B]">{ord.errorMessage}</span>
-                              ) : null}
-                            </div>
-                          </li>
-                          )
-                        })}
-                      </ol>
+                      <>
+                        <ol className="space-y-2">
+                          {judgments.map((j, idx) => {
+                            const ord = orderOf(j)
+                            const collapsed = !isExpanded && idx >= JUDGMENT_PREVIEW
+                            const quantityText =
+                              j.quantity != null && j.priceKrw != null ? `${j.quantity}주 @ ${won(j.priceKrw)}` : null
+                            return (
+                              <li
+                                key={j.logId ?? idx}
+                                className={cn('rounded-[10px] border border-[#EFF1F4] px-3.5 py-3', collapsed && 'hidden')}
+                              >
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                  <DecisionBadge decision={j.decision} />
+                                  <span className="min-w-0 text-[14.5px] font-bold text-[#0F1419]">
+                                    {j.symbolName ? (
+                                      <>
+                                        <span className="break-keep">{j.symbolName}</span>
+                                        <span className="ml-1.5 font-mono text-[12px] font-normal text-[#6E7D91]">{j.symbol}</span>
+                                      </>
+                                    ) : (
+                                      j.symbol ?? '–'
+                                    )}
+                                  </span>
+                                  <span className="ml-auto whitespace-nowrap text-[12px] tabular-nums text-[#6E7D91]">{atKst(j)}</span>
+                                </div>
+                                {j.rationale ? (
+                                  <p className="mt-1.5 text-[14px] leading-[1.65] text-[#374151] [overflow-wrap:anywhere]">{j.rationale}</p>
+                                ) : null}
+                                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                  {quantityText ? (
+                                    <span className="whitespace-nowrap tabular-nums text-[12.5px] text-[#5A6473]">{quantityText}</span>
+                                  ) : null}
+                                  <OrderStatus decision={j.decision} orderStatus={ord.orderStatus} errorMessage={ord.errorMessage} />
+                                  {j.reasonCode ? (
+                                    <span className="rounded-[5px] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[12px] text-[#5A6473]">
+                                      {j.reasonCode}
+                                    </span>
+                                  ) : null}
+                                  {ord.errorMessage ? (
+                                    <span className="w-full text-[12.5px] leading-5 text-[#854F0B]">{orderErrorLabel(ord.errorMessage)}</span>
+                                  ) : null}
+                                </div>
+                              </li>
+                            )
+                          })}
+                        </ol>
+                        {hiddenCount > 0 ? (
+                          <button
+                            type='button'
+                            onClick={() => setExpanded((prev) => ({ ...prev, [t.slug]: !prev[t.slug] }))}
+                            aria-expanded={isExpanded}
+                            className='mt-2 flex w-full items-center justify-center gap-1 rounded-[10px] border border-[#D5D8DD] bg-white px-3 py-2.5 text-[13px] font-semibold text-[#0F1419]'
+                          >
+                            <ChevronDown className={cn('size-3.5 transition-transform', isExpanded && 'rotate-180')} />
+                            {isExpanded ? '접기' : `더 보기 · 남은 ${hiddenCount}건`}
+                          </button>
+                        ) : null}
+                      </>
                     )}
                   </div>
                 </div>
 
                 {t.principles && t.principles.length > 0 ? (
-                  <details className="border-t border-[#EFF1F4] px-5 py-2.5">
-                    <summary className="cursor-pointer text-[12px] font-semibold text-[#5A6473]">자기 원칙 {t.principles.length}개</summary>
+                  <details className="border-t border-[#EFF1F4] px-4 py-3">
+                    <summary className="cursor-pointer text-[13px] font-semibold text-[#5A6473]">
+                      {t.displayName}의 자기 원칙 {t.principles.length}개
+                    </summary>
                     <ul className="mt-2 space-y-1 pb-1">
                       {t.principles.map((p, i) => (
-                        <li key={i} className="text-[12.5px] leading-5 text-[#374151]">· {p}</li>
+                        <li key={i} className="text-[13.5px] leading-6 text-[#374151]">
+                          · {p}
+                        </li>
                       ))}
                     </ul>
                   </details>
@@ -266,9 +342,9 @@ export default function AiTraderLedgerPage() {
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between">
+    <div className="flex items-baseline justify-between gap-3">
       <span className="text-[#5A6473]">{label}</span>
-      <span className="font-semibold text-[#0F1419]">{value}</span>
+      <span className="whitespace-nowrap tabular-nums font-semibold text-[#0F1419]">{value}</span>
     </div>
   )
 }
