@@ -17,7 +17,11 @@ const AITRADER = process.env.AITRADER_URL ?? 'http://localhost:3042'
 const PAPERTRADE = process.env.PAPERTRADE_URL ?? 'http://localhost:3041'
 const REMOTE_SNAPSHOT_URL =
   process.env.AI_TRADER_LEDGER_SNAPSHOT_URL ?? 'https://raw.githubusercontent.com/pinion05/jaroo-ai-trader-ledger/main/ledger.json'
-const REMOTE_SNAPSHOT_TTL_MS = 5 * 60_000
+const REMOTE_SNAPSHOT_TTL_MS_DEFAULT = 5 * 60_000
+function resolveRemoteSnapshotTtlMs(): number {
+  const parsed = Number(process.env.AI_TRADER_LEDGER_SNAPSHOT_TTL_MS)
+  return Number.isFinite(parsed) && parsed >= 1_000 ? parsed : REMOTE_SNAPSHOT_TTL_MS_DEFAULT
+}
 
 const timeout = (ms: number) => AbortSignal.timeout(ms)
 
@@ -25,12 +29,12 @@ type LedgerTrader = Record<string, unknown> & { accountId?: string | null }
 type LedgerSnapshot = { traders: LedgerTrader[]; generatedAt: string; source?: string }
 
 // 프로세스 내 캐시 — 공개 페이지 요청마다 GitHub raw 를 치지 않도록(라우트는 force-dynamic이라 fetch 캐시 미사용).
+// stale-while-revalidate: 마지막 정상 스냅샷을 즉시 돌려주고 TTL 만료·실패 시에는 백그라운드로 갱신한다.
+// 첫 요청(프로세스 기동 직후, 캐시 비어 있음)만 동기 대기 — 그 뒤로는 원격 지연·장애가 페이지를 비우지 않는다.
 let remoteSnapshotCache: { at: number; data: LedgerSnapshot } | null = null
+let remoteSnapshotRefresh: Promise<void> | null = null
 
-async function loadRemoteSnapshot(): Promise<LedgerSnapshot | null> {
-  if (remoteSnapshotCache && Date.now() - remoteSnapshotCache.at < REMOTE_SNAPSHOT_TTL_MS) {
-    return remoteSnapshotCache.data
-  }
+async function fetchRemoteSnapshot(): Promise<LedgerSnapshot | null> {
   try {
     const res = await fetch(REMOTE_SNAPSHOT_URL, { cache: 'no-store', signal: timeout(8000) })
     if (!res.ok) return null
@@ -39,11 +43,36 @@ async function loadRemoteSnapshot(): Promise<LedgerSnapshot | null> {
     if (!data || !Array.isArray(data.traders) || !data.traders.some((trader) => trader.accountId)) {
       return null
     }
-    remoteSnapshotCache = { at: Date.now(), data }
     return data
   } catch {
     return null
   }
+}
+
+/** 스냅샷 갱신 — 동시 요청이 같은 갱신을 공유한다. 실패해도 기존 캐시(이전 정상본)는 유지한다. */
+function refreshRemoteSnapshot(): Promise<void> {
+  if (remoteSnapshotRefresh) return remoteSnapshotRefresh
+  remoteSnapshotRefresh = (async () => {
+    try {
+      const data = await fetchRemoteSnapshot()
+      if (data) remoteSnapshotCache = { at: Date.now(), data }
+    } finally {
+      remoteSnapshotRefresh = null
+    }
+  })()
+  return remoteSnapshotRefresh
+}
+
+async function loadRemoteSnapshot(): Promise<LedgerSnapshot | null> {
+  const cached = remoteSnapshotCache
+  if (!cached) {
+    await refreshRemoteSnapshot()
+    return remoteSnapshotCache?.data ?? null
+  }
+  if (Date.now() - cached.at >= resolveRemoteSnapshotTtlMs()) {
+    void refreshRemoteSnapshot()
+  }
+  return cached.data
 }
 
 async function getJson(url: string, ms = 5000): Promise<unknown> {
