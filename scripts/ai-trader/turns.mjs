@@ -203,6 +203,7 @@ export function buildDecisionTail({ interest, advices, account, memory, scanCode
   parts.push(`[⑤ 매매 결정 — 반드시 마지막에 출력]
 스캔 대상: ${scanCodes.join(", ")}
 보유·신규 각각 산다/판다/있는다를 결정하라. 근거는 자료·조언·기억을 인용하되 결정은 네 것이다.
+- 기회는 매일 다시 온다. 오늘 다 사지 않아도 손해가 아니다 — 확신이 안 서는 종목엔 현금을 쓰지 마라. 현금을 남기는 것도 판단이다.
 - "reason"은 네 캐릭터성으로 각지고 위트있게 한두 문장 — 보고서 톤 금지, 진짜 트레이더가 옆자리에서 지껄이는 말투. 단 숫자·사실은 입력에 있는 것만 정확하게(유머가 사실을 흐리면 안 된다).
 - 산다: "action":"buy" + "amountKrw"(원). 판다: "action":"sell" + "sellRatio"(0<r≤1, 전량=1.0). 있는다: "action":"hold".
 - action은 반드시 "buy"/"sell"/"hold" 셋 중 하나다("none" 등 다른 표기 금지).
