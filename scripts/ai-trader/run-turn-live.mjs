@@ -131,11 +131,6 @@ log(`실행 시세 확보 ${priceRows.length}/${scanSet.length}종목 (⑤ 꼬�
 const account = { cashKrw: acct0.cashKrw, valuationPct: null, lossStreak: null };
 const tail = buildDecisionTail({ interest, advices, account, memory: { lines: [] }, scanCodes: scanSet.map((s) => s.code), holdings, prices: priceRows });
 const decision = await runDecisionTurn({ key, personaKey: PERSONA, dumpText: dump.text, tail });
-const dv = validateDecision(decision, scanSet.map((s) => s.code), holdings);
-log(`⑤ ok=${dv.ok} decisions=${(decision.parsed?.decisions ?? []).length} ${dv.problems.join("; ")}`);
-
-// ---------------------------------------------------------------- 5. 실행 — fit/ratio 체결 + 판단 로그
-
 const decisions = (decision.parsed?.decisions ?? []).map((d) => {
   // 스키마 혼동 정규화 — LLM이 action 자리에 status:"buy" 등을 쓰는 경우(2026-11-20 실측)
   const verb = ["buy", "sell", "hold"].includes(d.status) ? d.status : null;
@@ -148,12 +143,22 @@ const decisions = (decision.parsed?.decisions ?? []).map((d) => {
   }
   return d;
 });
+// 검증은 정규화 뒤 — 정규화로 복구되는 스키마 혼동이 "action 불명" 오탐이 되지 않게(#398).
+const dv = validateDecision(decision, scanSet.map((s) => s.code), holdings);
+log(`⑤ ok=${dv.ok} decisions=${decisions.length} ${dv.problems.join("; ")}`);
+
+// ---------------------------------------------------------------- 5. 실행 — fit/ratio 체결 + 판단 로그
+
 const fills = [];
 for (const d of decisions) {
   const code = String(d.code ?? "").match(/\d{6}/)?.[0];
   const price = code ? await priceOf(code) : null;
   let order = null, orderStatus = "skipped", errMsg = null;
-  if (d.action === "buy" && code && price && Number(d.amountKrw) > 0) {
+  // 위반 결정은 주문 없이 판단 로그에 남긴다(#398) — 체결 실패와 같은 격으로 종목별 고립.
+  if (d.reject) {
+    errMsg = `검증 거부: ${d.reject}`;
+    log(`주문 거부 ${code ?? d.name}: ${d.reject}`);
+  } else if (d.action === "buy" && code && price && Number(d.amountKrw) > 0) {
     try {
       order = (await j(`${PAPERTRADE}/v1/accounts/${accountId}/orders`, {
         method: "POST",

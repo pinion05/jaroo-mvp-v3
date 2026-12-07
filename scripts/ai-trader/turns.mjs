@@ -227,20 +227,22 @@ export async function runDecisionTurn({ key, personaKey, dumpText, tail }) {
   return { personaKey, raw: content, parsed, usage, cost, cacheLine };
 }
 
-/** 결정 검증 — 코드∈스캔집합, action/필드 짝. 물리 가드레일은 실행 계층이 최종 지킨다. */
+/** 결정 검증 — 코드∈스캔집합, action/필드 짝. 물리 가드레일은 실행 계층이 최종 지킨다.
+ *  위반 결정엔 d.reject(첫 사유)를 표시한다 — 실행 계층은 그 결정의 주문을 내지 않는다(#398 부분 거부). */
 export function validateDecision(turnResult, scanCodes, holdings) {
   const out = { ok: true, problems: [] };
   const scan = new Set(scanCodes.map(String));
   const held = new Set(holdings.map((h) => String(h.code)));
+  const bad = (d, msg) => { out.ok = false; out.problems.push(msg); d.reject ??= msg; };
   for (const d of turnResult.parsed?.decisions ?? []) {
     const code = normCode(d.code);
     d.action = { none: "hold", 없음: "hold", 관망: "hold", 매수: "buy", 매도: "sell", 보유: "hold" }[String(d.action).toLowerCase()] ?? d.action;
-    if (!code || !scan.has(code)) { out.ok = false; out.problems.push(`스캔 외 종목: ${d.code ?? d.name}`); continue; }
-    if (!["buy", "sell", "hold"].includes(d.action)) { out.ok = false; out.problems.push(`${code}: action 불명 ${d.action}`); }
-    if (d.action === "buy" && !(Number(d.amountKrw) > 0)) { out.ok = false; out.problems.push(`${code}: buy인데 amountKrw 없음`); }
+    if (!code || !scan.has(code)) { bad(d, `스캔 외 종목: ${d.code ?? d.name}`); continue; }
+    if (!["buy", "sell", "hold"].includes(d.action)) bad(d, `${code}: action 불명 ${d.action}`);
+    if (d.action === "buy" && !(Number(d.amountKrw) > 0)) bad(d, `${code}: buy인데 amountKrw 없음`);
     if (d.action === "sell") {
-      if (!held.has(code)) { out.ok = false; out.problems.push(`${code}: 보유 아닌 종목 매도`); }
-      if (!(Number(d.sellRatio) > 0 && Number(d.sellRatio) <= 1)) { out.ok = false; out.problems.push(`${code}: sellRatio 범위 오류 ${d.sellRatio}`); }
+      if (!held.has(code)) bad(d, `${code}: 보유 아닌 종목 매도`);
+      if (!(Number(d.sellRatio) > 0 && Number(d.sellRatio) <= 1)) bad(d, `${code}: sellRatio 범위 오류 ${d.sellRatio}`);
     }
     if (d.action === "buy" && held.has(code) && d.status !== "existing") { /* 물타기 — Phase 1 고지 대상 */ out.problems.push(`${code}: 보유 종목 추가 매수(물타기) — 정책 확인 필요`); }
   }
