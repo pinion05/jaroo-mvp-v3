@@ -92,7 +92,7 @@ node scripts/ai-trader/dump-builder.mjs --source chart \
 |---|---|---|
 | 뉴스 | `GET :13020/api/news?limit=50&fresh=1` | naver-mainnews-crawler (Rust, systemd `naver-news-demo`) |
 | 차트 | `GET :13100/api/screener?top=25&direction=bullish&sort=rank` (+ `bearish`) | krchart — 후보에 `top_score`·패턴·목표/손절 포함 |
-| 재무 | `GET :8088/api/scores/rank?top=30` | dart-fs-crawler 커밋 `cd5e68b` — 2,094종목 채점, 첫 요청 ~11s 후 캐시 |
+| 재무 | `GET :8088/api/scores/rank?top=30` | dart-fs-crawler 커밋 `cd5e68b` — 2,094종목 채점, 첫 요청 ~11s 후 캐시. **매일 04:30 전체 재수집**(dart-fs-crawler `deploy/` 의 systemd 타이머 `dart-fs-refresh.timer`) · `generated_at`이 24시간을 넘으면 fetch가 throw — 어제 데이터를 오늘 자료로 쓰지 않는다(#400) |
 
 차트·재무 픽은 후보 행에서 종목코드가 확정되어 딥스캔에 직결된다. 뉴스 픽은 기존처럼
 `instrument-universe.json` 이름 해석을 거친다.

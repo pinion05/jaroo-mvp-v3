@@ -128,6 +128,12 @@ const trimSlash = (u) => u.replace(/\/+$/, "");
 const krchartBase = () => trimSlash(process.env.KRCHART_BASE_URL ?? "http://localhost:13100");
 const newsBase = () => trimSlash(process.env.NEWS_BASE_URL ?? "http://pop-os.tailcff214.ts.net:13020");
 const financeBase = () => trimSlash(process.env.FINANCE_BASE_URL ?? "http://localhost:8088");
+/**
+ * 재무 점수 캐시 유효기간 — dart-fs-refresh 타이머가 매일 04:30 에 raw 를 통째로 교체한다(#400).
+ * raw 는 자동 갱신이 없어서 11/17 수집분이 3분기 공시 뒤에도 3주간 그대로 쓰였다
+ * (2026-12-07 재수집 실측: 랭킹 2,094종목 중 408종목 점수 변동).
+ */
+const FINANCE_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** JSON GET/POST 헬퍼 — 논-200 은 본문 앞부분과 함께 throw */
 export async function j(url, opts, timeoutMs = 60000) {
@@ -269,6 +275,9 @@ export const SOURCES = {
     async fetch() {
       const d = await j(`${financeBase()}/api/scores/rank?top=30`, null, 120000);
       if (!Array.isArray(d?.list)) throw new Error(`재무 스코어 응답에 list 없음: ${JSON.stringify(d).slice(0, 200)}`);
+      // generated_at 은 raw/ 가 바뀐 뒤 처음 계산한 시각이다 — 하루를 넘으면 갱신이 멈춘 것이다
+      const ageMs = Date.now() - Date.parse(d.generated_at ?? "");
+      if (!(ageMs <= FINANCE_TTL_MS)) throw new Error(`재무 스코어 캐시 만료(TTL 24시간) — generated_at=${d.generated_at ?? "?"}. dart-fs-refresh 타이머와 :8088 서버 점검 필요`);
       const financeItems = d.list.map((r, i) => ({
         no: i + 1, code: r.stock_code, name: r.corp_name, market: r.market,
         score: r.total_score, grade: r.grade ?? "", basis: r.basis ?? "", fscore: r.fscore ?? null,
