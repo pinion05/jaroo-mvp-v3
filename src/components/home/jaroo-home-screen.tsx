@@ -48,6 +48,15 @@ import { AppBottomNav } from '@/components/app-bottom-nav'
 import { useDeepScanStore } from '@/lib/stores/use-deepscan-store'
 import { removePortfolioItemFromList, usePortfolioStore } from '@/lib/stores/use-portfolio-store'
 import { cn } from '@/lib/utils'
+import {
+  AI_TRADER_LEDGER_PATH,
+  buildTraderHoldersBySymbol,
+  formatTraderBadgeText,
+  resolveHoldingSymbol,
+  type TraderHolder,
+  type TraderPositions,
+} from '@/lib/ai-trader/trader-holdings'
+import type { JarooAuthMe } from '@/lib/supabase/types'
 import { toDeepScanTargetInput } from '@/lib/workflow-types'
 import styles from './jaroo-home-screen.module.css'
 
@@ -500,6 +509,7 @@ function HomeDonut({ holdings, summary, selectedId, onSelect }: {
 function StockCard({
   item,
   open,
+  traderHolders,
   onToggle,
   onAction,
   onRemove,
@@ -507,6 +517,8 @@ function StockCard({
 }: {
   item: HomeHolding
   open: boolean
+  /** 이 종목을 보유 중인 AI 트레이더 — 없으면 배지 없음 */
+  traderHolders?: TraderHolder[]
   onToggle: () => void
   onAction: (item: HomeHolding, event: MouseEvent<HTMLAnchorElement>) => void
   onRemove: (item: HomeHolding) => void
@@ -517,9 +529,12 @@ function StockCard({
   const evaluationAmountText = getEvaluationAmountText(item)
   const identifierText = getHoldingIdentifierText(item)
   const currentPriceText = getMetricValue(item, '현재가')
+  const traderBadgeText = traderHolders ? formatTraderBadgeText(traderHolders) : null
 
   return (
-    <article className={cn(styles.stock, open && styles.open)}>
+    <>
+    {/* 배지는 카드 밖(래퍼)에 얹는다 — .stock 이 넘치는 부분을 잘라내서 안에 넣으면 테두리 선 위로 나올 수 없다 */}
+    <article className={cn(styles.stock, open && styles.open, traderBadgeText && styles.stockHeld)}>
       <button type='button' className={styles.stockRow} onClick={onToggle} aria-expanded={open}>
         <span className={styles.stockDot} style={{ background: item.donutColor }} />
         <span className={styles.stockInfo}>
@@ -574,6 +589,12 @@ function StockCard({
         </div>
       </div>
     </article>
+    {traderBadgeText && traderHolders ? (
+      <Link href={`${AI_TRADER_LEDGER_PATH}?trader=${encodeURIComponent(traderHolders[0].slug)}`} className={styles.traderBadge}>
+        {traderBadgeText}
+      </Link>
+    ) : null}
+    </>
   )
 }
 
@@ -607,6 +628,28 @@ export function JarooHomeScreen() {
   const [portfolioRemovalTarget, setPortfolioRemovalTarget] = useState<PortfolioRemovalTarget | null>(null)
   const [portfolioRemovalPending, setPortfolioRemovalPending] = useState(false)
   const [portfolioRemovalError, setPortfolioRemovalError] = useState<string | null>(null)
+
+  // AI 트레이더 보유 배지 — 로그인 사용자의 실제 보유 종목에만 붙인다(게스트·세션 전용 포트폴리오에는 없음).
+  // 원장 데이터를 못 받으면 null 로 두어 배지·링크 없이 조용히 지나간다.
+  const [traderHolders, setTraderHolders] = useState<Map<string, TraderHolder[]> | null>(null)
+  useEffect(() => {
+    let active = true
+    void (async () => {
+      try {
+        const me = (await (await fetch('/api/auth/me', { cache: 'no-store' })).json()) as JarooAuthMe
+        if (!active || me.authScope !== 'authenticated') return
+        const res = await fetch('/api/ai-trader/ledger?view=positions', { cache: 'no-store' })
+        const body = await res.json()
+        if (!active || !res.ok || body?.ok === false) return
+        setTraderHolders(buildTraderHoldersBySymbol(body.data.traders as TraderPositions[]))
+      } catch {
+        // 배지 없이 — 홈의 다른 기능과 무관하게 조용히 건너뛴다
+      }
+    })()
+    return () => {
+      active = false
+    }
+  }, [])
 
 
   const portfolioBaseItems = useMemo(() => portfolioItems.map((item) => stripPortfolioQuoteFields(item)), [portfolioItems])
@@ -1195,14 +1238,22 @@ export function JarooHomeScreen() {
 
           <div className={styles.sectionHeader}>
             <div className={styles.sectionLabel}>종목별 현황</div>
-            <button type='button' className={styles.refreshTextBtn} onClick={handleQuoteRefresh}>
-              {quoteSurfaceEnabled && quoteStatus === 'loading' ? '불러오는 중' : '시세 새로고침'}
-            </button>
+            <div className={styles.sectionActions}>
+              {traderHolders ? (
+                <Link href={AI_TRADER_LEDGER_PATH} className={styles.traderLink}>
+                  AI 트레이더 전체 보기
+                </Link>
+              ) : null}
+              <button type='button' className={styles.refreshTextBtn} onClick={handleQuoteRefresh}>
+                {quoteSurfaceEnabled && quoteStatus === 'loading' ? '불러오는 중' : '시세 새로고침'}
+              </button>
+            </div>
           </div>
 
           {homeHoldings.map((item) => (
             <div
               key={item.id}
+              className={styles.cardWrap}
               ref={(node) => {
                 cardRefs.current[item.id] = node
               }}
@@ -1210,6 +1261,7 @@ export function JarooHomeScreen() {
               <StockCard
                 item={item}
                 open={openCardId === item.id}
+                traderHolders={traderHolders?.get(resolveHoldingSymbol(item))}
                 onToggle={() => toggleCard(item.id)}
                 onAction={handleHoldingActionClick}
                 onRemove={requestHoldingRemoval}

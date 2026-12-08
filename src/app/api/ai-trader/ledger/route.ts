@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { toTraderPositions } from '@/lib/ai-trader/trader-holdings'
 
 /**
  * AI 트레이더 원장 뷰 데이터 — 캐릭터별 계좌(paper-trade) + 판단 로그(ai-trader).
@@ -84,7 +85,8 @@ async function getJson(url: string, ms = 5000): Promise<unknown> {
   return body.data
 }
 
-export async function GET() {
+/** 원장 전체 — 사이드카 우선, 이 컨테이너에 계좌가 하나도 없으면 원격 스냅샷. */
+async function loadLedger(): Promise<NextResponse> {
   let characters: Array<Record<string, unknown>> = []
   try {
     const data = (await getJson(`${AITRADER}/v1/characters`)) as { items?: Array<Record<string, unknown>> }
@@ -134,4 +136,18 @@ export async function GET() {
   }
 
   return NextResponse.json({ ok: true, data: { traders, generatedAt: new Date().toISOString() } })
+}
+
+export async function GET(request: Request) {
+  const response = await loadLedger()
+  // 홈 보유 종목 배지는 포지션만 필요하다 — 거래 일지까지 실린 전체 응답(200KB+)를 홈이 받지 않게 가볍게 내보낸다.
+  if (response.status !== 200 || new URL(request.url).searchParams.get('view') !== 'positions') return response
+  const body = (await response.json()) as {
+    ok: boolean
+    data: { traders: Array<Record<string, unknown>>; generatedAt: string; source?: string }
+  }
+  return NextResponse.json({
+    ok: true,
+    data: { generatedAt: body.data.generatedAt, source: body.data.source, traders: toTraderPositions(body.data.traders) },
+  })
 }

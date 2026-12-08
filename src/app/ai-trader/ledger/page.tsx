@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, ChevronDown, CircleDollarSign, MessageCircle, RefreshCw } from 'lucide-react'
 
 import { JarooShell } from '@/components/jaroo-shell'
@@ -269,6 +269,16 @@ export default function AiTraderLedgerPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  // 홈 보유 종목 배지의 딥링크(?trader=<slug>) — 그 트레이더의 거래 일지를 펼치고 섹션으로 스크롤한다.
+  const focusedTraderRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!data || focusedTraderRef.current) return
+    const slug = new URLSearchParams(window.location.search).get('trader')
+    if (!slug || !data.traders.some((t) => t.slug === slug)) return
+    focusedTraderRef.current = slug
+    setExpanded((prev) => ({ ...prev, [slug]: true }))
+    document.getElementById(`trader-${slug}`)?.scrollIntoView({ block: 'start' })
+  }, [data])
   // 날짜별 일기 단락 — 데이터가 로드될 때마다 한 번 묶는다(렌더마다 재계산하지 않게 useMemo)
   const dayGroupsBySlug = useMemo(() => {
     const map: Record<string, DayGroup[]> = {}
@@ -426,7 +436,7 @@ export default function AiTraderLedgerPage() {
             const totalReturn = equityKrw != null && t.initialCashKrw ? equityKrw / t.initialCashKrw - 1 : null
             const unrealizedPct = valuation.basisKrw > 0 ? valuation.unrealizedKrw / valuation.basisKrw : null
             return (
-              <section key={t.slug} className="overflow-hidden rounded-[16px] border border-[#E8EAEE] bg-white">
+              <section key={t.slug} id={`trader-${t.slug}`} className="overflow-hidden rounded-[16px] border border-[#E8EAEE] bg-white">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4">
                   <h2 className="text-[17px] font-bold text-[#0F1419]">{t.displayName}</h2>
                   {t.temperament ? <Badge variant="secondary">{t.temperament}</Badge> : null}

@@ -308,6 +308,54 @@
   cursor: pointer;
 }
 
+.sectionActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.traderLink {
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* AI 트레이더 보유 종목 — 시안 D(design/home/jaroo_holding_trader_badge.html):
+   강조 테두리 + 옅은 배경 + 테두리 선에 걸친 채움형 배지. 색 토큰은 임시값. */
+.cardWrap {
+  position: relative;
+}
+
+/* .stock 보다 앞에 정의돼 있어 선택자를 겹친다(같은 특이도면 나중 것이 이긴다) */
+.stock.stockHeld {
+  border: 2px solid var(--jaroo-trader);
+  background: linear-gradient(var(--jaroo-trader-soft), #fff 150px);
+}
+
+.traderBadge {
+  position: absolute;
+  z-index: 1;
+  top: -8px; /* 첫 카드 위 여백(8px) 안에서 테두리 선을 걸치게 하는 값 */
+  left: 14px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--jaroo-trader);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* 배지는 18px 높이라 터치 영역을 위아래로 넓힌다(보이는 모양은 그대로) */
+.traderBadge::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
 .stock {
   background: #fff;
   border-radius: 14px;
