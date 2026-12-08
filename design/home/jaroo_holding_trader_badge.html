@@ -100,7 +100,8 @@
      폭은 정수(2px)로 — 소수 폭은 DPR 1 에서 흐릿해진다. 기본 테두리선도 같은 색으로 바꿔 링 바깥에
      옅은 선이 한 겹 남지 않게 한다. */
   .v-d .stock.held { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent), 0 1px 2px rgba(0, 0, 0, 0.03); background: linear-gradient(var(--accent-soft), #fff 150px); }
-  .v-d .trader { top: 0; right: 0; left: auto; padding: 4px 10px; border-radius: 0 14px 0 14px; background: var(--accent); color: #fff; }
+  /* 배지 패딩은 위 6px·아래 2px — 한글 글자가 글꼴 ascent 꼭대기까지 올라와 있어 위아래를 같게 주면 글이 위에 붙는다 */
+  .v-d .trader { top: 0; right: 0; left: auto; padding: 6px 10px 2px; border-radius: 0 14px 0 14px; background: var(--accent); color: #fff; }
   /* 배지 자리를 비우려고 등락률·손익 블록을 내린다(margin 은 카드를 커지게 하므로 transform) */
   .v-d .stock.held .stockRight { transform: translateY(7px); }
   .v-d .stock.held .stockAmt { margin-top: 0; }

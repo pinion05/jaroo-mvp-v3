@@ -343,7 +343,9 @@
   z-index: 1;
   top: 0;
   right: 0;
-  padding: 4px 10px;
+  /* 위 패딩 6px·아래 2px: 한글 글자는 글꼴의 ascent 꼭대기까지 올라와 있어 위아래 패딩을 같게 주면
+     글이 상자 쪽 위에 붙는다(실측: 위 2.5px·아래 4.5px). 글이 가운데보다 살짝 아래오게 내렸고 높이는 18px 그대로다. */
+  padding: 6px 10px 2px;
   border-radius: 0 14px 0 14px;
   background: var(--jaroo-trader);
   color: #fff;
