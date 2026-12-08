@@ -102,6 +102,10 @@
   .v-d .stock.held { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent), 0 1px 2px rgba(0, 0, 0, 0.03); background: linear-gradient(var(--accent-soft), #fff 150px); }
   /* 배지 패딩은 위 6px·아래 2px — 한글 글자가 글꼴 ascent 꼭대기까지 올라와 있어 위아래를 같게 주면 글이 위에 붙는다 */
   .v-d .trader { top: 0; right: 0; left: auto; padding: 6px 10px 2px; border-radius: 0 14px 0 14px; background: var(--accent); color: #fff; }
+  /* 1배 배율에서는 글리프가 고해상도보다 1px 낮게 그려진다 — 픽셀 실측 결과, 1배에서만 위 패딩 1px를 뺀다 */
+  @media (-webkit-max-device-pixel-ratio: 1.24), (max-resolution: 1.24dppx) {
+    .v-d .trader { padding-top: 5px; padding-bottom: 3px; }
+  }
   /* 배지 자리를 비우려고 등락률·손익 블록을 내린다(margin 은 카드를 커지게 하므로 transform) */
   .v-d .stock.held .stockRight { transform: translateY(7px); }
   .v-d .stock.held .stockAmt { margin-top: 0; }

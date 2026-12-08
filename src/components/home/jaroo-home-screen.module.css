@@ -356,6 +356,17 @@
   text-decoration: none;
 }
 
+/* 글자 세로 중앙 — 픽셀 단위 실측: 배지를 기기 픽셀 격자에 맞춰 놓고 글자의 질량중심을 잰 결과,
+   같은 CSS 인데 1배 배율에서는 글리프가 고해상도(1.75~3배)보다 1px 낮게 그려진다.
+   위 6px·아래 2px는 고해상도에서 중앙(±0.25px)이고 1배에서는 0.8px 아래로 쏠린다.
+   그래서 1배 배율에서만 위 패딩을 1px 뺀다(1.25배부터는 고해상도와 같은 값을 쓴다). */
+@media (-webkit-max-device-pixel-ratio: 1.24), (max-resolution: 1.24dppx) {
+  .traderBadge {
+    padding-top: 5px;
+    padding-bottom: 3px;
+  }
+}
+
 /* 배지는 18px 높이라 터치 영역을 넓힌다(보이는 모양은 그대로). 아래쪽은 등락률 글자를 가리지 않게 2px만. */
 .traderBadge::after {
   content: '';
