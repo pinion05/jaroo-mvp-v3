@@ -95,16 +95,20 @@
   .v-c .stock.held { border-top: 2px solid var(--accent); }
   .v-c .trader { top: -9px; right: 14px; background: var(--accent); color: #fff; }
 
-  /* 시안 D — 전체 테두리 + 은은한 배경 + 좌상단 채움형 배지 */
-  .v-d .stock.held { border: 2px solid var(--accent); background: linear-gradient(var(--accent-soft), #fff 150px); }
-  .v-d .trader { top: -9px; left: 14px; background: var(--accent); color: #fff; }
+  /* 시안 D(채택) — 전체 테두리 + 은은한 배경 + 카드 안쪽 우상단 채움형 배지.
+     테두리는 box-shadow 로 그린다 — border 를 굵게 하면 보유 카드만 높이가 커진다. */
+  .v-d .stock.held { box-shadow: inset 0 0 0 1.5px var(--accent), 0 1px 2px rgba(0, 0, 0, 0.03); background: linear-gradient(var(--accent-soft), #fff 150px); }
+  .v-d .trader { top: 0; right: 0; left: auto; padding: 4px 10px; border-radius: 0 14px 0 14px; background: var(--accent); color: #fff; }
+  /* 배지 자리를 비우려고 등락률·손익 블록을 내린다(margin 은 카드를 커지게 하므로 transform) */
+  .v-d .stock.held .stockRight { transform: translateY(7px); }
+  .v-d .stock.held .stockAmt { margin-top: 0; }
 </style>
 </head>
 <body>
 <div class="page">
   <h1>홈 보유 종목 · AI 트레이더 보유 표시 시안</h1>
   <p class="lead">
-    홈의 보유 종목 카드 중 AI 트레이더가 보유 중인 종목에 강조 테두리와 배지를 붙인다.<br>
+    홈의 보유 종목 카드 중 AI 트레이더가 보유 중인 종목에 강조 테두리와 배지를 붙인다. 채택안은 D다.<br>
     카드의 크기·글자·손익 배지는 실제 홈 화면 값 그대로다. 강조색은 임시값이고, 아래에서 골라 비교할 수 있다.
   </p>
   <div class="swatches" id="swatches">
@@ -126,7 +130,7 @@
     { key: 'a', title: '시안 A — 전체 테두리', desc: '테두리 전체를 강조색 2px로. 배지는 좌상단 테두리 선에 걸친다(흰 바탕·강조색 테두리). 가장 기본적인 테두리 강조. 강조 카드가 많아지면 리스트가 번잡해진다.' },
     { key: 'b', title: '시안 B — 왼쪽 바', desc: '왼쪽 변만 4px 강조하고 나머지는 기존 테두리. 배지는 A와 같다. 강조 카드가 여러 장이어도 덜 번잡하고 시선이 종목명에서 시작한다.' },
     { key: 'c', title: '시안 C — 상단 테두리 + 채움형 배지', desc: '윗변만 2px 강조하고 배지는 우상단 테두리 선에 걸친 채움형. 좌측 종목명 근처는 그대로라 이름 읽기가 방해받지 않는다. 배지가 흰 배경보다 튀어 A·B보다 강하다.' },
-    { key: 'd', title: '시안 D — 테두리 + 배경 + 채움형 배지', desc: '전체 테두리에 아주 옅은 배경색까지 얹고 배지도 채움형. 네 안 중 강조가 가장 세다. 펼친 상태에서도 카드 전체가 강조로 읽힌다.' },
+    { key: 'd', title: '시안 D(채택) — 테두리 + 배경 + 우상단 배지', desc: '전체 테두리에 아주 옅은 배경색을 얹고, 배지는 카드 안쪽 우상단 모서리에 붙는 채움형 탭이다. 테두리는 box-shadow 라 카드 높이가 그대로다. 등락률·손익은 배지 자리를 비워 살짝 내려간다.' },
   ];
 
   const COLORS = [

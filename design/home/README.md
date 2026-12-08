@@ -21,11 +21,12 @@
 | A | 전체 2px | 좌상단, 윤곽형, 테두리 선에 걸침 |
 | B | 왼쪽 4px | A와 같음 |
 | C | 윗변 2px | 우상단, 채움형, 테두리 선에 걸침 |
-| **D (채택)** | 전체 2px + 옅은 배경 | 좌상단, 채움형, 테두리 선에 걸침 |
+| **D (채택)** | 전체 강조 + 옅은 배경 | 카드 안쪽 우상단 모서리, 채움형 탭 |
 
 ## 구현 (시안 D)
 
 - 홈 보유 종목 카드: `src/components/home/jaroo-home-screen.tsx`의 `StockCard`. 로그인 사용자의 보유 종목 중 트레이더가 보유 중인(수량 > 0) 종목에만 붙는다.
+  - 처음에는 배지를 테두리 선 위에 걸쳤으나 보유 카드의 높이가 3px 커져 리스트가 들쭉날쭉해졌다. 2026-12-08 검토 결과를 받아 배지를 카드 안쪽 우상단으로 옮기고, 테두리는 `box-shadow`로 그려 높이를 맞췄다.
 - 배지를 탭하면 `/ai-trader/ledger?trader=<slug>`로 가서 그 트레이더 섹션을 펼치고 스크롤한다. 종목별 현황 머리에는 "AI 트레이더 전체 보기" 링크가 있다.
 - 데이터는 `/api/ai-trader/ledger?view=positions`(포지션만, 약 3KB)를 쓴다. 원장 전체 응답은 거래 일지까지 실려 120KB가 넘는다.
 - 로직: `src/lib/ai-trader/trader-holdings.ts`. 색 토큰: `--jaroo-trader`, `--jaroo-trader-soft`(`src/app/globals.css`).
