@@ -9,6 +9,7 @@
 | `login/jaroo_login.html` | 로그인 | "Jaroo — 로그인" |
 | `mypage/jaroo_mypage.html` | 마이페이지 | "Jaroo — 마이페이지" |
 | `mypage/jaroo_mypage_detail.html` | 마이 세부 | "Jaroo — 마이 세부" |
+| `home/jaroo_holding_trader_badge.html` | 홈 — 보유 종목 | AI 트레이더 보유 종목 표시 시안 A~D (강조 테두리 + 배지). [home/README.md](home/README.md) |
 
 ## 참고
 - 각 파일은 단일 HTML(인라인 스타일)로, 브라우저에서 직접 열어보면 된다.

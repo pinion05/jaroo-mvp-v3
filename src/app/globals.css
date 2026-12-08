@@ -98,6 +98,9 @@
   --jaroo-profit-soft: #fbe6e7;
   --jaroo-loss: #2b6be6;
   --jaroo-loss-soft: #e6f0fe;
+  /* AI 트레이더 강조(홈 보유 종목 배지·테두리). 색은 미정 — 2026-12-08 합의로 임시값. */
+  --jaroo-trader: #7c6ae0;
+  --jaroo-trader-soft: #eeebfb;
   /* Neutral (보합) strength reads green — agreed tone rule: 강세=빨강, 중립·중립+=녹색, 주의=파랑 */
   --jaroo-flat: #1e7a43;
   --jaroo-neutral-soft: #edf1f7;
