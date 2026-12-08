@@ -223,9 +223,19 @@ test("fetch 기존 소스 — 차트(상승 25+하락 15)·재무(list→finance
   assert.equal(chart.calls.length, 2);
   assert.match(chart.result.log, /^차트 덤프: 상승 1 \+ 하락 1 \(2026-12-01 기준\)$/);
 
-  const fin = await withFetch({ "/api/scores/rank": { basis: "2025/12", list: [{ stock_code: "093320", corp_name: "케이아이엔엑스", market: "KOSDAQ", total_score: 71.2, grade: "B+", basis: "2025/12", fscore: 7, categories: [{ name: "수익성", points: 24.5 }] }], generated_at: "2026-11-25T23:10:53Z" } }, () => SOURCES.finance.fetch());
+  const fresh = new Date(Date.now() - 2 * 3600e3).toISOString(); // TTL(FINANCE_TTL_MS 24시간) 안
+  const fin = await withFetch({ "/api/scores/rank": { basis: "2025/12", list: [{ stock_code: "093320", corp_name: "케이아이엔엑스", market: "KOSDAQ", total_score: 71.2, grade: "B+", basis: "2025/12", fscore: 7, categories: [{ name: "수익성", points: 24.5 }] }], generated_at: fresh } }, () => SOURCES.finance.fetch());
   assert.equal(fin.result.sourceData.financeItems[0].cats["수익성"], 24.5);
   assert.equal(fin.result.nameToCode.get("케이아이엔엑스"), "093320");
-  assert.match(fin.result.log, /^재무 덤프: 1종목 \(2026-11-25T23:10:53Z 생성, 2025\/12\)$/);
+  assert.equal(fin.result.log, `재무 덤프: 1종목 (${fresh} 생성, 2025/12)`);
   await assert.rejects(() => withFetch({ "/api/scores/rank": { error: "x" } }, () => SOURCES.finance.fetch()), /list 없음/);
+});
+
+test("fetch 가드 — 재무 점수 캐시는 하루만 믿는다: 24시간을 넘거나 generated_at 이 없으면 어제 데이터를 오늘 자료로 쓰지 않는다", async () => {
+  const rank = (generated_at) => ({ "/api/scores/rank": { generated_at, list: [{ stock_code: "093320", corp_name: "케이아이엔엑스", total_score: 71.2 }] } });
+  await assert.rejects(() => withFetch(rank(new Date(Date.now() - 25 * 3600e3).toISOString()), () => SOURCES.finance.fetch()), /TTL 24시간.*dart-fs-refresh/);
+  await assert.rejects(() => withFetch(rank(undefined), () => SOURCES.finance.fetch()), /TTL 24시간/);
+  // 경계 바로 안쪽은 통과 — 타이머(04:30)가 교체한 하루 전 분을 다음 날 턴이 쓸 수 있는 여유
+  const ok = await withFetch(rank(new Date(Date.now() - 24 * 3600e3 + 60e3).toISOString()), () => SOURCES.finance.fetch());
+  assert.equal(ok.result.sourceData.financeItems.length, 1);
 });
