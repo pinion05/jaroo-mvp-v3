@@ -54,8 +54,8 @@ import {
   formatTraderBadgeText,
   resolveHoldingSymbol,
   type TraderHolder,
-  type TraderPositions,
 } from '@/lib/ai-trader/trader-holdings'
+import { loadTraderPositions } from '@/lib/ai-trader/trader-positions-loader'
 import type { JarooAuthMe } from '@/lib/supabase/types'
 import { toDeepScanTargetInput } from '@/lib/workflow-types'
 import styles from './jaroo-home-screen.module.css'
@@ -638,10 +638,10 @@ export function JarooHomeScreen() {
       try {
         const me = (await (await fetch('/api/auth/me', { cache: 'no-store' })).json()) as JarooAuthMe
         if (!active || me.authScope !== 'authenticated') return
-        const res = await fetch('/api/ai-trader/ledger?view=positions', { cache: 'no-store' })
-        const body = await res.json()
-        if (!active || !res.ok || body?.ok === false) return
-        setTraderHolders(buildTraderHoldersBySymbol(body.data.traders as TraderPositions[]))
+        // 공유 로더 — 딥스캔의 보유 현황 카드가 같은 응답을 이어 받는다.
+        const traders = await loadTraderPositions()
+        if (!active || !traders) return
+        setTraderHolders(buildTraderHoldersBySymbol(traders))
       } catch {
         // 배지 없이 — 홈의 다른 기능과 무관하게 조용히 건너뛴다
       }
