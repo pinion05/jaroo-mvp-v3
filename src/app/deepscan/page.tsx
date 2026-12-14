@@ -10,7 +10,10 @@ import { DeepScanLoadingScreen, type LoadingStageKey } from '@/components/deepsc
 import { DeepScanCreditShortageScreen } from '@/components/deepscan-credit-shortage-screen'
 import { DeepScanHaltScreen } from '@/components/deepscan-halt-screen'
 import { SnapshotProvenanceBar } from '@/components/deepscan-inline-results'
+import { DeepScanTraderHoldingCard } from '@/components/deepscan-trader-holding-card'
 import { JarooShell } from '@/components/jaroo-shell'
+import { buildTraderHoldingDetailsBySymbol, type TraderPositions } from '@/lib/ai-trader/trader-holdings'
+import { loadTraderPositions, readCachedTraderPositions } from '@/lib/ai-trader/trader-positions-loader'
 import {
   DEEPSCAN_HALT_CHECK_TIMEOUT_MS,
   isHaltedHomeHolding,
@@ -718,6 +721,31 @@ export default function DeepScanPage() {
     }
   }, [appendArrivedLoadingStageKeys, arrivedLoadingStages.targetKey, fetchState, markDeepScanLoadingSuccess, payload, snapshotKey, targetKey, updateActivePayload])
 
+  // AI 트레이더 보유 현황 카드(위원 카드 앞) — 분석 결과와 무관한 원장 데이터라 마운트 즉시 받아 둔다.
+  // 홈이 이미 받은 원장이 있으면(공유 캐시) 첫 페인트부터 그려서, 화면이 뜬 뒤에 가운데서 카드가
+  // 벌어지며 아래 위원 카드들을 밀어 내리는 일이 없게 한다. 원장을 못 받으면 빈 배열로 두어 카드를 생략한다.
+  const [traderPositions, setTraderPositions] = useState<TraderPositions[] | null>(() => readCachedTraderPositions())
+  useEffect(() => {
+    let cancelled = false
+    void loadTraderPositions().then((next) => {
+      if (!cancelled && next) {
+        setTraderPositions(next)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  // 마운트 때 원장을 이미 가지고 있었나(홈에서 넘어온 경우) — 그러면 카드는 첫 페인트부터 있으므로
+  // 등장 안무 없이 그린다. 없었다가 도착한 카드만 펼침 안무로 들어온다.
+  const [traderPositionsAtMount] = useState(traderPositions)
+  const animateTraderHoldingCard = traderPositionsAtMount === null
+  const traderHoldingSymbol = (target?.code ?? target?.ticker ?? '').trim().toUpperCase()
+  const traderHoldingDetails = useMemo(
+    () => (traderHoldingSymbol ? buildTraderHoldingDetailsBySymbol(traderPositions ?? []).get(traderHoldingSymbol) ?? [] : []),
+    [traderHoldingSymbol, traderPositions],
+  )
+
   const scrollContentToTop = () => {
     const container = document.querySelector<HTMLElement>("[data-slot='jaroo-shell-main']")
     container?.scrollTo({ top: 0, behavior: 'smooth' })
@@ -903,6 +931,10 @@ export default function DeepScanPage() {
     ?? normalizeQuoteCurrency(activeLoadingBriefingSnapshot?.quote?.currency ?? undefined)
     ?? activeLoadingQuickQuote?.currentPriceCurrency
     ?? (requestSeed.holding.market === 'US' ? 'USD' : undefined)
+  // AI 트레이더 보유 수익률은 원화 평단과 같은 단위의 현재가로만 계산한다 — 미국 종목처럼 통화가 다르면 비교하지 않는다.
+  const traderHoldingPriceKrw = loadingCurrentPriceCurrency === 'KRW' || loadingCurrentPriceCurrency === undefined
+    ? loadingCurrentPrice ?? null
+    : null
   const loadingQuickFacts = buildLoadingQuickFacts(payload, activeLoadingQuickQuote, activeLoadingBriefingSnapshot, requestSeed.holding.name, requestSeed.holding.market, requestSeed.holding.kind)
   // 크레딧 부족(402)은 오류가 아닌 별도 예외 화면으로 전체 교체한다(아래 early return).
   const isCreditShortage = fetchState === 'error' && errorCode === 'insufficient-credits'
@@ -917,6 +949,21 @@ export default function DeepScanPage() {
   const identifier = [requestSeed.holding.ticker, requestSeed.holding.code]
     .filter((value, index, values): value is string => Boolean(value) && values.indexOf(value) === index)
     .join(' · ')
+
+  // 스냅샷 출처 바 — 캐시 열람일 때 결과가 확정된 뒤 머리에 보인다(기존 그대로).
+  const snapshotProvenanceBar = resultsReady && payload && snapshotCacheInfo?.hit ? (
+    <SnapshotProvenanceBar
+      scannedAt={snapshotCacheInfo.scannedAt}
+      savedCredits={snapshotCacheInfo.savedCredits}
+      driftPct={snapshotPriceDriftPct ?? null}
+      onRefresh={handleExplicitRefresh}
+    />
+  ) : null
+  // AI 트레이더 보유 현황 카드 — 위원 카드(세 팀) 바로 앞. 분석 결과와 무관한 원장 데이터라 로딩 중부터
+  // 보이며, 보유한 트레이더가 있을 때만 렌더한다(없으면 자리도 차지하지 않는다).
+  const traderHoldingCard = traderHoldingDetails.length > 0 ? (
+    <DeepScanTraderHoldingCard holders={traderHoldingDetails} currentPriceKrw={traderHoldingPriceKrw} animateIn={animateTraderHoldingCard} />
+  ) : null
 
   // 거래정지 종목 — 일반 딥스캔(세 팀 분석) 대신 공시 중심 거래정지 화면으로 대체한다.
   // 스캔 시작은 이미 위 게이트(haltVerdict !== 'active')에서 차단돼 크레딧이 쓰이지 않는다.
@@ -1035,14 +1082,8 @@ export default function DeepScanPage() {
     <div className='flex h-full w-full justify-center bg-white'>
       <DeepScanLoadingScreen
         className='w-full overflow-hidden'
-        headerNotice={resultsReady && payload && snapshotCacheInfo?.hit ? (
-          <SnapshotProvenanceBar
-            scannedAt={snapshotCacheInfo.scannedAt}
-            savedCredits={snapshotCacheInfo.savedCredits}
-            driftPct={snapshotPriceDriftPct ?? null}
-            onRefresh={handleExplicitRefresh}
-          />
-        ) : null}
+        headerNotice={snapshotProvenanceBar}
+        traderHolding={traderHoldingCard}
         name={requestSeed.holding.name}
         introMention={introMention}
         identifier={identifier}

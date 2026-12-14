@@ -60,6 +60,12 @@ export type DeepScanLoadingScreenProps = {
   errorPrimaryAction?: { label: string; href: string }
   /** 결과 화면 최상단 안내(스냅샷 출처 바 등) — 헤더와 본문 사이에 렌더 */
   headerNotice?: ReactNode
+  /**
+   * 위원 카드(세 팀) 바로 앞의 보조 슬롯 — AI 트레이더 보유 현황 카드.
+   * 머리 슬롯(headerNotice)에 두면 모바일 자동 스크롤(위원 카드 따라가기)이 시작될 때 고정 헤더 밑으로
+   * 지나가 버려서, 위원 카드 위에 둔다 — 자동 스크롤이 위원 카드를 비추는 동안 함께 보인다.
+   */
+  traderHolding?: ReactNode
 }
 
 export type CommitteeMemberState = 'done' | 'active' | 'wait'

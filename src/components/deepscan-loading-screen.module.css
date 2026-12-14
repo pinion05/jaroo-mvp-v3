@@ -3285,3 +3285,8 @@
 .headerNoticeSlot {
   padding-bottom: 0;
 }
+
+/* AI 트레이더 보유 현황 카드 슬롯 — 빠른 근거 카드와 팀 브리지(위원 카드) 사이. 카드 간격(14px)은 다른 카드와 같다. */
+.traderHoldingSlot {
+  margin-bottom: 14px;
+}

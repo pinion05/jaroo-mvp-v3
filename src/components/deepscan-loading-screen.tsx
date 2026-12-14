@@ -122,6 +122,7 @@ export function DeepScanLoadingScreen({
   onRetry,
   errorPrimaryAction,
   headerNotice,
+  traderHolding,
 }: DeepScanLoadingScreenProps) {
   const isError = Boolean(errorNotice)
   // 평단/현재가 통화 결정(T4L-B2 회귀, 2026-11-12) — US 종목의 평단 통화는 DB에
@@ -536,6 +537,8 @@ export function DeepScanLoadingScreen({
             {standaloneQuickFacts.map((fact) => <QuickFactCard key={fact.key} fact={fact} />)}
           </section>
         ) : null}
+
+        {traderHolding ? <div className={styles.traderHoldingSlot}>{traderHolding}</div> : null}
 
         {/* 팀 브리지 카드는 진행 중에만 존재한다(TC-BBSC-005). 종결(ready)·브리지
             종료 시점부터는 DOM에서 완전히 소거한다 — CSS 접힘(max-height/opacity)으로
