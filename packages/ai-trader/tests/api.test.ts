@@ -187,7 +187,7 @@ describe('bootstrap → load → judgments → orders', () => {
     assert.ok(String(sosimi.temperament).includes('손상'))
   })
 
-  test('캐릭터 목록 — 소스 페르소나(chart-cok·news-cok·finance-cok·volume-cok·drop-cok) + 소심이, slug 오름차순', async () => {
+  test('캐릭터 목록 — 소스 페르소나(chart-cok·news-cok·finance-cok·volume-cok·drop-cok·disclosure-cok) + 소심이, slug 오름차순', async () => {
     const { json } = await req('/v1/characters')
     const slugs = json.data.items.map((i: any) => i.slug)
     assert.deepEqual(slugs, DEFAULT_CHARACTERS.map((c) => c.slug).sort()) // slug 오름차순
@@ -197,7 +197,7 @@ describe('bootstrap → load → judgments → orders', () => {
     assert.equal(chart.cashGoalKrw, null)
     assert.deepEqual(
       DEFAULT_CHARACTERS.filter((c) => c.slug.endsWith('-cok')).map((c) => c.slug).sort(),
-      ['chart-cok', 'drop-cok', 'finance-cok', 'news-cok', 'volume-cok'],
+      ['chart-cok', 'disclosure-cok', 'drop-cok', 'finance-cok', 'news-cok', 'volume-cok'],
     )
   })
 

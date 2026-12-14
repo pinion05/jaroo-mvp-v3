@@ -30,7 +30,7 @@
  *     세 곳이 서로 맞는지 검증한다. daily.sh 의 소스 목록은 여기서 파생된다.
  *
  * 환경변수(fetch 안에서만 읽는다):
- *   KRCHART_BASE_URL(기본 http://localhost:13100) · NEWS_BASE_URL · FINANCE_BASE_URL
+ *   KRCHART_BASE_URL(기본 http://localhost:13100) · NEWS_BASE_URL · FINANCE_BASE_URL · DISCLOSURE_BASE_URL
  */
 
 import fs from "node:fs/promises";
@@ -67,6 +67,51 @@ export function serializeChartBlock(rows) {
         `스코어 ${r.top_score} · ${r.bias} · 최상 패턴: ${p.kind ?? "?"}(${p.direction ?? "?"}·${p.status ?? "?"})${tgt ? " · " + tgt : ""}`,
         `추세 ${r.trend_label ?? "?"} · MA20 ${r.above_ma20 ? "위" : "아래"} · 전일 ${r.change_pct}% · 상승패턴 ${r.bullish_count}/${r.patterns}개 · 하락패턴 ${r.bearish_count}/${r.patterns}개`,
       ].join("\n");
+    })
+    .join("\n\n");
+}
+
+/** 원화 금액(원) → 짧은 표기("100억" / "32.6억" / "50백만") */
+const krwEok = (wonAmt) => {
+  if (wonAmt == null || !Number.isFinite(Number(wonAmt)) || Number(wonAmt) <= 0) return null;
+  const n = Number(wonAmt);
+  if (n >= 10_000_000_000) return `${Math.round(n / 1e8)}억`;
+  if (n >= 100_000_000) return `${(n / 1e8).toFixed(1).replace(/\.0$/, "")}억`;
+  return `${Math.round(n / 1e6)}백만`;
+};
+const mmddCompact = (dt) => {
+  const s = String(dt ?? "");
+  return s.length === 8 ? `${s.slice(4, 6)}/${s.slice(6, 8)}` : s;
+};
+const shortDisclosureTitle = (nm) => {
+  let t = String(nm ?? "").trim().replace(/^(\[[^\]]*\]\s*)+/, "").replace(/\s+/g, " ");
+  if (t.startsWith("주요사항보고서(") && t.endsWith(")")) t = t.slice("주요사항보고서(".length, -1);
+  return t;
+};
+const formatDisclosureEvent = (e) => {
+  const pts = `${Number(e.points) >= 0 ? "+" : ""}${e.points}`;
+  const details = [
+    pts,
+    e.detail || null,
+    numField(e.burn_ratio_pct) != null ? `소각 ${Number(e.burn_ratio_pct).toFixed(2)}%` : null,
+    krwEok(e.amount),
+    e.acq_method || null,
+  ].filter(Boolean);
+  const dt = mmddCompact(e.rcept_dt);
+  return `${dt ? `[${dt}] ` : ""}${shortDisclosureTitle(e.report_nm)}(${details.join(" · ")})`;
+};
+
+/** 공시 — 최근 10거래일 호재·악재 점수 및 본문 보정 사건 카드 (dart-disclosure-crawler) */
+export function serializeDisclosureBlock(items) {
+  return items
+    .map((it, i) => {
+      const scoreStr = `${Number(it.score) >= 0 ? "+" : ""}${it.score}`;
+      const cats = it.cats
+        ? Object.entries(it.cats).map(([k, v]) => `${k} ${Number(v) >= 0 ? "+" : ""}${v}`).join(" · ")
+        : "";
+      const evs = (it.events ?? []).slice(0, 4).map(formatDisclosureEvent).join(" · ");
+      const head = `[${i + 1}] ${it.name}(${it.code}·${it.market}) [${it.side} ${it.rank ?? i + 1}위] 점수 ${scoreStr}${cats ? ` · ${cats}` : ""}`;
+      return evs ? `${head}\n  사건: ${evs}` : head;
     })
     .join("\n\n");
 }
@@ -111,6 +156,14 @@ const evidenceFinance = (h, items) => {
   const it = items.find((x) => String(x.code) === String(h.code));
   return it ? `total ${it.score} (${it.no}위) · ${it.grade}` : "권외";
 };
+const evidenceDisclosure = (h, items) => {
+  const it = items.find((x) => String(x.code) === String(h.code));
+  if (!it) return "상위권 밖";
+  const scoreStr = `${Number(it.score) >= 0 ? "+" : ""}${it.score}`;
+  const top = it.events?.[0];
+  const ev = top ? ` · ${shortDisclosureTitle(top.report_nm)}(${Number(top.points) >= 0 ? "+" : ""}${top.points})` : "";
+  return `${it.side} ${it.rank ?? it.no}위 · 점수 ${scoreStr}${ev}`;
+};
 const evidenceNews = (h, articles) => {
   const hits = articles
     .map((a, i) => (String(a.text || "").includes(h.name) ? i + 1 : 0))
@@ -128,6 +181,7 @@ const trimSlash = (u) => u.replace(/\/+$/, "");
 const krchartBase = () => trimSlash(process.env.KRCHART_BASE_URL ?? "http://localhost:13100");
 const newsBase = () => trimSlash(process.env.NEWS_BASE_URL ?? "http://pop-os.tailcff214.ts.net:13020");
 const financeBase = () => trimSlash(process.env.FINANCE_BASE_URL ?? "http://localhost:8088");
+const disclosureBase = () => trimSlash(process.env.DISCLOSURE_BASE_URL ?? "http://localhost:8089");
 
 /** JSON GET/POST 헬퍼 — 논-200 은 본문 앞부분과 함께 throw */
 export async function j(url, opts, timeoutMs = 60000) {
@@ -175,6 +229,8 @@ const basisOf = (d) => d.results[0]?.last_date ?? String(d.started_at ?? "").sli
 const VOLUME_PARAMS = { top: 30, minVr: 5, minValueMn: 300 };
 /** 급락(전일 대비) — -5% 이하·거래대금 3억 이상(유동성 없는 소형주 제외) */
 const DROP_PARAMS = { top: 30, maxChangePct: -5, minValueMn: 300 };
+/** 공시 점수 — 최근 10거래일 호재 상위 25 + 악재 하위 10 (pinion05/dart-disclosure-crawler) */
+const DISCLOSURE_PARAMS = { days: 10, posTop: 25, negTop: 10 };
 
 async function fetchScreener(params, query, check, why) {
   const d = await j(`${krchartBase()}/api/screener?top=${params.top}&${query}`, null, 150000);
@@ -336,10 +392,62 @@ export const SOURCES = {
       };
     },
   },
+  disclosure: {
+    key: "disclosure",
+    label: "공시콕",
+    slug: "disclosure-cok",
+    unit: "후보",
+    dataKey: "disclosureItems",
+    evidenceLabel: "[공시]",
+    serialize: (d) => serializeDisclosureBlock(d.disclosureItems ?? []),
+    count: (d) => (d.disclosureItems ?? []).length,
+    evidence: (h, d) => evidenceDisclosure(h, d.disclosureItems ?? []),
+    /** 공시 점수 상위 호재 25 + 하위 악재 10 (dart-disclosure-crawler /api/scores/rank) */
+    async fetch() {
+      const base = disclosureBase();
+      const p = DISCLOSURE_PARAMS;
+      const [pos, neg] = await Promise.all([
+        j(`${base}/api/scores/rank?top=${p.posTop}&days=${p.days}&min_score=1&include_zero=0`, null, 60000),
+        j(`${base}/api/scores/rank?top=${p.negTop}&days=${p.days}&max_score=-1&sort=asc&include_zero=0`, null, 60000),
+      ]);
+      if (!Array.isArray(pos?.list)) throw new Error(`공시 스코어(호재) 응답에 list 없음: ${JSON.stringify(pos).slice(0, 200)}`);
+      if (!Array.isArray(neg?.list)) throw new Error(`공시 스코어(악재) 응답에 list 없음: ${JSON.stringify(neg).slice(0, 200)}`);
+      const mapRow = (side) => (r, i) => ({
+        rank: r.rank ?? i + 1,
+        side,
+        code: r.stock_code,
+        name: r.corp_name,
+        market: r.market,
+        score: r.total_score,
+        signal: r.signal ?? "neutral",
+        cats: Array.isArray(r.categories) ? Object.fromEntries(r.categories.map((c) => [c.name, c.points])) : null,
+        events: Array.isArray(r.events) ? r.events : [],
+      });
+      const seen = new Set();
+      const disclosureItems = [
+        ...pos.list.map(mapRow("호재")),
+        ...neg.list.map(mapRow("악재")),
+      ]
+        .filter((it) => {
+          if (!it.code || seen.has(it.code)) return false;
+          seen.add(it.code);
+          return true;
+        })
+        .map((it, i) => ({ ...it, no: i + 1 }));
+      const win = pos.window ?? neg.window;
+      const winStr = win?.from && win?.to ? `${win.from}~${win.to}, ${win.trading_days ?? p.days}거래일` : `${p.days}거래일`;
+      return {
+        sourceData: { disclosureItems },
+        nameToCode: namesFrom(disclosureItems, (r) => r.code),
+        priceOf: quoteClose,
+        log: `공시 덤프: 호재 ${pos.list.length} + 악재 ${neg.list.length} (${winStr} 기준)`,
+      };
+    },
+  },
 };
 
 /** 보유 종목 증거 줄에 놓는 순서 — 앞 세 개는 데이터가 없어도 고정 문구로 나간다(기존 덤프 포맷·골든 불변) */
-export const EVIDENCE_LINE_ORDER = ["chart", "finance", "news", "volume", "drop"];
+export const EVIDENCE_LINE_ORDER = ["chart", "finance", "news", "volume", "drop", "disclosure"];
 export const EVIDENCE_ALWAYS = new Set(["chart", "finance", "news"]);
 
 export const SOURCE_KEYS = Object.keys(SOURCES);
