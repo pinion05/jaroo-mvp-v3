@@ -45,7 +45,7 @@ export const sha256 = (text) => crypto.createHash("sha256").update(text, "utf8")
 // 정의는 소스 레지스트리(sources.mjs)에 있다 — 이 모듈은 조립만 담당한다.
 // 아래 세 export 는 기존 사용처 호환용 재export 다.
 
-export { serializeNewsBlock, serializeChartBlock, serializeFinanceBlock } from "./sources.mjs";
+export { serializeNewsBlock, serializeChartBlock, serializeFinanceBlock, serializeDisclosureBlock } from "./sources.mjs";
 
 // ---------------------------------------------------------------- 보유종목 섹션 (시안 §4.2 — 신규)
 

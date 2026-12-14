@@ -14,6 +14,7 @@
 | `finance` | 재무콕 · `finance-cok` | 재무 스코어 상위 30 | `FINANCE_BASE_URL/api/scores/rank?top=30` |
 | `volume` | 거래량콕 · `volume-cok` | 평소(20일 평균) 거래량의 **배율 순** | `?top=30&sort=volume&min_vr=5&min_value=300` (krchart#1) |
 | `drop` | 급락콕 · `drop-cok` | **전일 대비 급락폭 순** | `?top=30&sort=change_asc&max_change=-5&min_value=300` (krchart#1) |
+| `disclosure` | 공시콕 · `disclosure-cok` | 공시 점수 호재 상위 25 + 악재 하위 10 | `DISCLOSURE_BASE_URL/api/scores/rank?top=25&days=10&min_score=1` + `sort=asc` (dart-disclosure-crawler `:8089`) |
 
 - 거래량·급락 덤프의 각 행: `거래량 배율 vr20배 · 평균 초과 N일 연속 · 전일 ±x% · 거래대금 · 종가 · 추세 · 대표 패턴`.
   `vr20` = 최근 봉 거래량 ÷ 직전 20봉 평균(krchart#1). 기준은 2026-12-01 전종목 실측 — 배율 5배 이상·
@@ -34,7 +35,7 @@
 `node scripts/ai-trader/sources.mjs` 에서 파생되므로 손대지 않는다. 모르는 `--source` 는 후보를 나열하며 throw 한다.
 
 ```bash
-node scripts/ai-trader/sources.mjs            # chart news finance volume drop
+node scripts/ai-trader/sources.mjs            # chart news finance volume drop disclosure
 node scripts/ai-trader/sources.mjs --labels   # chart=차트콕 …
 node scripts/ai-trader/run-turn-live.mjs --source volume
 ```

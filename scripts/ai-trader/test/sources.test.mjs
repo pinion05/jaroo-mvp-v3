@@ -32,14 +32,14 @@ async function assertGolden(name, text) {
   assert.equal(text, await fs.readFile(p, "utf8"), `${name} 골든 불일치 — 포맷을 바꿨다면 UPDATE_GOLDEN=1 로 갱신`);
 }
 
-const dataOf = (key) => ({ [SOURCES[key].dataKey]: FIX[`${key}Rows`] });
+const dataOf = (key) => ({ [SOURCES[key].dataKey]: FIX[SOURCES[key].dataKey] ?? FIX[`${key}Rows`] });
 const dumpOf = (key, holdings = FIX.holdings) =>
   buildDump({ source: key, sourceData: dataOf(key), holdings: withEvidence(holdings, dataOf(key)), asOf: AS_OF });
 
 // ---------------------------------------------------------------- 레지스트리 구조
 
 test("레지스트리 — 모든 항목이 계약 필드를 갖고 label·slug·dataKey 는 고유하다", () => {
-  assert.deepEqual(SOURCE_KEYS, ["chart", "news", "finance", "volume", "drop"]);
+  assert.deepEqual(SOURCE_KEYS, ["chart", "news", "finance", "volume", "drop", "disclosure"]);
   const uniq = (f) => new Set(SOURCE_KEYS.map((k) => f(SOURCES[k]))).size === SOURCE_KEYS.length;
   for (const key of SOURCE_KEYS) {
     const s = SOURCES[key];
@@ -59,7 +59,7 @@ test("레지스트리 — 모든 항목이 계약 필드를 갖고 label·slug·
 });
 
 test("모르는 소스는 후보를 나열하며 throw — 조용한 재무 폴백은 없다", () => {
-  assert.throws(() => getSource("volum"), /알 수 없는 소스 'volum'.*chart \| news \| finance \| volume \| drop/);
+  assert.throws(() => getSource("volum"), /알 수 없는 소스 'volum'.*chart \| news \| finance \| volume \| drop \| disclosure/);
   assert.throws(() => buildDump({ source: "volum", sourceData: {}, holdings: [], asOf: AS_OF }), /알 수 없는 소스/);
 });
 
@@ -88,14 +88,14 @@ test("삼자 일치 — SOURCES ↔ turns.mjs PERSONAS ↔ characters.ts 시드"
 
 // ---------------------------------------------------------------- 직렬화·골든
 
-test("거래량·급락 골든 — 같은 입력 → 같은 바이트", async () => {
-  for (const key of ["volume", "drop"]) {
+test("거래량·급락·공시 골든 — 같은 입력 → 같은 바이트", async () => {
+  for (const key of ["volume", "drop", "disclosure"]) {
     const a = dumpOf(key);
     const b = dumpOf(key);
     assert.equal(a.text, b.text);
     assert.equal(a.hash, b.hash);
     assert.equal(a.meta.source, key);
-    assert.equal(a.meta.sourceCount, FIX[`${key}Rows`].length);
+    assert.equal(a.meta.sourceCount, (FIX[SOURCES[key].dataKey] ?? FIX[`${key}Rows`]).length);
     await assertGolden(key, a.text);
   }
 });
@@ -116,6 +116,12 @@ test("급락 덤프 — 음수 등락률·배율(공포 매도 구분용)", () =
   assert.match(t, /\[2\] 퀀텀레일\(070300·KOSDAQ\) \[급락 상위 2위\]\n거래량 배율 8\.55배 · 평균 초과 2일 연속 · 전일 -16\.07% · 거래대금 42억/);
 });
 
+test("공시 덤프 — 호재·악재 점수, 카테고리, 본문 보정(비중·금액·목적) 직렬화", () => {
+  const t = SOURCES.disclosure.serialize(dataOf("disclosure"));
+  assert.match(t, /^\[1\] 코리아에프티\(123410·KOSDAQ\) \[호재 1위\] 점수 \+10 · 주주환원 \+10\n  사건: \[12\/10\] 주식소각결정\(\+6 · 소각 6\.36% · 100억 · 기취득 자기주식\) · \[12\/10\] 자기주식취득신탁계약체결결정\(\+4 · 주주가치 제고 · 50억\)/m);
+  assert.match(t, /\[3\] 스코넥\(276040·KOSDAQ\) \[악재 1위\] 점수 -24 · 거래소 조치 -12 · 경영 리스크 -12\n  사건: \[12\/09\] 회생절차개시결정\(-8\) · \[12\/02\] 횡령ㆍ배임혐의발생\(-8\)/);
+});
+
 test("모든 소스 — 빈 데이터면 빈 블록 + sourceCount 0, 보유 섹션만 남는다", () => {
   for (const key of SOURCE_KEYS) {
     const d = buildDump({ source: key, sourceData: {}, holdings: [], asOf: AS_OF });
@@ -133,7 +139,7 @@ test("보유 증거 줄 — 차트·재무·뉴스 고정 3표시는 유지, 거
   const h = FIX.holdings;
   const plain = serializeHoldingsSection(h, AS_OF);
   assert.ok(plain.includes(base), "evidence 없음 → 기존 3표시만");
-  assert.doesNotMatch(plain, /\[거래량\]|\[급락\]/);
+  assert.doesNotMatch(plain, /\[거래량\]|\[급락\]|\[공시\]/);
 
   // 기존 소스 데이터(차트·재무·뉴스)만 있을 때 — 거래량·급락 키는 생기지 않는다
   const evChart = collectEvidence(h[1], { chartRows: [], articles: [], financeItems: [] });
@@ -149,14 +155,18 @@ test("보유 증거 줄 — 차트·재무·뉴스 고정 3표시는 유지, 거
   assert.equal(withDrop.drop, "급락 상위 밖");
   assert.equal(collectEvidence({ code: "032350", name: "롯데관광개발" }, dataOf("drop")).drop, "급락 상위 1위 · -18.65%");
   assert.equal(withDrop.volume, undefined, "급락 데이터만 있으면 거래량 키는 없다");
+
+  const withDisc = withEvidence(h, dataOf("disclosure"));
+  assert.equal(lineOf(withDisc[0]), `${base} · [공시] 호재 2위 · 점수 +5 · 자기주식취득결정(+5)`);
+  assert.equal(lineOf(withDisc[1]), `${base} · [공시] 상위권 밖`);
 });
 
 // ---------------------------------------------------------------- CLI (daily.sh 가 소스 목록을 여기서 파생한다)
 
 test("CLI — 기본 출력은 공백 구분 키 목록, --labels 는 key=라벨", () => {
   const cli = (...a) => execFileSync(process.execPath, [path.join(__dirname, "..", "sources.mjs"), ...a], { encoding: "utf8" });
-  assert.equal(cli().trim(), "chart news finance volume drop");
-  assert.equal(cli("--labels"), "chart=차트콕\nnews=뉴스콕\nfinance=재무콕\nvolume=거래량콕\ndrop=급락콕\n");
+  assert.equal(cli().trim(), "chart news finance volume drop disclosure");
+  assert.equal(cli("--labels"), "chart=차트콕\nnews=뉴스콕\nfinance=재무콕\nvolume=거래량콕\ndrop=급락콕\ndisclosure=공시콕\n");
   assert.deepEqual(JSON.parse(cli("--json")).map((x) => x.slug), SOURCE_KEYS.map((k) => SOURCES[k].slug));
 });
 
@@ -228,4 +238,39 @@ test("fetch 기존 소스 — 차트(상승 25+하락 15)·재무(list→finance
   assert.equal(fin.result.nameToCode.get("케이아이엔엑스"), "093320");
   assert.match(fin.result.log, /^재무 덤프: 1종목 \(2026-11-25T23:10:53Z 생성, 2025\/12\)$/);
   await assert.rejects(() => withFetch({ "/api/scores/rank": { error: "x" } }, () => SOURCES.finance.fetch()), /list 없음/);
+});
+
+test("fetch 공시 — dart-disclosure-crawler 호재 25 + 악재 10 병합·중복제거·에러 가드", async () => {
+  const { result, calls } = await withFetch({
+    "min_score=1": {
+      status: "000",
+      window: { days: 10, from: "20261130", to: "20261211", trading_days: 10 },
+      list: [{
+        rank: 1, stock_code: "123410", corp_name: "코리아에프티", market: "KOSDAQ",
+        total_score: 10, signal: "positive",
+        categories: [{ name: "주주환원", points: 10 }],
+        events: [{ rcept_dt: "20261210", report_nm: "주식소각결정", key: "i_burn", points: 6, burn_ratio_pct: 6.358, amount: 10000151415 }],
+      }],
+    },
+    "max_score=-1": {
+      status: "000",
+      window: { days: 10, from: "20261130", to: "20261211", trading_days: 10 },
+      list: [{
+        rank: 1, stock_code: "276040", corp_name: "스코넥", market: "KOSDAQ",
+        total_score: -24, signal: "negative",
+        categories: [{ name: "거래소 조치", points: -12 }],
+        events: [{ rcept_dt: "20261209", report_nm: "회생절차개시결정", key: "i_reorg_start_b", points: -8 }],
+      }],
+    },
+  }, () => SOURCES.disclosure.fetch());
+  assert.equal(calls.length, 2);
+  assert.match(calls[0], /\/api\/scores\/rank\?top=25&days=10&min_score=1&include_zero=0$/);
+  assert.match(calls[1], /\/api\/scores\/rank\?top=10&days=10&max_score=-1&sort=asc&include_zero=0$/);
+  assert.deepEqual(result.sourceData.disclosureItems.map((x) => [x.no, x.side, x.code]), [
+    [1, "호재", "123410"],
+    [2, "악재", "276040"],
+  ]);
+  assert.equal(result.nameToCode.get("코리아에프티"), "123410");
+  assert.equal(result.log, "공시 덤프: 호재 1 + 악재 1 (20261130~20261211, 10거래일 기준)");
+  await assert.rejects(() => withFetch({ "/api/scores/rank": { error: "down" } }, () => SOURCES.disclosure.fetch()), /list 없음/);
 });
