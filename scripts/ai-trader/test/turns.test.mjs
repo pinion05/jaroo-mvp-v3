@@ -5,7 +5,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateDecision } from "../turns.mjs";
+import { validateDecision, buildInterestDirective } from "../turns.mjs";
 
 const turn = (decisions) => ({ parsed: { decisions } });
 const SCAN = ["005930", "000660"];
@@ -48,4 +48,16 @@ test("위반이 겹치면 problems 는 전부, reject 는 첫 사유", () => {
 
   assert.equal(v.problems.length, 2);
   assert.equal(d.reject, "000660: 보유 아닌 종목 매도");
+});
+
+test("흥미 지시문 — 단일 소스는 기존 문구, 다중 소스는 소스키:번호 인용", () => {
+  const one = buildInterestDirective("news");
+  assert.match(one, /소스 블록의 기사 번호를 근거로 인용하라/);
+  assert.match(one, /"근거": \[1\]/);
+  assert.doesNotMatch(one, /## 소스 —/);
+
+  const two = buildInterestDirective(["chart", "news"]);
+  assert.match(two, /자료는 2개 소스다\(차트 패턴 후보\[chart\] · 뉴스 기사\[news\]\)/);
+  assert.match(two, /소스 블록은 "## 소스 —" 헤더로 구분된다/);
+  assert.match(two, /"근거": \["chart:1","news:2"\]/);
 });

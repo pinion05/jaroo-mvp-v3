@@ -12,7 +12,7 @@
  *
  * 사용:
  *   node scripts/ai-trader/dump-builder.mjs --source chart \
- *     [--holdings holdings.json] [--as-of 2026-11-19] [--out output/dump-...]
+ *     [--source news ...] [--holdings holdings.json] [--as-of 2026-11-19] [--out output/dump-...]
  *   node scripts/ai-trader/dump-builder.mjs --self-test  (고정 픽스처로 해시 안정성 확인)
  *
  * holdings.json 형태(장부 스냅샷 — paper-trade GET 에서 뽑는 값):
@@ -24,7 +24,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { EVIDENCE_ALWAYS, EVIDENCE_LINE_ORDER, SOURCE_KEYS, getSource, SOURCES } from "./sources.mjs";
+import { EVIDENCE_ALWAYS, EVIDENCE_LINE_ORDER, SOURCE_KEYS, getSource, normalizeSourceKeys, SOURCES } from "./sources.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -83,26 +83,38 @@ export function serializeHoldingsSection(holdings, asOf) {
 // ---------------------------------------------------------------- 덤프 조립
 
 /**
- * buildDump({ source, sourceData, holdings, asOf }) → { text, hash, meta }
+ * buildDump({ source, sources, sourceData, holdings, asOf }) → { text, hash, meta }
  * text가 ②·⑤ 프롬프트의 반고정층 그 자체다. meta는 프롬프트에 못 박지 않는다(캐시 보전).
- * source 는 레지스트리 키(sources.mjs SOURCES) — 모르는 키는 getSource 가 후보를 나열하며 throw 한다.
+ * sources(배열) 또는 source(단일 키) — 캐릭터 조합은 여러 소스를 선언 순서대로 싣는다.
+ * 단일 소스는 기존 바이트 그대로(블록 헤더 없음), 다중 소스는 `## 소스 — title [key]` 헤더로 구분한다.
+ * 모르는 키는 getSource 가 후보를 나열하며 throw 한다.
  */
-export function buildDump({ source, sourceData = {}, holdings = [], asOf }) {
-  const src = getSource(source);
+export function buildDump({ source, sources, sourceData = {}, holdings = [], asOf }) {
+  const keys = normalizeSourceKeys(sources ?? source);
   if (!asOf) throw new Error("asOf(YYYY-MM-DD) 필수 — 직렬화 결정성 요건");
-  const block = src.serialize(sourceData);
+  const sourceCounts = {};
+  const blocks = keys.map((key) => {
+    const src = getSource(key);
+    sourceCounts[key] = src.count(sourceData);
+    const block = src.serialize(sourceData);
+    return keys.length === 1 ? block : `## 소스 — ${src.title} [${key}]\n\n${block}`;
+  });
+  const sourceText = blocks.join("\n\n");
   const holdingsText = serializeHoldingsSection(holdings, asOf);
-  const text = `${block}\n\n${holdingsText}`;
+  const text = `${sourceText}\n\n${holdingsText}`;
+  const sourceCount = Object.values(sourceCounts).reduce((a, b) => a + b, 0);
   return {
     text,
     hash: sha256(text),
     meta: {
       schemaVer: DUMP_SCHEMA_VER,
-      source,
+      source: keys.length === 1 ? keys[0] : keys.join("+"),
+      sources: keys,
       asOf,
       hash: sha256(text),
       bytes: Buffer.byteLength(text, "utf8"),
-      sourceCount: src.count(sourceData),
+      sourceCount,
+      sourceCounts,
       holdingsCount: holdings.length,
     },
   };
@@ -157,8 +169,11 @@ async function main() {
     return;
   }
 
-  const source = argOf("source");
-  if (!source) { console.error(`--source ${SOURCE_KEYS.join("|")} 필수 (또는 --self-test)`); process.exit(1); }
+  // --source 는 반복 가능(선언 순서 = 덤프 블록 순서) — 캐릭터 조합 수동 재현용.
+  const sources = [];
+  for (let i = 0; i < args.length; i++) if (args[i] === "--source" && args[i + 1]) { sources.push(args[i + 1]); i++; }
+  if (!sources.length) sources.push(...(argOf("sources")?.split(",").map((s) => s.trim()).filter(Boolean) ?? []));
+  if (!sources.length) { console.error(`--source ${SOURCE_KEYS.join("|")} 필수(반복 가능) 또는 --sources a,b (또는 --self-test)`); process.exit(1); }
   const asOf = argOf("as-of", new Date().toISOString().slice(0, 10));
   const holdingsPath = argOf("holdings");
   const holdings = holdingsPath ? JSON.parse(await fs.readFile(holdingsPath, "utf8")) : [];
@@ -167,7 +182,7 @@ async function main() {
   const snapPath = argOf("source-snapshot");
   const sourceData = snapPath ? JSON.parse(await fs.readFile(snapPath, "utf8")) : {};
 
-  const dump = buildDump({ source, sourceData, holdings, asOf });
+  const dump = buildDump({ sources, sourceData, holdings, asOf });
   const out = argOf("out");
   if (out) {
     await fs.mkdir(path.dirname(out), { recursive: true });

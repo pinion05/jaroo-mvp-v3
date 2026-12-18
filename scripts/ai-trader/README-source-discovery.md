@@ -3,11 +3,14 @@
 ## 소스 레지스트리 (v3 — `sources.mjs`, #394·#395)
 
 **소스 정의는 `scripts/ai-trader/sources.mjs` 하나다.** 라이브 러너(`run-turn-live.mjs`)·덤프 빌더
-(`dump-builder.mjs`)·흥미 지시문(`turns.mjs`)·일일 스크립트의 소스 목록이 모두 여기를 본다.
+(`dump-builder.mjs`)·흥미 지시문(`turns.mjs`)·일일 스크립트의 레거시 소스 목록이 모두 여기를 본다.
 그전에는 소스가 일곱 곳에 흩어져 있었고, 마지막 `else` 분기가 재무 전용이라 새 소스의 fetch 분기를
 빠뜨리면 재무 데이터를 다른 이름으로 내보내는 일이 에러 없이 일어났다(2026-12-01 조사).
 
-| 키 | 캐릭터(label·slug) | 소스 | fetch (전부 krchart `/api/screener` 계열은 `KRCHART_BASE_URL`) |
+**캐릭터가 어떤 소스를 읽는지는 `turns.mjs` 의 `PERSONAS[표시명].sources` 배열이 소유한다.**
+예전의 1소스=1캐릭터 결합(label·slug)은 `--source` 레거시 모드 호환용으로만 남아 있다.
+
+| 키 | 레거시 1:1 캐릭터(label·slug) | 소스 | fetch (전부 krchart `/api/screener` 계열은 `KRCHART_BASE_URL`) |
 |---|---|---|---|
 | `chart` | 차트콕 · `chart-cok` | 차트 패턴 점수 상위 | `?top=25&direction=bullish&sort=rank` + `top=15&direction=bearish` |
 | `news` | 뉴스콕 · `news-cok` | 네이버 메인뉴스 50건 | `NEWS_BASE_URL/api/news?fresh=1&limit=20&page=1..3` |
@@ -24,21 +27,32 @@
   조용히 들어가는 사고를 막는다.
 - 장중 스캔이면 `vr20` 이 낮게 나온다(최근 봉 미완성). 일일 스크립트는 16:10 장후 스캔 반영을 기다린 뒤 돈다.
 
-### 새 소스 추가 — 세 곳만
+### 캐릭터→소스 조합 (thin)
 
-1. `scripts/ai-trader/sources.mjs` 의 `SOURCES` 에 항목 추가(`key·label·slug·unit·dataKey·evidenceLabel·
-   serialize·count·evidence·fetch`)
-2. `scripts/ai-trader/turns.mjs` 의 `PERSONAS` 에 `${label}` 카드 1장(`source` 는 그 키)
-3. `packages/ai-trader/src/characters.ts` 에 slug·displayName 시드 1항목 → **ai-trader 재시작**(시드는 기동 시에만 INSERT)
+캐릭터는 소스 1~N개를 조합할 수 있다. 소스는 여러 캐릭터가 공유한다.
 
-`test/sources.test.mjs`(삼자 일치)와 `test:ai-trader` 가 셋이 맞는지 검증한다. 일일 스크립트의 소스 목록은
-`node scripts/ai-trader/sources.mjs` 에서 파생되므로 손대지 않는다. 모르는 `--source` 는 후보를 나열하며 throw 한다.
+- **선언**: `PERSONAS[표시명].sources = ["chart", "news"]` — 배열 순서가 덤프 블록 순서다.
+- **덤프**: 단일 소스는 기존 포맷 그대로(헤더 없음), 다중 소스는 `## 소스 — title [key]` 헤더로 구분.
+- **fetch**: `fetchSources(sources)` 가 병렬로 모아 `sourceData`·`nameToCode`·`priceOf` 를 병합한다.
+  `nameToCode` 는 선언 순서 우선, `priceOf` 는 앞 소스가 null 이면 다음 소스로 폴백.
+- **실행**: `--character <slug>` — API 의 `displayName` 으로 `PERSONAS` 를 찾아 그 `sources` 를 그대로 사용.
+  `--slug` 는 `--character` 별칭. `--source <키>` 는 레거시 1:1 모드(daily.sh 호환)로 남아 있다.
+- **추가 절차**: 새 캐릭터 = `PERSONAS` 카드(+`sources`) + `characters.ts` 시드. 새 소스 = `SOURCES` 항목 +
+  쓰는 카드의 `sources` 에 추가. `label`·`slug` 는 `--source` 레거시용이라 신규 소스는 없어도 된다.
 
 ```bash
-node scripts/ai-trader/sources.mjs            # chart news finance volume drop disclosure
-node scripts/ai-trader/sources.mjs --labels   # chart=차트콕 …
-node scripts/ai-trader/run-turn-live.mjs --source volume
+node scripts/ai-trader/sources.mjs                   # chart news finance volume drop disclosure
+node scripts/ai-trader/sources.mjs --labels          # 레거시 1:1 매핑만: chart=차트콕 …
+node scripts/ai-trader/run-turn-live.mjs --source volume      # 레거시(단일 소스)
+node scripts/ai-trader/run-turn-live.mjs --character news-cok # 캐릭터 소스 조합 사용
 ```
+
+> 새 소스 조합 캐릭터를 daily.sh 에서 돌리려면 일일 스크립트의 루프를 `--source` 목록이 아니라
+> 캐릭터 slug 목록(`GET /v1/characters` 또는 캐릭터 레지스트리)으로 바꿔야 한다. 현재 daily.sh 는
+> 아직 `--labels` 의 레거시 소스 목록을 돈다.
+
+`test/sources.test.mjs` 가 `PERSONAS.sources ↔ SOURCES ↔ characters.ts 시드` 일치를 검증한다.
+모르는 `--source`/소스 키는 후보를 나열하며 throw 한다.
 
 > `discovery.mjs`·`run-pipeline.mjs`(아래 v1/v2 데모 경로, 웹 3002 필요)는 레지스트리를 쓰지 않는 **레거시**다.
 > 차트·뉴스·재무 세 소스만 알고, 거래량·급락은 모른다. 라이브 일일 턴은 `run-turn-live.mjs` 경로만 쓴다.
@@ -54,6 +68,8 @@ node --test scripts/ai-trader/test/dump-builder.test.mjs                  # 골�
 node scripts/ai-trader/dump-builder.mjs --source chart \
   --source-snapshot output/discovery-source-YYYYMMDD-HHMM.json \
   --holdings holdings.json --as-of 2026-11-19 --out output/dump-chart.md
+node scripts/ai-trader/dump-builder.mjs --source chart --source news \
+  --source-snapshot output/sources-snapshot.json --holdings holdings.json --as-of 2026-11-19
 ```
 
 - holdings.json: paper-trade 장부 스냅샷(code/name/quantity/avgPriceKrw/currentPriceKrw/openedAt/thesis.entryReasons)

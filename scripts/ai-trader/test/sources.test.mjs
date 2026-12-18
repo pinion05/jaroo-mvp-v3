@@ -12,8 +12,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource } from "../sources.mjs";
-import { PERSONAS } from "../turns.mjs";
+import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource, normalizeSourceKeys, mergeSourceResults, fetchSources } from "../sources.mjs";
+import { PERSONAS, getPersonaSources } from "../turns.mjs";
 import { buildDump, collectEvidence, serializeHoldingsSection, withEvidence } from "../dump-builder.mjs";
 import { DEFAULT_CHARACTERS } from "../../../packages/ai-trader/src/characters.ts";
 
@@ -38,22 +38,29 @@ const dumpOf = (key, holdings = FIX.holdings) =>
 
 // ---------------------------------------------------------------- 레지스트리 구조
 
-test("레지스트리 — 모든 항목이 계약 필드를 갖고 label·slug·dataKey 는 고유하다", () => {
+test("레지스트리 — 모든 항목이 계약 필드를 갖고 title·dataKey 는 고유하다", () => {
   assert.deepEqual(SOURCE_KEYS, ["chart", "news", "finance", "volume", "drop", "disclosure"]);
   const uniq = (f) => new Set(SOURCE_KEYS.map((k) => f(SOURCES[k]))).size === SOURCE_KEYS.length;
   for (const key of SOURCE_KEYS) {
     const s = SOURCES[key];
     assert.equal(s.key, key);
-    for (const f of ["label", "slug", "unit", "dataKey", "evidenceLabel"]) assert.equal(typeof s[f], "string", `${key}.${f}`);
-    assert.ok(s.label && s.slug && s.unit && s.dataKey && s.evidenceLabel, `${key} 빈 문자열 필드`);
+    for (const f of ["title", "unit", "dataKey", "evidenceLabel"]) assert.equal(typeof s[f], "string", `${key}.${f}`);
+    assert.ok(s.title && s.unit && s.dataKey && s.evidenceLabel, `${key} 빈 문자열 필드`);
+    // label·slug 는 레거시 --source 호환용(선택). 있으면 둘 다 문자열이어야 한다.
+    assert.equal(Boolean(s.label), Boolean(s.slug), `${key} label/slug 는 짝으로 존재해야 한다`);
+    if (s.label) assert.equal(typeof s.label, "string", `${key}.label`);
+    if (s.slug) assert.equal(typeof s.slug, "string", `${key}.slug`);
     assert.equal(typeof s.serialize, "function", `${key}.serialize`);
     assert.equal(typeof s.count, "function", `${key}.count`);
     assert.equal(typeof s.evidence, "function", `${key}.evidence`);
     assert.equal(typeof s.fetch, "function", `${key}.fetch`);
   }
-  assert.ok(uniq((s) => s.label), "label 중복");
-  assert.ok(uniq((s) => s.slug), "slug 중복");
+  assert.ok(uniq((s) => s.title), "title 중복");
   assert.ok(uniq((s) => s.dataKey), "dataKey 중복");
+  const legacyLabels = SOURCE_KEYS.map((k) => SOURCES[k].label).filter(Boolean);
+  assert.equal(new Set(legacyLabels).size, legacyLabels.length, "label 중복");
+  const legacySlugs = SOURCE_KEYS.map((k) => SOURCES[k].slug).filter(Boolean);
+  assert.equal(new Set(legacySlugs).size, legacySlugs.length, "slug 중복");
   assert.deepEqual(EVIDENCE_LINE_ORDER.slice(0, 3), ["chart", "finance", "news"], "증거 줄 앞 세 표시 순서는 기존 덤프 포맷 계약");
   assert.deepEqual([...EVIDENCE_LINE_ORDER].sort(), [...SOURCE_KEYS].sort(), "증거 줄은 레지스트리 전원을 담는다");
 });
@@ -68,22 +75,109 @@ test("흥미 지시문 단위 — 뉴스만 '기사', 나머지는 '후보'", ()
   for (const key of SOURCE_KEYS.filter((k) => k !== "news")) assert.equal(SOURCES[key].unit, "후보", key);
 });
 
-// ---------------------------------------------------------------- 삼자 일치 (이 테스트가 shotgun surgery 를 막는다)
+// ---------------------------------------------------------------- 캐릭터→소스 조합 (이 테스트가 shotgun surgery 를 막는다)
 
-test("삼자 일치 — SOURCES ↔ turns.mjs PERSONAS ↔ characters.ts 시드", () => {
+test("캐릭터 소스 조합 — PERSONAS.sources ↔ SOURCES ↔ characters.ts 시드", () => {
+  // 캐릭터 시드 전원: 카드 존재·표시명 일치·소스 조합이 전부 실제 소스
+  for (const seed of DEFAULT_CHARACTERS) {
+    const persona = PERSONAS[seed.displayName];
+    assert.ok(persona, `turns.mjs PERSONAS 에 '${seed.displayName}' 카드 없음 (시드 ${seed.slug})`);
+    assert.ok(Array.isArray(persona.sources) && persona.sources.length > 0, `PERSONAS['${seed.displayName}'].sources 가 비어 있다`);
+    for (const key of persona.sources) {
+      assert.ok(SOURCE_KEYS.includes(key), `PERSONAS['${seed.displayName}'].sources 의 '${key}' 가 SOURCES 에 없다`);
+    }
+    assert.deepEqual(getPersonaSources(seed.displayName), persona.sources);
+  }
+  // 카드가 있는데 시드가 없는 페르소나는 오타/잔재 — 캐릭터 시드와 1:1
+  for (const personaKey of Object.keys(PERSONAS)) {
+    assert.ok(DEFAULT_CHARACTERS.some((c) => c.displayName === personaKey), `PERSONAS '${personaKey}' 에 대응하는 characters.ts 시드 없음`);
+  }
+  // 레거시 --source 모드의 1:1 source↔character 매핑 (daily.sh 호환) — 매핑 있는 소스만
   for (const key of SOURCE_KEYS) {
     const s = SOURCES[key];
+    if (!s.label || !s.slug) continue;
     const persona = PERSONAS[s.label];
     assert.ok(persona, `turns.mjs PERSONAS 에 '${s.label}' 카드 없음 (소스 ${key})`);
-    assert.equal(persona.source, key, `PERSONAS['${s.label}'].source 가 ${key} 이 아님`);
+    assert.ok(persona.sources.includes(key), `PERSONAS['${s.label}'].sources 에 '${key}' 없음`);
     const seed = DEFAULT_CHARACTERS.find((c) => c.slug === s.slug);
     assert.ok(seed, `characters.ts 에 slug '${s.slug}' 시드 없음 (소스 ${key})`);
     assert.equal(seed.displayName, s.label, `시드 '${s.slug}'.displayName 가 '${s.label}' 이 아님`);
   }
-  // 소스 캐릭터 시드가 레지스트리에 없는 경우 — 레지스트리에 항목을 빠뜨린 것
-  for (const c of DEFAULT_CHARACTERS.filter((x) => x.slug.endsWith("-cok"))) {
-    assert.ok(SOURCE_KEYS.some((k) => SOURCES[k].slug === c.slug), `시드 '${c.slug}' 에 대응하는 소스 없음`);
-  }
+});
+
+test("소스 키 정규화 — 단일·배열, 빈 값·중복·모르는 키는 throw", () => {
+  assert.deepEqual(normalizeSourceKeys("chart"), ["chart"]);
+  assert.deepEqual(normalizeSourceKeys(["chart", "news"]), ["chart", "news"]);
+  assert.throws(() => normalizeSourceKeys([]), /비어/);
+  assert.throws(() => normalizeSourceKeys(undefined), /비어/);
+  assert.throws(() => normalizeSourceKeys(["chart", "chart"]), /중복/);
+  assert.throws(() => normalizeSourceKeys(["chart", "nope"]), /알 수 없는 소스/);
+  assert.deepEqual(getPersonaSources("차트콕"), PERSONAS["차트콕"].sources);
+  assert.throws(() => getPersonaSources("없는페르소나"), /알 수 없는 페르소나/);
+});
+
+test("소스 조합 — 다중 소스 덤프: 선언 순서·헤더·메타, 단일 소스는 기존 바이트 그대로", () => {
+  const sources = ["volume", "drop", "disclosure"];
+  const sourceData = { volumeRows: FIX.volumeRows, dropRows: FIX.dropRows, disclosureItems: FIX.disclosureItems };
+  const merged = buildDump({ sources, sourceData, holdings: [], asOf: AS_OF });
+  const again = buildDump({ sources, sourceData, holdings: [], asOf: AS_OF });
+  assert.equal(merged.text, again.text);
+  assert.equal(merged.hash, again.hash);
+  assert.deepEqual(merged.meta.sources, sources);
+  assert.equal(merged.meta.source, "volume+drop+disclosure");
+  assert.equal(merged.meta.sourceCount, sources.reduce((n, k) => n + (FIX[SOURCES[k].dataKey]?.length ?? 0), 0));
+  assert.deepEqual(Object.keys(merged.meta.sourceCounts), sources);
+  const iVolume = merged.text.indexOf("## 소스 — 거래량 급증 종목 [volume]");
+  const iDrop = merged.text.indexOf("## 소스 — 급락 종목 [drop]");
+  const iDisclosure = merged.text.indexOf("## 소스 — 공시 점수 [disclosure]");
+  assert.ok(iVolume === 0 && iVolume < iDrop && iDrop < iDisclosure, "선언 순서대로 블록 헤더");
+  assert.ok(merged.text.endsWith("## 보유 종목 — 매도/홀드 심사 대상\n(없음 — 오늘은 신규 진입만 고려한다)"));
+
+  const single = buildDump({ source: "volume", sourceData, holdings: [], asOf: AS_OF });
+  const viaArray = buildDump({ sources: ["volume"], sourceData, holdings: [], asOf: AS_OF });
+  assert.equal(single.text, viaArray.text, "단일 소스는 source/sources 어느 쪽이든 기존 바이트");
+  assert.equal(single.meta.source, "volume");
+  assert.ok(!single.text.startsWith("## 소스 —"), "단일 소스에는 헤더를 붙이지 않는다");
+});
+
+test("소스 결과 병합 — sourceData·nameToCode 우선순위·priceOf 폴백·로그", async () => {
+  const a = {
+    sourceData: { chartRows: [{ symbol: "093320" }] },
+    nameToCode: new Map([["공통", "111111"], ["케이아이엔엑스", "093320"]]),
+    priceOf: async (code) => (code === "093320" ? 100 : null),
+    log: "차트 덤프",
+  };
+  const b = {
+    sourceData: { articles: [{ text: "뉴스" }] },
+    nameToCode: new Map([["공통", "222222"], ["삼성전자", "005930"]]),
+    priceOf: async (code) => (code === "005930" ? 200 : null),
+    log: "뉴스 덤프",
+  };
+  const m = mergeSourceResults(["chart", "news"], [a, b]);
+  assert.deepEqual(Object.keys(m.sourceData).sort(), ["articles", "chartRows"]);
+  assert.equal(m.nameToCode.get("공통"), "111111", "선언 순서 우선");
+  assert.equal(m.nameToCode.get("삼성전자"), "005930");
+  assert.equal(await m.priceOf("093320"), 100);
+  assert.equal(await m.priceOf("005930"), 200, "앞 소스 null 이면 다음 소스 폴백");
+  assert.equal(await m.priceOf("000000"), null);
+  assert.deepEqual(m.logs, ["차트 덤프", "뉴스 덤프"]);
+  assert.match(m.log, /차트 덤프\n뉴스 덤프/);
+  assert.throws(() => mergeSourceResults(["chart", "news"], [a]), /개수/);
+  assert.throws(() => mergeSourceResults(["chart", "news"], [a, { ...b, sourceData: { chartRows: [] } }]), /충돌/);
+});
+
+test("fetchSources — 여러 소스 fetch 를 병렬 병합한 한 턴 입력", async () => {
+  const { result } = await withFetch({
+    "sort=volume": { results: [{ ...krchartRow({}), vr20: 30.15, vol_streak: 3 }], started_at: "2026-12-01 16:10:26" },
+    "change_asc": { results: [krchartRow({ symbol: "032350", name: "롯데관광개발", change_pct: -18.65, vr20: 6.83, close: 21250 })], started_at: "2026-12-01 16:10:26" },
+  }, () => fetchSources(["volume", "drop"]));
+  assert.equal(result.sourceData.volumeRows.length, 1);
+  assert.equal(result.sourceData.dropRows.length, 1);
+  assert.equal(result.nameToCode.get("케이씨에스"), "115500");
+  assert.equal(result.nameToCode.get("롯데관광개발"), "032350");
+  assert.equal(await result.priceOf("115500"), 7860);
+  assert.equal(await result.priceOf("032350"), 21250);
+  assert.equal(result.logs.length, 2);
 });
 
 // ---------------------------------------------------------------- 직렬화·골든
@@ -163,11 +257,13 @@ test("보유 증거 줄 — 차트·재무·뉴스 고정 3표시는 유지, 거
 
 // ---------------------------------------------------------------- CLI (daily.sh 가 소스 목록을 여기서 파생한다)
 
-test("CLI — 기본 출력은 공백 구분 키 목록, --labels 는 key=라벨", () => {
+test("CLI — 기본 출력은 공백 구분 키 목록, --labels 는 레거시 key=라벨", () => {
   const cli = (...a) => execFileSync(process.execPath, [path.join(__dirname, "..", "sources.mjs"), ...a], { encoding: "utf8" });
   assert.equal(cli().trim(), "chart news finance volume drop disclosure");
   assert.equal(cli("--labels"), "chart=차트콕\nnews=뉴스콕\nfinance=재무콕\nvolume=거래량콕\ndrop=급락콕\ndisclosure=공시콕\n");
-  assert.deepEqual(JSON.parse(cli("--json")).map((x) => x.slug), SOURCE_KEYS.map((k) => SOURCES[k].slug));
+  const json = JSON.parse(cli("--json"));
+  assert.deepEqual(json.map((x) => x.key), SOURCE_KEYS);
+  assert.deepEqual(json.filter((x) => x.slug).map((x) => x.slug), SOURCE_KEYS.map((k) => SOURCES[k].slug).filter(Boolean));
 });
 
 // ---------------------------------------------------------------- fetch 어댑터 (fetch 스텁 — 네트워크 없음)

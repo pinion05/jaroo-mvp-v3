@@ -11,8 +11,7 @@
  *
  * 각 소스 항목(serialize·count·evidence 는 순수 함수 — import 만으로 I/O 가 없다):
  *   key       레지스트리 키 = CLI --source 값 = 덤프 meta.source
- *   label     캐릭터 표시명 = turns.mjs PERSONAS 키 = characters.ts 시드 displayName
- *   slug      ai-trader 캐릭터 slug(계좌·판단 로그 식별자)
+ *   title     사람이 읽는 소스 이름 — 다중 소스 덤프 블록의 제목(캐릭터명과 분리)
  *   unit      ② 흥미 지시문이 후보를 부르는 말("후보"/"기사")
  *   dataKey   sourceData 에 담기는 키(증거 수집·카운트가 찾는 키)
  *   evidenceLabel  보유 종목 증거 줄에 쓰는 꼬리표("[차트]" 등)
@@ -21,13 +20,16 @@
  *   evidence(holding, sourceData)    보유 종목의 오늘 증거 1줄, 없으면 null
  *   fetch()                          라이브 어댑터 — { sourceData, nameToCode, priceOf, log }
  *                                    (네트워크는 이 함수 안에서만)
+ *   label / slug  [레거시] 1:1 단일 소스 캐릭터(--source 모드·--labels) 호환용.
+ *                 새 소스는 채우지 않아도 된다 — 캐릭터→소스 조합은 turns.mjs PERSONAS 의
+ *                 sources 배열이 소유한다. 소스는 여러 캐릭터가 공유할 수 있다.
  *
  * 새 소스 추가 절차:
  *   1) SOURCES 에 항목 추가
- *   2) turns.mjs PERSONAS 에 `${label}` 카드 추가
- *   3) packages/ai-trader/src/characters.ts 에 slug·displayName 시드 추가
- *   → test/sources.test.mjs 와 packages/ai-trader/tests/characters.test.ts 가
- *     세 곳이 서로 맞는지 검증한다. daily.sh 의 소스 목록은 여기서 파생된다.
+ *   2) turns.mjs PERSONAS 의 쓰는 캐릭터 카드에 sources: ['키', ...] 추가
+ *   3) 새 캐릭터면 packages/ai-trader/src/characters.ts 에 시드 추가
+ *   → test/sources.test.mjs 가 PERSONAS.sources ↔ SOURCES ↔ characters.ts 시드가
+ *     서로 맞는지 검증한다. daily.sh 의 레거시 소스 목록은 여기서 파생된다.
  *
  * 환경변수(fetch 안에서만 읽는다):
  *   KRCHART_BASE_URL(기본 http://localhost:13100) · NEWS_BASE_URL · FINANCE_BASE_URL · DISCLOSURE_BASE_URL
@@ -244,6 +246,7 @@ async function fetchScreener(params, query, check, why) {
 export const SOURCES = {
   chart: {
     key: "chart",
+    title: "차트 패턴 후보",
     label: "차트콕",
     slug: "chart-cok",
     unit: "후보",
@@ -275,6 +278,7 @@ export const SOURCES = {
   },
   news: {
     key: "news",
+    title: "뉴스 기사",
     label: "뉴스콕",
     slug: "news-cok",
     unit: "기사",
@@ -313,6 +317,7 @@ export const SOURCES = {
   },
   finance: {
     key: "finance",
+    title: "재무 스코어",
     label: "재무콕",
     slug: "finance-cok",
     unit: "후보",
@@ -340,6 +345,7 @@ export const SOURCES = {
   },
   volume: {
     key: "volume",
+    title: "거래량 급증 종목",
     label: "거래량콕",
     slug: "volume-cok",
     unit: "후보",
@@ -367,6 +373,7 @@ export const SOURCES = {
   },
   drop: {
     key: "drop",
+    title: "급락 종목",
     label: "급락콕",
     slug: "drop-cok",
     unit: "후보",
@@ -394,6 +401,7 @@ export const SOURCES = {
   },
   disclosure: {
     key: "disclosure",
+    title: "공시 점수",
     label: "공시콕",
     slug: "disclosure-cok",
     unit: "후보",
@@ -459,13 +467,75 @@ export function getSource(key) {
   return src;
 }
 
-/** CLI — `node sources.mjs --list` → "chart news finance volume drop" / `--labels` → "chart=차트콕 …" (daily.sh 용) */
+// ---------------------------------------------------------------- 소스 조합 (다중 소스)
+
+/** 단일 키도 배열로 정규화. 빈 값·중복·모르는 키는 즉시 throw. */
+export function normalizeSourceKeys(sources) {
+  const keys = Array.isArray(sources) ? sources : [sources];
+  if (keys.length === 0 || keys.some((k) => typeof k !== "string" || !k)) {
+    throw new Error("소스 키가 비어 있다 — source: 'chart' 또는 sources: ['chart', ...]");
+  }
+  if (new Set(keys).size !== keys.length) throw new Error(`소스 키 중복: ${keys.join(", ")}`);
+  for (const key of keys) getSource(key);
+  return [...keys];
+}
+
+/**
+ * 소스별 fetch 결과를 하나의 턴 입력으로 합친다.
+ * sourceData 키는 소스별로 고유해야 하고(충돌은 throw), nameToCode 는 선언 순서 우선,
+ * priceOf 는 앞 소스가 null 이면 다음 소스로 폴백한다(시세 조회 캐시는 호출마다 1회).
+ */
+export function mergeSourceResults(keys, results) {
+  const normalized = normalizeSourceKeys(keys);
+  if (normalized.length !== results.length) throw new Error("소스 키와 fetch 결과 개수가 다르다");
+  const sourceData = {};
+  const nameToCode = new Map();
+  const priceFns = [];
+  const logs = [];
+  for (let i = 0; i < normalized.length; i++) {
+    const r = results[i] ?? {};
+    for (const [k, v] of Object.entries(r.sourceData ?? {})) {
+      if (Object.hasOwn(sourceData, k)) throw new Error(`소스 데이터 키 충돌: ${k} (${normalized[i]})`);
+      sourceData[k] = v;
+    }
+    for (const [name, code] of r.nameToCode ?? []) if (!nameToCode.has(name)) nameToCode.set(name, code);
+    if (typeof r.priceOf === "function") priceFns.push(r.priceOf);
+    if (r.log) logs.push(r.log);
+  }
+  const priceCache = new Map();
+  const priceOf = async (code) => {
+    if (priceCache.has(code)) return priceCache.get(code);
+    let price = null;
+    for (const fn of priceFns) {
+      try { price = await fn(code); } catch { price = null; }
+      if (price != null) break;
+    }
+    priceCache.set(code, price);
+    return price;
+  };
+  return { sourceData, nameToCode, priceOf, logs, log: logs.join("\n") };
+}
+
+/** 소스 조합을 병렬로 fetch 후 병합한다. 각 fetch() 의 실패는 그대로 throw. */
+export async function fetchSources(sources) {
+  const keys = normalizeSourceKeys(sources);
+  const results = await Promise.all(keys.map((key) => getSource(key).fetch()));
+  return mergeSourceResults(keys, results);
+}
+
+/** CLI — `node sources.mjs --list` → "chart news finance volume drop" / `--labels` → "chart=차트콕 …" (daily.sh 용, 레거시 매핑 있는 소스만) */
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.includes("--labels")) {
-    for (const k of SOURCE_KEYS) process.stdout.write(`${k}=${SOURCES[k].label}\n`);
+    for (const k of SOURCE_KEYS) {
+      if (SOURCES[k].label && SOURCES[k].slug) process.stdout.write(`${k}=${SOURCES[k].label}\n`);
+    }
   } else if (args.includes("--json")) {
-    process.stdout.write(`${JSON.stringify(SOURCE_KEYS.map((k) => ({ key: k, label: SOURCES[k].label, slug: SOURCES[k].slug })), null, 2)}\n`);
+    const out = SOURCE_KEYS.map((k) => ({
+      key: k, title: SOURCES[k].title,
+      ...(SOURCES[k].label ? { label: SOURCES[k].label, slug: SOURCES[k].slug } : {}),
+    }));
+    process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
   } else {
     process.stdout.write(`${SOURCE_KEYS.join(" ")}\n`);
   }

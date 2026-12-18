@@ -48,6 +48,27 @@ test("골든 스냅샷과 바이트 일치", async () => {
   assert.equal(dump.text, golden);
 });
 
+test("다중 소스 — 선언 순서대로 블록 헤더·메타, 단일 소스는 기존 바이트 유지", () => {
+  const sources = ["chart", "news", "finance"];
+  const holdings = withEvidence(FIX.holdings, FIX.sourceData);
+  const a = buildDump({ sources, sourceData: FIX.sourceData, holdings, asOf: AS_OF });
+  const b = buildDump({ sources, sourceData: FIX.sourceData, holdings, asOf: AS_OF });
+  assert.equal(a.text, b.text);
+  assert.equal(a.hash, b.hash);
+  assert.deepEqual(a.meta.sources, sources);
+  assert.equal(a.meta.source, "chart+news+finance");
+  assert.deepEqual(Object.keys(a.meta.sourceCounts), sources);
+  assert.equal(a.meta.sourceCount, FIX.sourceData.chartRows.length + FIX.sourceData.articles.length + FIX.sourceData.financeItems.length);
+  const iChart = a.text.indexOf("## 소스 — 차트 패턴 후보 [chart]");
+  const iNews = a.text.indexOf("## 소스 — 뉴스 기사 [news]");
+  const iFinance = a.text.indexOf("## 소스 — 재무 스코어 [finance]");
+  assert.ok(iChart === 0 && iChart < iNews && iNews < iFinance);
+  // 단일 소스는 예전과 같은 바이트(헤더 없음) — 기존 골든과 동등
+  const single = buildDump({ source: "chart", sourceData: FIX.sourceData, holdings, asOf: AS_OF });
+  assert.equal(single.text, chartDump().text);
+  assert.ok(!single.text.startsWith("## 소스 —"));
+});
+
 test("메타 — 스키마 버전·소스·asOf·카운트", () => {
   const { meta } = chartDump();
   assert.equal(meta.schemaVer, DUMP_SCHEMA_VER);

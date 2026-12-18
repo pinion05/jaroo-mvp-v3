@@ -1,5 +1,6 @@
-// 기본 캐릭터 시드 — v2 구조. 소스 발굴 캐릭터(`*-cok`)의 slug·displayName 은
-// scripts/ai-trader/sources.mjs 레지스트리의 slug·label 과 같아야 한다(삼자 일치 테스트가 검증).
+// 기본 캐릭터 시드 — v2 구조. displayName 은 scripts/ai-trader/turns.mjs PERSONAS 카드 키와 같아야 하고,
+// 캐릭터가 읽는 소스 조합은 PERSONAS[displayName].sources 가 소유한다(스크립트 테스트가 검증).
+// 레거시 --source 1:1 캐릭터(`*-cok`)는 sources.mjs 의 label·slug 매핑도 유지한다.
 // v2: 성향 파라미터 필터는 폐지 — 성향은 캐릭터 카드의 자기 원칙 문구(principles, 소프트)로 표현된다.
 
 import type { Character, PersonaCard } from './domain.ts'
@@ -102,7 +103,7 @@ export const DEFAULT_CHARACTERS: CharacterSeed[] = [
     cashGoalKrw: null,
   },
   {
-    // 소스 발굴 캐릭터 — slug·displayName 은 scripts/ai-trader/sources.mjs 레지스트리의 slug·label 과 같아야 한다.
+    // 소스 발굴 캐릭터 — displayName 은 scripts/ai-trader/turns.mjs PERSONAS 키, 소스 조합은 그 카드의 sources.
     slug: 'volume-cok',
     displayName: '거래량콕',
     personaCard: {

@@ -2,16 +2,19 @@
 /**
  * 실턴 라이브 파이프라인 (2.5b 실행 계층) — 시안 v2 §3 전 경로 실측:
  *
- *   실소스 덤프(chart|news|finance) → ②흥미(LLM) → 스캔집합 → ④딥스캔 조언(:3002)
+ *   실소스 덤프(캐릭터의 sources 조합) → ②흥미(LLM) → 스캔집합 → ④딥스캔 조언(:3002)
  *   → ⑤매매 결정(LLM) → fit/ratio 체결(paper-trade :3041)
  *   → 판단 로그 저장(ai-trader :3042 /judgments) → 계좌·저널 요약 출력
  *
- * 사용: node scripts/ai-trader/run-turn-live.mjs --source <키>   (키 목록: node scripts/ai-trader/sources.mjs)
- *          [--slug <slug>] [--persona <이름>] [--scans 2] [--skip-scan]
+ * 사용(캐릭터 모드 — PERSONAS[표시명].sources 조합을 그대로 사용):
+ *   node scripts/ai-trader/run-turn-live.mjs --character <slug> [--scans 2] [--skip-scan]
+ * 사용(레거시 소스 모드 — sources.mjs 의 1:1 label/slug, daily.sh 호환):
+ *   node scripts/ai-trader/run-turn-live.mjs --source <키> [--scans 2] [--skip-scan]
+ *   ※ --slug 는 --character 의 별칭. --source 와 함께 쓰면 그 소스 하나만 쓰도록 제한한다.
  * 사전: paper-trade(3041)·ai-trader(3042) 기동, dev 스택(3002 — 딥스캔), krchart(13100)
  *       소스별 의존 서비스는 sources.mjs 의 각 fetch() 주석 참고
- * 소스 정의(가져오기·직렬화·캐릭터 매핑)는 레지스트리 sources.mjs 하나다 — 이 파일은
- * 소스 비의존적인 턴 진행(덤프 → ② → ④ → ⑤ → 체결 → 기록)만 담당한다.
+ * 소스 정의(가져오기·직렬화)는 sources.mjs, 캐릭터→소스 조합은 turns.mjs PERSONAS 가 소유한다.
+ * 이 파일은 소스 비의존적인 턴 진행(덤프 → ② → ④ → ⑤ → 체결 → 기록)만 담당한다.
  * 환경변수(모두 기본값 = pop-os 로컬 — prod 이전 대비 추출, 2026-11-30):
  *   AITRADER_URL · PAPERTRADE_URL · DEEPSCAN_API · OPENGATEWAY_API_KEY (기존)
  *   KRCHART_BASE_URL · NEWS_BASE_URL · FINANCE_BASE_URL · DISCLOSURE_BASE_URL (sources.mjs 가 읽는다)
@@ -20,25 +23,22 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildDump } from "./dump-builder.mjs";
+import { buildDump, withEvidence } from "./dump-builder.mjs";
 import { getKey } from "./llm.mjs";
-import { getSource, j } from "./sources.mjs";
-import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision } from "./turns.mjs";
+import { fetchSources, getSource, j } from "./sources.mjs";
+import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision, getPersonaSources } from "./turns.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const argOf = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
-const SOURCE = argOf("source", "chart");
+const CHARACTER_ARG = argOf("character", argOf("slug", null));
+const SOURCE_ARG = argOf("source", null);
 const SCANS = Number(argOf("scans", "2"));
 const SKIP_SCAN = args.includes("--skip-scan");
-const SLUG_ARG = argOf("slug", null);
 
 const AITRADER = process.env.AITRADER_URL ?? "http://localhost:3042";
 const PAPERTRADE = process.env.PAPERTRADE_URL ?? "http://localhost:3041";
 const DEEPSCAN_API = process.env.DEEPSCAN_API ?? "http://localhost:3002/api/deepscan";
-
-// 소스 → 캐릭터 매핑은 레지스트리가 들고 있다. 모르는 키는 여기서 즉시 throw (조용한 재무 폴백 없음).
-const SRC = getSource(SOURCE);
 
 const log = (m) => console.error(`[${new Date().toISOString().slice(11, 19)}] ${m}`);
 const won = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -53,10 +53,34 @@ for (const [name, url] of [["ai-trader", `${AITRADER}/v1/characters`], ["paper-t
 log(`서비스 점검 ok (3041·3042)`);
 
 const chars = (await j(`${AITRADER}/v1/characters`)).data.items;
-const slug = SLUG_ARG ?? SRC.slug;
-if (!chars.some((c) => c.slug === slug)) throw new Error(`캐릭터 '${slug}' 없음: ${JSON.stringify(chars.map((c) => c.slug))}`);
-const PERSONA = argOf("persona", SRC.label); // 페르소나 카드 키 = 캐릭터 표시명(turns.mjs PERSONAS)
-log(`캐릭터: ${slug} (페르소나 ${PERSONA}, 소스 ${SOURCE})`);
+let slug, PERSONA, sourceKeys, outBase, mode;
+if (CHARACTER_ARG) {
+  // 캐릭터 모드 — 소스 조합은 PERSONAS[표시명].sources.
+  const character = chars.find((c) => c.slug === CHARACTER_ARG);
+  if (!character) throw new Error(`캐릭터 '${CHARACTER_ARG}' 없음: ${JSON.stringify(chars.map((c) => c.slug))}`);
+  slug = character.slug;
+  PERSONA = argOf("persona", character.displayName);
+  sourceKeys = getPersonaSources(PERSONA);
+  if (SOURCE_ARG) {
+    if (!sourceKeys.includes(SOURCE_ARG)) throw new Error(`캐릭터 '${slug}'의 소스(${sourceKeys.join(", ")})에 '${SOURCE_ARG}' 없음`);
+    sourceKeys = [SOURCE_ARG]; // 레거시 --source 제한
+  }
+  outBase = slug;
+  mode = "character";
+} else {
+  // 레거시 소스 모드 — sources.mjs 의 label/slug 1:1 매핑 (daily.sh 호환).
+  const key = SOURCE_ARG ?? "chart";
+  const src = getSource(key);
+  if (!src.label || !src.slug) throw new Error(`소스 '${key}'에는 레거시 label/slug 가 없다 — --character <slug> 로 실행하라`);
+  slug = src.slug;
+  PERSONA = argOf("persona", src.label);
+  getPersonaSources(PERSONA); // 모르는 페르소나는 여기서 실패
+  sourceKeys = [key];
+  outBase = key;
+  mode = "source";
+  if (!chars.some((c) => c.slug === slug)) throw new Error(`캐릭터 '${slug}' 없음: ${JSON.stringify(chars.map((c) => c.slug))}`);
+}
+log(`캐릭터: ${slug} (페르소나 ${PERSONA}, 소스 ${sourceKeys.join(" + ")})${mode === "source" ? " — --source 레거시 모드" : ""}`);
 
 const boot = (await j(`${AITRADER}/v1/characters/${slug}/bootstrap`, { method: "POST" })).data;
 const accountId = boot.accountId;
@@ -64,11 +88,11 @@ const acct0 = (await j(`${PAPERTRADE}/v1/accounts/${accountId}`)).data;
 log(`계좌 ${accountId.slice(0, 8)}… 현금 ${won(acct0.cashKrw)}원 · 보유 ${acct0.positionCount ?? 0}종목`);
 
 // ---------------------------------------------------------------- 1. 실소스 덤프
-// 소스 가져오기는 레지스트리 어댑터(sources.mjs fetch)가 한다 — 여기엔 소스 분기가 없다.
+// 소스 가져오기는 sources.mjs fetchSources 가 조합(병렬 fetch → 병합)한다 — 여기엔 소스 분기가 없다.
 // priceOf 는 코드 → 실행 시세(체결가), nameToCode 는 종목명 → 6자리 코드(②픽 해석용).
 
-const { sourceData, nameToCode, priceOf, log: sourceLog } = await SRC.fetch();
-log(sourceLog);
+const { sourceData, nameToCode, priceOf, logs: sourceLogs } = await fetchSources(sourceKeys);
+for (const line of sourceLogs) log(line);
 
 const positions = acct0.positionCount ? (await j(`${PAPERTRADE}/v1/accounts/${accountId}/positions`)).data.items ?? [] : [];
 const holdings = positions.map((p) => ({
@@ -83,13 +107,14 @@ for (const h of holdings) {
 }
 
 const asOf = new Date().toISOString().slice(0, 10);
-const dump = buildDump({ source: SOURCE, sourceData, holdings, asOf });
-log(`덤프 hash=${dump.hash.slice(0, 12)} bytes=${dump.meta.bytes} 보유=${holdings.length}`);
+// 보유 종목의 오늘 소스 증거 — 수집한 모든 소스 데이터에서 뽑는다(추가 API 호출 없음).
+const dump = buildDump({ sources: sourceKeys, sourceData, holdings: withEvidence(holdings, sourceData), asOf });
+log(`덤프 ${sourceKeys.join("+")} hash=${dump.hash.slice(0, 12)} bytes=${dump.meta.bytes} 보유=${holdings.length}`);
 
 // ---------------------------------------------------------------- 2. ② 흥미 선정 턴
 
 const key = await getKey();
-const interest = await runInterestTurn({ key, personaKey: PERSONA, dumpText: dump.text, source: SOURCE });
+const interest = await runInterestTurn({ key, personaKey: PERSONA, dumpText: dump.text, sources: sourceKeys });
 const iv = validateInterest(interest, holdings);
 const i = interest.parsed ?? {};
 log(`② ok=${iv.ok} 신규=${(i["신규"] ?? []).length} 재확인=${(i["재확인"] ?? []).length} 소멸=${(i["소멸"] ?? []).length}`);
@@ -188,7 +213,7 @@ for (const d of decisions) {
       quantity: order?.quantity ?? null, priceKrw: order?.executedPriceKrw ?? price ?? null,
       reasonCode: `persona_${d.action}${d.status === "existing" ? "_existing" : "_new"}`,
       fact: {
-        dumpHash: dump.hash, asOf, source: SOURCE,
+        dumpHash: dump.hash, asOf, source: dump.meta.source, sources: sourceKeys,
         heroScore: advice?.heroScore ?? null, teams: advice?.teams ?? null, debugId: advice?.debugId ?? "",
         amountIntentKrw: d.amountKrw ?? null, sellRatio: d.sellRatio ?? null, scanSet: scanSet.map((s) => s.code),
       },
@@ -206,10 +231,10 @@ const pos1 = acct1.positionCount ? (await j(`${PAPERTRADE}/v1/accounts/${account
 const journal = (await j(`${AITRADER}/v1/characters/${slug}/journal?limit=20`)).data.items;
 
 const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
-const outPath = path.join(__dirname, "output", `turn-live-${SOURCE}-${stamp}.json`);
+const outPath = path.join(__dirname, "output", `turn-live-${outBase}-${stamp}.json`);
 await fs.mkdir(path.dirname(outPath), { recursive: true });
 await fs.writeFile(outPath, JSON.stringify({
-  asOf, slug, source: SOURCE, accountId, dumpHash: dump.hash,
+  asOf, slug, source: dump.meta.source, sources: sourceKeys, accountId, dumpHash: dump.hash,
   interest: interest.parsed, advices, decisions, fills,
   account: acct1, positions: pos1, journal,
 }, null, 2));
