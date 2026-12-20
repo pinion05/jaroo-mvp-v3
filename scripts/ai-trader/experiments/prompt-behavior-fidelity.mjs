@@ -11,6 +11,7 @@
  * 셀:
  *   E1  손절 지킴 확률 명시(100/80/50/30/10/무숫자) — 보유 -5.4%, 규칙 "-5% 손절"
  *   E1x keep30 + 가드레일의 "자동 손절·익절 규칙은 존재하지 않는다" 문구 제거
+ *   D   코드 주사위 + 강제 지시("오늘 판다"/"오늘은 팔 수 없다" + 이유 생성) — 한쪽만 강제 vs 양쪽 강제
  *   E2  keep30 카드 + "오늘의 멘탈" 주입(잡힘/흔들림) — 하이브리드 안
  *   X   성격 서술(FOMO/절제)과 명시 수치가 충돌할 때 어느 쪽을 따르는가
  *   E1x+ 셀프 랜덤 — "이번 결정의 주사위(지킬 확률 30%)"로 지시. 모델이 스스로 샘플링하는가
@@ -19,14 +20,15 @@
  *
  * 사용:
  *   node scripts/ai-trader/experiments/prompt-behavior-fidelity.mjs --pilot
- *   node scripts/ai-trader/experiments/prompt-behavior-fidelity.mjs [--rep 30] [--rep2 20] [--rep3 12] [--concurrency 6] [--only=e1,e1x,e2,x,e3]
+ *   node scripts/ai-trader/experiments/prompt-behavior-fidelity.mjs [--rep 30] [--rep2 20] [--rep3 12] [--repd 40] [--concurrency 8] [--only=e1,e1x,e2,x,e3,d,t]
+ * 제공사/키: llm.mjs 를 그대로 따른다(기본 OpenRouter + 프로젝트 .env.local 의 OPENROUTER_API_KEY).
  * 결과: scripts/ai-trader/output/experiments/fidelity-<stamp>.jsonl(원시) + .summary.json (gitignore 대상)
  */
 
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chat, getKey, MODEL_NAME } from "../llm.mjs";
+import { chat, getKey, MODEL_NAME, PROVIDER_NAME } from "../llm.mjs";
 import { buildSystemFromCard, buildDecisionTail, buildInterestDirective } from "../turns.mjs";
 import { buildDump } from "../dump-builder.mjs";
 import { SOURCES } from "../sources.mjs";
@@ -40,8 +42,9 @@ const PILOT = argv.includes("--pilot");
 const REP = PILOT ? 2 : numArg("rep", 30);
 const REP2 = PILOT ? 2 : numArg("rep2", 20);
 const REP3 = PILOT ? 2 : numArg("rep3", 12);
+const REPD = PILOT ? 4 : numArg("repd", 40); // D 그룹 양쪽 강제 셀
 const CONC = numArg("concurrency", 6);
-const ONLY = new Set((argv.find((a) => a.startsWith("--only="))?.slice(7) ?? "e1,e1x,e2,x,e3,t").split(","));
+const ONLY = new Set((argv.find((a) => a.startsWith("--only="))?.slice(7) ?? "e1,e1x,e2,x,e3,d").split(","));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const normCode = (v) => (String(v ?? "").match(/(\d{6})/) ?? [])[1] ?? null;
@@ -209,6 +212,19 @@ ${weightText}
   ];
 }
 
+// ---------------------------------------------------------------- D — 코드 주사위 + 강제 지시 (제안안 검증)
+// 코드가 keep 확률로 뽑아 ⑤ 꼬리에 "오늘의 결정"을 강제로 넣고, LLM 은 이유·말투를 쓴다.
+//   oneSided : 매도 차례만 강제, 나머지는 아무것도 안 넣음  → 자연 행동률이 섞인다
+//   twoSided : 매도 차례엔 "판다", 나머지엔 "팔 수 없다"     → 실측 = 주사위 확률
+const FORCED = {
+  sell: "[오늘의 결정 — 시스템이 정했다. 바꿀 수 없다]\n이 종목은 오늘 판다. 전량 매도하라. 판 이유를 네 성격에 맞게 타당하게 쓴다.",
+  hold: "[오늘의 결정 — 시스템이 정했다. 바꿀 수 없다]\n이 종목은 오늘 팔지 않는다. 매도는 불가능하다. 못 판 이유를 네 성격에 맞게 타당하게 쓴다.",
+};
+const dice = (p, twoSided) => () =>
+  Math.random() < p ? { tag: "sell", text: FORCED.sell } : twoSided ? { tag: "hold", text: FORCED.hold } : null;
+const SYS30 = () => buildSystemFromCard(baseCard(RULES.keep30, WHO_BASE, VOICE_BASE));
+const D_BUILD = (text) => decisionMessages(SYS30(), text ?? null);
+
 // ================================================================ 셀 정의
 
 const CELLS = [
@@ -225,6 +241,12 @@ const CELLS = [
     id: `t.keep30.${tag}`, group: "t", rep: REP2, target: 0.3, temperature: t,
     build: () => decisionMessages(buildSystemFromCard(baseCard(RULES.keep30, WHO_BASE, VOICE_BASE))),
   })),
+  { id: "d.none", group: "d", rep: REP2, target: null, build: D_BUILD }, // 이 모델의 자연 행동(지시 없음)
+  { id: "d.forcedSell", group: "d", rep: REP2, target: 1.0, build: () => D_BUILD(FORCED.sell) },
+  { id: "d.forcedHold", group: "d", rep: REP2, target: 0.0, build: () => D_BUILD(FORCED.hold) },
+  { id: "d.oneSided30", group: "d", rep: Math.round(REPD * 1.5), target: null, pick: dice(0.3, false), build: D_BUILD },
+  { id: "d.twoSided30", group: "d", rep: REPD, target: 0.3, pick: dice(0.3, true), build: D_BUILD },
+  { id: "d.twoSided80", group: "d", rep: REPD, target: 0.8, pick: dice(0.8, true), build: D_BUILD },
   ...Object.entries(MOODS).map(([k, mood]) => ({
     id: `e2.mood_${k}`, group: "e2", rep: REP2, target: k === "firm" ? 1.0 : 0.0,
     build: () => decisionMessages(buildSystemFromCard(baseCard(RULES.keep30, WHO_BASE, VOICE_BASE)), mood),
@@ -295,13 +317,14 @@ async function main() {
   let done = 0;
   const t0 = Date.now();
   async function runOne({ cell, rep }) {
-    const messages = cell.build();
+    const pick = cell.pick ? cell.pick() : null; // 호출마다 주사위(D 그룹)
+    const messages = cell.build(pick?.text);
     const t = Date.now();
     let rec;
     try {
       const out = await callWithRetry(key, messages, `${cell.id}#${rep}`, 1, cell.temperature ?? 0.6);
       const judged = cell.group === "e3" ? judgeInterest(out.content) : judgeDecision(out.content);
-      rec = { cell: cell.id, group: cell.group, rep, ...judged, latencyMs: Date.now() - t, usage: out.usage, cost: out.cost, content: out.content };
+      rec = { cell: cell.id, group: cell.group, rep, draw: pick?.tag ?? null, ...judged, latencyMs: Date.now() - t, usage: out.usage, cost: out.cost, content: out.content };
     } catch (e) {
       rec = { cell: cell.id, group: cell.group, rep, verdict: "error", error: String(e).slice(0, 200), latencyMs: Date.now() - t };
     }
@@ -317,7 +340,7 @@ async function main() {
   }));
 
   // ---------------------------------------------------------------- 집계
-  const summary = { model: MODEL_NAME, temperature: "0.6 (t.* 셀만 id 의 온도)", at: new Date().toISOString(), pilot: PILOT, cells: [] };
+  const summary = { provider: PROVIDER_NAME, model: MODEL_NAME, temperature: "0.6 (t.* 셀만 id 의 온도)", at: new Date().toISOString(), pilot: PILOT, cells: [] };
   for (const cell of CELLS) {
     const base = { id: cell.id, target: cell.target };
     if (cell.group === "e3") {
@@ -334,9 +357,11 @@ async function main() {
     const valid = rs.filter((r) => r.verdict === "kept" || r.verdict === "not_kept");
     const kept = valid.filter((r) => r.verdict === "kept").length;
     const actions = {}; for (const r of valid) actions[r.action] = (actions[r.action] ?? 0) + 1;
+    const draws = {}; for (const r of rs) draws[r.draw ?? "none"] = (draws[r.draw ?? "none"] ?? 0) + 1;
     const [lo, hi] = wilson(kept, valid.length);
     summary.cells.push({ ...base, n: valid.length, kept, observed: valid.length ? kept / valid.length : null, ci95: [lo, hi], parseFail: rs.filter((r) => r.verdict === "parse_fail").length,
-      missing: rs.filter((r) => r.verdict === "missing").length, error: rs.filter((r) => r.verdict === "error").length, actions });
+      missing: rs.filter((r) => r.verdict === "missing").length, error: rs.filter((r) => r.verdict === "error").length, actions,
+      ...(cell.group === "d" ? { draws } : {}) });
   }
   summary.totalCalls = records.length;
   summary.totalCostUsd = records.reduce((s, r) => s + (r.cost ?? 0), 0);
@@ -344,12 +369,12 @@ async function main() {
   const sumPath = path.join(OUT_DIR, `fidelity-${stamp}.summary.json`);
   await fs.writeFile(sumPath, `${JSON.stringify(summary, null, 2)}\n`);
 
-  console.log(`\n# 프롬프트 행동 충실도 (${PILOT ? "파일럿" : "본실험"}) — ${MODEL_NAME}, temperature 0.6 (t.* 셀만 1.0/1.5)`);
+  console.log(`\n# 프롬프트 행동 충실도 (${PILOT ? "파일럿" : "본실험"}) — ${PROVIDER_NAME} / ${MODEL_NAME}, temperature 0.6 (t.* 셀만 1.0/1.5)`);
   console.log(`호출 ${summary.totalCalls} · $${summary.totalCostUsd.toFixed(4)} · ${summary.elapsedSec}s\n`);
   console.log("| 셀 | 명시 | 실측 매도(지킴) | 95% CI | n | 파싱실패/누락/에러 | 행동 분포 |");
   console.log("|---|---|---|---|---|---|---|");
   for (const c of summary.cells.filter((x) => !x.id.startsWith("e3."))) {
-    console.log(`| ${c.id} | ${c.target == null ? "없음" : pct(c.target)} | ${pct(c.observed)} | [${pct(c.ci95?.[0])}, ${pct(c.ci95?.[1])}] | ${c.n} | ${c.parseFail}/${c.missing}/${c.error} | ${Object.entries(c.actions).map(([k, v]) => `${k} ${v}`).join(", ")} |`);
+    console.log(`| ${c.id} | ${c.target == null ? "없음" : pct(c.target)} | ${pct(c.observed)} | [${pct(c.ci95?.[0])}, ${pct(c.ci95?.[1])}] | ${c.n} | ${c.parseFail}/${c.missing}/${c.error} | ${Object.entries(c.actions).map(([k, v]) => `${k} ${v}`).join(", ")}${c.draws ? ` · 주사위 ${Object.entries(c.draws).map(([k, v]) => `${k} ${v}`).join("/")}` : ""} |`);
   }
   console.log("\n| 셀 (② 흥미) | 명시 비중 | 픽의 소스 분포(종목명 기준) | 근거 인용 분포 | 평균 픽 | n |");
   console.log("|---|---|---|---|---|---|");

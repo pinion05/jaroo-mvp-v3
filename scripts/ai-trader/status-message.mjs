@@ -13,7 +13,8 @@
  *   --force   오늘 이미 생성했어도 재생성
  *   --dry-run LLM 호출 없이 사실 블록만 출력
  * 사전: paper-trade(3041)·ai-trader(3042) 기동, krchart(13100)
- * 환경: AITRADER_URL · PAPERTRADE_URL · KRCHART_BASE_URL · OPENGATEWAY_API_KEY(또는 ~/.dsh/web.env)
+ * 환경: AITRADER_URL · PAPERTRADE_URL · KRCHART_BASE_URL · LLM 키는 llm.mjs 이 찾는다
+ *       (OPENROUTER_API_KEY — 프로젝트 .env.local 의 회사 키)
  */
 
 import fs from "node:fs/promises";

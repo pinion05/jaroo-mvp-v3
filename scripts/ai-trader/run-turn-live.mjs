@@ -16,7 +16,8 @@
  * 소스 정의(가져오기·직렬화)는 sources.mjs, 캐릭터→소스 조합은 turns.mjs PERSONAS 가 소유한다.
  * 이 파일은 소스 비의존적인 턴 진행(덤프 → ② → ④ → ⑤ → 체결 → 기록)만 담당한다.
  * 환경변수(모두 기본값 = pop-os 로컬 — prod 이전 대비 추출, 2026-11-30):
- *   AITRADER_URL · PAPERTRADE_URL · DEEPSCAN_API · OPENGATEWAY_API_KEY (기존)
+ *   AITRADER_URL · PAPERTRADE_URL · DEEPSCAN_API (기존) · LLM 키는 llm.mjs 이 찾는다
+ *   (OPENROUTER_API_KEY — deepscan 과 같은 OpenRouter 회사 키. 환경변수 → 프로젝트 .env.local)
  *   KRCHART_BASE_URL · NEWS_BASE_URL · FINANCE_BASE_URL · DISCLOSURE_BASE_URL (sources.mjs 가 읽는다)
  */
 
