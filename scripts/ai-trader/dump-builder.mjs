@@ -24,7 +24,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { EVIDENCE_ALWAYS, EVIDENCE_LINE_ORDER, SOURCE_KEYS, getSource, normalizeSourceKeys, SOURCES } from "./sources.mjs";
+import { EVIDENCE_ALWAYS, EVIDENCE_LINE_ORDER, SOURCE_KEYS, getSource, normalizeSourceKeys, SOURCES, annotateNewsCodes } from "./sources.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -83,23 +83,28 @@ export function serializeHoldingsSection(holdings, asOf) {
 // ---------------------------------------------------------------- 덤프 조립
 
 /**
- * buildDump({ source, sources, sourceData, holdings, asOf }) → { text, hash, meta }
+ * buildDump({ source, sources, sourceData, holdings, asOf, extraBlocks, annotate }) → { text, hash, meta }
  * text가 ②·⑤ 프롬프트의 반고정층 그 자체다. meta는 프롬프트에 못 박지 않는다(캐시 보전).
  * sources(배열) 또는 source(단일 키) — 캐릭터 조합은 여러 소스를 선언 순서대로 싣는다.
  * 단일 소스는 기존 바이트 그대로(블록 헤더 없음), 다중 소스는 `## 소스 — title [key]` 헤더로 구분한다.
+ * extraBlocks — 소스 블록 뒤·보유 섹션 앞에 두는 계좌 파생 블록(예: 내가 손절한 종목).
+ * annotate — 종목명→코드 Map. 주면 뉴스 기사의 해당 종목명 뒤에 (코드) 를 표기한다(인격 에이전트 공통 규칙).
  * 모르는 키는 getSource 가 후보를 나열하며 throw 한다.
  */
-export function buildDump({ source, sources, sourceData = {}, holdings = [], asOf }) {
+export function buildDump({ source, sources, sourceData = {}, holdings = [], asOf, extraBlocks = [], annotate = null }) {
   const keys = normalizeSourceKeys(sources ?? source);
   if (!asOf) throw new Error("asOf(YYYY-MM-DD) 필수 — 직렬화 결정성 요건");
+  if (annotate && keys.includes("news") && Array.isArray(sourceData.articles)) {
+    sourceData = { ...sourceData, articles: annotateNewsCodes(sourceData.articles, annotate) };
+  }
   const sourceCounts = {};
   const blocks = keys.map((key) => {
     const src = getSource(key);
     sourceCounts[key] = src.count(sourceData);
     const block = src.serialize(sourceData);
-    return keys.length === 1 ? block : `## 소스 — ${src.title} [${key}]\n\n${block}`;
+    return keys.length === 1 && extraBlocks.length === 0 ? block : `## 소스 — ${src.title} [${key}]\n\n${block}`;
   });
-  const sourceText = blocks.join("\n\n");
+  const sourceText = [...blocks, ...extraBlocks].join("\n\n");
   const holdingsText = serializeHoldingsSection(holdings, asOf);
   const text = `${sourceText}\n\n${holdingsText}`;
   const sourceCount = Object.values(sourceCounts).reduce((a, b) => a + b, 0);

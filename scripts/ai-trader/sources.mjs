@@ -233,6 +233,17 @@ const VOLUME_PARAMS = { top: 30, minVr: 5, minValueMn: 300 };
 const DROP_PARAMS = { top: 30, maxChangePct: -5, minValueMn: 300 };
 /** 공시 점수 — 최근 10거래일 호재 상위 25 + 악재 하위 10 (pinion05/dart-disclosure-crawler) */
 const DISCLOSURE_PARAMS = { days: 10, posTop: 25, negTop: 10 };
+/** 급등(전일 대비) — +5% 이상·거래대금 3억 이상 (메뚜기 테마 대장주 후보) */
+const SURGE_PARAMS = { top: 30, minChangePct: 5, minValueMn: 300 };
+/** 대형주 — 코스피 시가총액 상위 (소심이) */
+const LARGECAP_PARAMS = { top: 50 };
+/** 배당 공시 — 최근 수집 10거래일, 종목 상위 25 (다람이) */
+const DIVIDEND_PARAMS = { days: 10, top: 25 };
+const NAVER_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36";
+const naverStockBase = () => "https://m.stock.naver.com";
+/** "177,800" → 178800 (쉼표 제거) */
+const numKo = (v) => Number(String(v ?? "").replace(/,/g, ""));
+const corpMarket = (cls) => ({ Y: "KOSPI", K: "KOSDAQ", N: "KOSDAQ", E: "기타" })[String(cls ?? "").toUpperCase()] ?? "?";
 
 async function fetchScreener(params, query, check, why) {
   const d = await j(`${krchartBase()}/api/screener?top=${params.top}&${query}`, null, 150000);
@@ -452,10 +463,120 @@ export const SOURCES = {
       };
     },
   },
+  // ---------------------------------------------------------------- 인격 에이전트용 소스 (12/16 캐릭터 기획 — 레거시 label/slug 없음)
+  surge: {
+    key: "surge",
+    title: "급등 종목",
+    unit: "후보",
+    dataKey: "surgeRows",
+    evidenceLabel: "[급등]",
+    serialize: (d) => serializeScreenerBlock(d.surgeRows ?? [], (_r, no) => `[급등 상위 ${no}위]`),
+    count: (d) => (d.surgeRows ?? []).length,
+    evidence: (h, d) => evidenceRanked("급등 상위", (r) => `${signed(r.change_pct)}%`)(h, d.surgeRows ?? []),
+    /** 전일 대비 급등폭 순 — krchart sort=change (메뚜기: 테마 대장주 급등 → 관련주) */
+    async fetch() {
+      const p = SURGE_PARAMS;
+      const { d, rows } = await fetchScreener(
+        p,
+        `sort=change&min_value=${p.minValueMn}`,
+        (r) => typeof r?.change_pct === "number" && r.change_pct >= p.minChangePct && typeof r?.vr20 === "number",
+        "krchart가 급등 정렬(sort=change)을 적용하지 않음 — 구버전이 파라미터를 무시하고 있다. krchart 배포·재스캔 필요",
+      );
+      return {
+        sourceData: { surgeRows: rows },
+        nameToCode: namesFrom(rows, (r) => r.symbol),
+        priceOf: screenerPrice(rows),
+        log: `급등 덤프: ${rows.length}종목 · 전일 대비 +${p.minChangePct}% 이상 · 거래대금 ${p.minValueMn}백만원 이상 (${basisOf(d)} 기준)`,
+      };
+    },
+  },
+  largecap: {
+    key: "largecap",
+    title: "대형주(시가총액 상위)",
+    unit: "후보",
+    dataKey: "largecapRows",
+    evidenceLabel: "[대형주]",
+    serialize: (d) =>
+      (d.largecapRows ?? [])
+        .map((r) => `[${r.no}] ${r.name}(${r.symbol}·${r.market}) [시총 ${r.no}위]\n시가총액 ${eok(r.valueMn)} · 전일 ${signed(r.change_pct)}% · 종가 ${won(r.close)}`)
+        .join("\n\n"),
+    count: (d) => (d.largecapRows ?? []).length,
+    evidence: (h, d) => {
+      const row = (d.largecapRows ?? []).find((r) => String(r.symbol) === String(h.code));
+      return row ? `시총 ${row.no}위 · 전일 ${signed(row.change_pct)}%` : "대형주 밖";
+    },
+    /** 코스피 시가총액 상위 50 — 네이버 m.stock.naver.com marketValue (소심이: 누구나 아는 대형 우량주만) */
+    async fetch() {
+      const d = await j(`${naverStockBase()}/api/stocks/marketValue/KOSPI?page=1&pageSize=${LARGECAP_PARAMS.top}`, { headers: { "User-Agent": NAVER_UA } }, 30000);
+      const list = Array.isArray(d?.stocks) ? d.stocks : null;
+      if (!list) throw new Error(`네이버 시총 응답에 stocks 없음: ${JSON.stringify(d).slice(0, 200)}`);
+      const largecapRows = list
+        .filter((it) => /^\d{6}$/.test(String(it.itemCode ?? "")))
+        .map((it, i) => ({
+          no: i + 1, symbol: String(it.itemCode), name: it.stockName, market: "KOSPI",
+          close: numField(numKo(it.closePrice)), change_pct: numField(numKo(it.fluctuationsRatio)), valueMn: numField(numKo(it.marketValue)),
+        }));
+      if (largecapRows.length === 0) throw new Error("네이버 시총 응답에서 상장 종목을 못 찾음");
+      const closes = new Map(largecapRows.map((r) => [r.symbol, r.close]));
+      return {
+        sourceData: { largecapRows },
+        nameToCode: namesFrom(largecapRows, (r) => r.symbol),
+        priceOf: async (code) => closes.get(code) ?? quoteClose(code),
+        log: `대형주 덤프: 코스피 시총 상위 ${largecapRows.length}종목 (네이버 시가총액 순)`,
+      };
+    },
+  },
+  dividend: {
+    key: "dividend",
+    title: "배당 관련 공시",
+    unit: "후보",
+    dataKey: "dividendRows",
+    evidenceLabel: "[배당]",
+    serialize: (d) =>
+      (d.dividendRows ?? [])
+        .map((r) => [
+          `[${r.no}] ${r.name}(${r.code}·${r.market}) [배당 공시 ${r.notices.length}건]`,
+          `  ${r.notices.slice(0, 3).map((n) => `[${mmddCompact(n.date)}] ${shortDisclosureTitle(n.reportNm)}`).join(" · ")}`,
+        ].join("\n"))
+        .join("\n\n"),
+    count: (d) => (d.dividendRows ?? []).length,
+    evidence: (h, d) => {
+      const row = (d.dividendRows ?? []).find((r) => String(r.code) === String(h.code));
+      return row ? `배당 공시 ${row.notices.length}건 · 최근 [${mmddCompact(row.notices[0].date)}] ${shortDisclosureTitle(row.notices[0].reportNm)}` : null;
+    },
+    /** 최근 수집 10거래일의 '배당' 보고명 공시 — dart-disclosure-crawler /api/days + /api/notices?q=배당 (다람이)
+     *  배당금액·배당락일은 이 경로에 없다(공시 사실만) — 배당수익률 순위는 후속 과제. */
+    async fetch() {
+      const base = disclosureBase();
+      const days = await j(`${base}/api/days?page_no=1&page_count=${DIVIDEND_PARAMS.days}`, null, 30000);
+      const dates = (Array.isArray(days?.list) ? days.list : []).filter((x) => x?.complete && x.date).map((x) => String(x.date));
+      const pages = await Promise.all(dates.map((date) => j(`${base}/api/notices?date=${date}&q=${encodeURIComponent("배당")}&page_count=100`, null, 30000).catch(() => null)));
+      const byCode = new Map();
+      for (const page of pages) {
+        for (const n of Array.isArray(page?.list) ? page.list : []) {
+          const code = String(n.stock_code ?? "");
+          if (!/^\d{6}$/.test(code) || !/배당/.test(String(n.report_nm ?? "")) || /자기주식/.test(String(n.report_nm ?? ""))) continue;
+          if (!byCode.has(code)) byCode.set(code, { code, name: n.corp_name, market: corpMarket(n.corp_cls), notices: [] });
+          byCode.get(code).notices.push({ date: String(n.rcept_dt ?? ""), reportNm: String(n.report_nm ?? "") });
+        }
+      }
+      const dividendRows = [...byCode.values()]
+        .map((r) => ({ ...r, notices: r.notices.sort((a, b) => b.date.localeCompare(a.date)) }))
+        .sort((a, b) => b.notices.length - a.notices.length || b.notices[0].date.localeCompare(a.notices[0].date))
+        .slice(0, DIVIDEND_PARAMS.top)
+        .map((r, i) => ({ ...r, no: i + 1 }));
+      return {
+        sourceData: { dividendRows },
+        nameToCode: namesFrom(dividendRows, (r) => r.code),
+        priceOf: quoteClose,
+        log: `배당 공시 덤프: ${dividendRows.length}종목 · 최근 수집 ${dates.length}일(${dates[0] ?? "?"} 기준) · 배당금액·배당락일 미포함`,
+      };
+    },
+  },
 };
 
 /** 보유 종목 증거 줄에 놓는 순서 — 앞 세 개는 데이터가 없어도 고정 문구로 나간다(기존 덤프 포맷·골든 불변) */
-export const EVIDENCE_LINE_ORDER = ["chart", "finance", "news", "volume", "drop", "disclosure"];
+export const EVIDENCE_LINE_ORDER = ["chart", "finance", "news", "volume", "drop", "disclosure", "surge", "largecap", "dividend"];
 export const EVIDENCE_ALWAYS = new Set(["chart", "finance", "news"]);
 
 export const SOURCE_KEYS = Object.keys(SOURCES);
@@ -484,12 +605,14 @@ export function normalizeSourceKeys(sources) {
  * 소스별 fetch 결과를 하나의 턴 입력으로 합친다.
  * sourceData 키는 소스별로 고유해야 하고(충돌은 throw), nameToCode 는 선언 순서 우선,
  * priceOf 는 앞 소스가 null 이면 다음 소스로 폴백한다(시세 조회 캐시는 호출마다 1회).
+ * namesBySource — 소스별 자기 종목명표(뉴스 종목코드 표기용).
  */
 export function mergeSourceResults(keys, results) {
   const normalized = normalizeSourceKeys(keys);
   if (normalized.length !== results.length) throw new Error("소스 키와 fetch 결과 개수가 다르다");
   const sourceData = {};
   const nameToCode = new Map();
+  const namesBySource = {};
   const priceFns = [];
   const logs = [];
   for (let i = 0; i < normalized.length; i++) {
@@ -498,6 +621,7 @@ export function mergeSourceResults(keys, results) {
       if (Object.hasOwn(sourceData, k)) throw new Error(`소스 데이터 키 충돌: ${k} (${normalized[i]})`);
       sourceData[k] = v;
     }
+    namesBySource[normalized[i]] = r.nameToCode ?? new Map();
     for (const [name, code] of r.nameToCode ?? []) if (!nameToCode.has(name)) nameToCode.set(name, code);
     if (typeof r.priceOf === "function") priceFns.push(r.priceOf);
     if (r.log) logs.push(r.log);
@@ -513,7 +637,59 @@ export function mergeSourceResults(keys, results) {
     priceCache.set(code, price);
     return price;
   };
-  return { sourceData, nameToCode, priceOf, logs, log: logs.join("\n") };
+  return { sourceData, nameToCode, namesBySource, priceOf, logs, log: logs.join("\n") };
+}
+
+/** 인격 에이전트 공통 규칙 "뉴스는 모두가 본다" — 모든 인격 에이전트 덤프의 마지막 공통 블록 */
+export const COMMON_NEWS_SOURCE = "news";
+
+/**
+ * 뉴스 기사에 종목코드를 표기한다 — 혼합 덤프에서 뉴스 종목은 코드·시세가 없어 선택에서 밀린다
+ * (2026-12-20 실험: 코드 없는 뉴스는 비중 70% 를 명시해도 픽의 5% 에 그쳤다).
+ * priorityNames(다른 소스에 오늘 등장한 종목명 → 코드)에 있는 이름만, 가장 긴 이름부터,
+ * 이미 표기한 구간 안쪽은 건너뛴다. 입력 배열은 바꾸지 않는다.
+ */
+export function annotateNewsCodes(articles, priorityNames) {
+  if (!Array.isArray(articles) || !priorityNames?.size) return articles;
+  const names = [...priorityNames.keys()]
+    .filter((n) => n && n.length >= 2 && !NEWS_NEEDLE_BLOCKLIST.includes(n))
+    .sort((a, b) => b.length - a.length);
+  return articles.map((a) => {
+    let text = String(a.text ?? "");
+    const spans = [];
+    for (const name of names) {
+      const i = text.indexOf(name);
+      if (i < 0) continue;
+      const end = i + name.length;
+      if (spans.some(([s, e]) => i < e && end > s)) continue; // 더 긴 이름의 일부
+      const before = text[i - 1] ?? "";
+      const after = text[end] ?? "";
+      if (/[가-힣A-Za-z0-9]/.test(before)) continue; // 앞이 다른 이름·단어와 붙어 있다
+      // 라틴·숫자 이름(GS·SK·CJ)은 뒤에 한글이 붙으면 다른 종목(SK하이닉스)이다
+      if (/^[A-Za-z0-9]+$/.test(name) && /[가-힣A-Za-z0-9]/.test(after)) continue;
+      const code = priorityNames.get(name);
+      text = `${text.slice(0, end)}(${code})${text.slice(end)}`;
+      spans.push([i, end + code.length + 2]);
+    }
+    return text === a.text ? a : { ...a, text };
+  });
+}
+const NEWS_NEEDLE_BLOCKLIST = ["대상"]; // 일반 명사와 겹쳐 오탐이 확인된 사명(stock-comm-crawler 실측 승계)
+
+/** 일봉 고가 리셋 — krchart /api/fchart (네이버 일봉 프록시, EUC-KR XML) */
+const high52Cache = new Map();
+export async function fetchHigh52w(code, days = 260) {
+  if (high52Cache.has(code)) return high52Cache.get(code);
+  const res = await fetch(`${krchartBase()}/api/fchart?symbol=${code}&count=${days}`, { signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status} fchart ${code}`);
+  const xml = new TextDecoder("euc-kr").decode(await res.arrayBuffer());
+  const rows = [...xml.matchAll(/data="(\d{8})\|([\d.]+)\|([\d.]+)\|([\d.]+)\|([\d.]+)\|([\d.]+)"/g)]
+    .map((m) => ({ date: m[1], open: Number(m[2]), high: Number(m[3]), low: Number(m[4]), close: Number(m[5]) }));
+  if (rows.length < 20) throw new Error(`fchart 일봉 부족(${rows.length}) — ${code}`);
+  const hi = rows.reduce((acc, r) => (r.high > acc.high ? r : acc), rows[0]);
+  const out = { high: hi.high, highDate: hi.date, close: rows.at(-1).close, lastDate: rows.at(-1).date, bars: rows.length };
+  high52Cache.set(code, out);
+  return out;
 }
 
 /** 소스 조합을 병렬로 fetch 후 병합한다. 각 fetch() 의 실패는 그대로 throw. */

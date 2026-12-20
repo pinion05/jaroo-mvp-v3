@@ -2,23 +2,22 @@
 /**
  * 실턴 라이브 파이프라인 (2.5b 실행 계층) — 시안 v2 §3 전 경로 실측:
  *
- *   실소스 덤프(캐릭터의 sources 조합) → ②흥미(LLM) → 스캔집합 → ④딥스캔 조언(:3002)
- *   → ⑤매매 결정(LLM) → fit/ratio 체결(paper-trade :3041)
- *   → 판단 로그 저장(ai-trader :3042 /judgments) → 계좌·저널 요약 출력
+ *   실소스 덤프(캐릭터의 sources 조합) → ②흥미(LLM) → 스캔집합 → ④딥스캔 조언
+ *   → [인격] 규칙 발화 → 주사위 → 오늘의 결정(강제 지시) → ⑤매매 결정(LLM)
+ *   → 지시 적용 → fit/ratio 체결(paper-trade) → 판단 로그(ai-trader /judgments) → 요약 출력
  *
- * 사용(캐릭터 모드 — PERSONAS[표시명].sources 조합을 그대로 사용):
+ * 사용(인격 에이전트 — 11인. 소스 조합·규칙 확률·딥스크린 등급은 personas.mjs):
+ *   node scripts/ai-trader/run-turn-live.mjs --character p-topsungi [--dry-run]
+ * 사용(데모 캐릭터 — PERSONAS[표시명].sources 조합):
  *   node scripts/ai-trader/run-turn-live.mjs --character <slug> [--scans 2] [--skip-scan]
  * 사용(레거시 소스 모드 — sources.mjs 의 1:1 label/slug, daily.sh 호환):
  *   node scripts/ai-trader/run-turn-live.mjs --source <키> [--scans 2] [--skip-scan]
- *   ※ --slug 는 --character 의 별칭. --source 와 함께 쓰면 그 소스 하나만 쓰도록 제한한다.
- * 사전: paper-trade(3041)·ai-trader(3042) 기동, dev 스택(3002 — 딥스캔), krchart(13100)
+ *   ※ --slug 는 --character 의 별칭. --dry-run 은 LLM 호출·주사위까지 돌리고 주문·로그만 남기지 않는다.
+ * 사전: paper-trade(3041)·ai-trader(3042) 기동, 딥스캔(3002), krchart(13100)
  *       소스별 의존 서비스는 sources.mjs 의 각 fetch() 주석 참고
- * 소스 정의(가져오기·직렬화)는 sources.mjs, 캐릭터→소스 조합은 turns.mjs PERSONAS 가 소유한다.
- * 이 파일은 소스 비의존적인 턴 진행(덤프 → ② → ④ → ⑤ → 체결 → 기록)만 담당한다.
- * 환경변수(모두 기본값 = pop-os 로컬 — prod 이전 대비 추출, 2026-11-30):
- *   AITRADER_URL · PAPERTRADE_URL · DEEPSCAN_API (기존) · LLM 키는 llm.mjs 이 찾는다
- *   (OPENROUTER_API_KEY — deepscan 과 같은 OpenRouter 회사 키. 환경변수 → 프로젝트 .env.local)
- *   KRCHART_BASE_URL · NEWS_BASE_URL · FINANCE_BASE_URL · DISCLOSURE_BASE_URL (sources.mjs 가 읽는다)
+ * 소스 정의(가져오기·직렬화)는 sources.mjs, 캐릭터→소스 조합·규칙은 turns.mjs PERSONAS / personas.mjs 가 소유한다.
+ * 환경변수: AITRADER_URL · PAPERTRADE_URL · DEEPSCAN_API · KRCHART_BASE_URL · NEWS_BASE_URL ·
+ *   FINANCE_BASE_URL · DISCLOSURE_BASE_URL · LLM 키는 llm.mjs 이 찾는다(OPENROUTER_API_KEY)
  */
 
 import fs from "node:fs/promises";
@@ -26,8 +25,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDump, withEvidence } from "./dump-builder.mjs";
 import { getKey } from "./llm.mjs";
-import { fetchSources, getSource, j } from "./sources.mjs";
-import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision, getPersonaSources } from "./turns.mjs";
+import { fetchSources, getSource, j, fetchHigh52w } from "./sources.mjs";
+import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision, applyDirectives, getPersonaSources } from "./turns.mjs";
+import { PERSONA_AGENTS, personaSources } from "./personas.mjs";
+import { buildEpisodes, positionSignals, evaluateRules, deepscanBudget, deepscanTriggerMet } from "./discipline.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -36,6 +37,7 @@ const CHARACTER_ARG = argOf("character", argOf("slug", null));
 const SOURCE_ARG = argOf("source", null);
 const SCANS = Number(argOf("scans", "2"));
 const SKIP_SCAN = args.includes("--skip-scan");
+const DRY_RUN = args.includes("--dry-run");
 
 const AITRADER = process.env.AITRADER_URL ?? "http://localhost:3042";
 const PAPERTRADE = process.env.PAPERTRADE_URL ?? "http://localhost:3041";
@@ -54,20 +56,21 @@ for (const [name, url] of [["ai-trader", `${AITRADER}/v1/characters`], ["paper-t
 log(`서비스 점검 ok (3041·3042)`);
 
 const chars = (await j(`${AITRADER}/v1/characters`)).data.items;
-let slug, PERSONA, sourceKeys, outBase, mode;
+let slug, PERSONA, sourceKeys, outBase, mode, agent = null;
 if (CHARACTER_ARG) {
-  // 캐릭터 모드 — 소스 조합은 PERSONAS[표시명].sources.
+  // 캐릭터 모드 — 인격 에이전트(slug p-*)는 personas.mjs, 데모는 PERSONAS[표시명].sources.
   const character = chars.find((c) => c.slug === CHARACTER_ARG);
   if (!character) throw new Error(`캐릭터 '${CHARACTER_ARG}' 없음: ${JSON.stringify(chars.map((c) => c.slug))}`);
   slug = character.slug;
-  PERSONA = argOf("persona", character.displayName);
-  sourceKeys = getPersonaSources(PERSONA);
+  agent = PERSONA_AGENTS[slug] ?? null;
+  PERSONA = argOf("persona", agent ? slug : character.displayName);
+  sourceKeys = agent ? personaSources(agent) : getPersonaSources(PERSONA);
   if (SOURCE_ARG) {
     if (!sourceKeys.includes(SOURCE_ARG)) throw new Error(`캐릭터 '${slug}'의 소스(${sourceKeys.join(", ")})에 '${SOURCE_ARG}' 없음`);
     sourceKeys = [SOURCE_ARG]; // 레거시 --source 제한
   }
   outBase = slug;
-  mode = "character";
+  mode = agent ? "인격 에이전트" : "데모 캐릭터";
 } else {
   // 레거시 소스 모드 — sources.mjs 의 label/slug 1:1 매핑 (daily.sh 호환).
   const key = SOURCE_ARG ?? "chart";
@@ -78,10 +81,10 @@ if (CHARACTER_ARG) {
   getPersonaSources(PERSONA); // 모르는 페르소나는 여기서 실패
   sourceKeys = [key];
   outBase = key;
-  mode = "source";
+  mode = "레거시 소스";
   if (!chars.some((c) => c.slug === slug)) throw new Error(`캐릭터 '${slug}' 없음: ${JSON.stringify(chars.map((c) => c.slug))}`);
 }
-log(`캐릭터: ${slug} (페르소나 ${PERSONA}, 소스 ${sourceKeys.join(" + ")})${mode === "source" ? " — --source 레거시 모드" : ""}`);
+log(`캐릭터: ${slug} (페르소나 ${PERSONA}, 소스 ${sourceKeys.join(" + ")}) — ${mode}${DRY_RUN ? " · DRY-RUN" : ""}`);
 
 const boot = (await j(`${AITRADER}/v1/characters/${slug}/bootstrap`, { method: "POST" })).data;
 const accountId = boot.accountId;
@@ -92,24 +95,62 @@ log(`계좌 ${accountId.slice(0, 8)}… 현금 ${won(acct0.cashKrw)}원 · 보�
 // 소스 가져오기는 sources.mjs fetchSources 가 조합(병렬 fetch → 병합)한다 — 여기엔 소스 분기가 없다.
 // priceOf 는 코드 → 실행 시세(체결가), nameToCode 는 종목명 → 6자리 코드(②픽 해석용).
 
-const { sourceData, nameToCode, priceOf, logs: sourceLogs } = await fetchSources(sourceKeys);
+const { sourceData, nameToCode, namesBySource, priceOf, logs: sourceLogs } = await fetchSources(sourceKeys);
 for (const line of sourceLogs) log(line);
+
+// 인격 에이전트: 원장 주문 → 종목별 에피소드(진입일·물타기 횟수·손절 이력), 판단 로그 → 재물림·존버 기록
+const asOf = new Date().toISOString().slice(0, 10);
+let orders = [], journal = [], episodes = new Map();
+if (agent) {
+  orders = (await j(`${PAPERTRADE}/v1/accounts/${accountId}/orders`)).data.items ?? [];
+  journal = (await j(`${AITRADER}/v1/characters/${slug}/journal?limit=300`)).data.items ?? [];
+  episodes = buildEpisodes(orders);
+}
 
 const positions = acct0.positionCount ? (await j(`${PAPERTRADE}/v1/accounts/${accountId}/positions`)).data.items ?? [] : [];
 const holdings = positions.map((p) => ({
   code: p.symbol, name: p.name ?? p.symbol, market: p.market ?? null,
   quantity: p.quantity, avgPriceKrw: p.avgPriceKrw, currentPriceKrw: p.avgPriceKrw,
-  openedAt: new Date(p.updatedAt).toISOString().slice(0, 10),
+  openedAt: episodes.get(p.symbol)?.openDate ?? new Date(p.updatedAt).toISOString().slice(0, 10),
   thesis: { entryReasons: ["(이전 턴 진입 — 테제 원문은 저널 fact에)"] },
 }));
 for (const h of holdings) {
   const q = await priceOf(h.code);
   if (q) h.currentPriceKrw = q;
 }
+const signalsOf = new Map(holdings.map((h) => [h.code, positionSignals({ position: h, priceKrw: h.currentPriceKrw, episode: episodes.get(h.code), asOf })]));
 
-const asOf = new Date().toISOString().slice(0, 10);
-// 보유 종목의 오늘 소스 증거 — 수집한 모든 소스 데이터에서 뽑는다(추가 API 호출 없음).
-const dump = buildDump({ sources: sourceKeys, sourceData, holdings: withEvidence(holdings, sourceData), asOf });
+// 계좌 파생 후보 블록(본전이) — 내가 손절한 종목 중 전고가 대비 -30% 이상 빠진 종목
+const extraBlocks = [];
+if (agent?.candidates === "previouslyStopped") {
+  const rows = [];
+  for (const e of [...episodes.values()].filter((x) => x.stopped)) {
+    const px = await priceOf(e.symbol);
+    if (!px) continue;
+    let h52 = null;
+    try { h52 = await fetchHigh52w(e.symbol); } catch { h52 = null; }
+    if (!h52) continue;
+    const fromHigh = ((px / h52.high) - 1) * 100;
+    if (fromHigh > -30) continue;
+    rows.push(`- ${e.name}(${e.symbol}) · 전고가(${h52.highDate.slice(0, 4)}-${h52.highDate.slice(4, 6)}-${h52.highDate.slice(6, 8)}) 대비 ${fromHigh.toFixed(1)}% · 현재 ${won(px)}원 · 이 종목 실현손익 누적 ${won(e.realizedPnlKrw)}원`);
+  }
+  extraBlocks.push(`## 내가 손절한 종목 — 재매수 후보 (전고가 대비 -30% 이상만)\n${rows.length ? rows.join("\n") : "(오늘은 없다 — 빠져도 -30% 미만이거나 아직 손절 이력이 없다)"}`);
+  log(`손절 이력 후보: ${rows.length}종목`);
+}
+
+// 뉴스 종목코드 표기 — 다른 소스에 오늘 등장한 종목만(발견→확인을 이어 읽게 한다)
+const priorityNames = new Map();
+if (agent) {
+  for (const [k, m] of Object.entries(namesBySource)) {
+    if (k === "news") continue;
+    for (const [n, c] of m) if (!priorityNames.has(n)) priorityNames.set(n, c);
+  }
+}
+
+const dump = buildDump({
+  sources: sourceKeys, sourceData, holdings: withEvidence(holdings, sourceData), asOf,
+  extraBlocks, annotate: agent ? priorityNames : null,
+});
 log(`덤프 ${sourceKeys.join("+")} hash=${dump.hash.slice(0, 12)} bytes=${dump.meta.bytes} 보유=${holdings.length}`);
 
 // ---------------------------------------------------------------- 2. ② 흥미 선정 턴
@@ -132,14 +173,77 @@ const newPicks = (i["신규"] ?? [])
   .map((p) => { const code = codeOf(p); return code ? { code, name: p["종목"] ?? p.name, 이유: p["이유"] } : null; })
   .filter(Boolean);
 const scanSet = [...new Map([...holdings.map((h) => [h.code, h]), ...newPicks.map((p) => [p.code, p])]).values()];
-const toScan = scanSet.slice(0, SCANS);
-log(`스캔 집합 ${scanSet.length}종목(보유 ${holdings.length} + 신규 ${newPicks.length}) → 딥스캔 ${toScan.length}개${SKIP_SCAN ? " (스킵 모드)" : ""}`);
+
+// 인격 에이전트: 딥스크린 등급(자주/가끔/거의 안 씀) — 1턴 상한·월 상한·"쓰는 순간" 트리거를 모두 적용
+let toScan;
+if (!agent) {
+  toScan = scanSet.slice(0, SCANS);
+  log(`스캔 집합 ${scanSet.length}종목(보유 ${holdings.length} + 신규 ${newPicks.length}) → 딥스캔 ${toScan.length}개${SKIP_SCAN ? " (스킵 모드)" : ""}`);
+} else {
+  const cutoff = new Date(Date.parse(`${asOf}T00:00:00Z`) - 30 * 86400000).toISOString().slice(0, 10);
+  const used30d = new Set(
+    journal.filter((x) => x.fact?.deepscan?.used && String(x.createdAt ?? "").slice(0, 10) >= cutoff)
+      .map((x) => `${x.symbol}:${String(x.createdAt).slice(0, 10)}`),
+  ).size;
+  const budget = deepscanBudget(agent, { used30d });
+  const heldCodes = new Set(holdings.map((h) => h.code));
+  toScan = scanSet
+    .filter((s) => (heldCodes.has(s.code) ? deepscanTriggerMet(agent, signalsOf.get(s.code)) : deepscanTriggerMet(agent, null, { isNew: true })))
+    .slice(0, budget.allowed);
+  log(`딥스크린 등급 ${agent.deepscan?.tier} — 이번 턴 ${toScan.length}개(1턴 상한 ${budget.tier.perTurn} · 30일 사용 ${used30d}/${budget.tier.perMonth})${SKIP_SCAN ? " (스킵 모드)" : ""}`);
+}
 
 const advices = [];
 for (const s of toScan) {
   if (SKIP_SCAN) break;
   const a = await scanOne(s);
   if (a) advices.push(a);
+}
+
+// ---------------------------------------------------------------- 3.5 [인격] 규칙 발화 → 주사위 → 오늘의 결정
+
+const ruleResults = [];
+const directives = [];
+const notes = [];
+const jongsuByCode = new Map();
+if (agent) {
+  const dropped = new Set((i["소멸"] ?? []).map((p) => codeOf(p)).filter(Boolean));
+  for (const h of holdings) {
+    const s = signalsOf.get(h.code);
+    if (!s) continue;
+    const disc = (sourceData.disclosureItems ?? []).find((it) => String(it.code) === String(h.code));
+    const divNotices = (sourceData.dividendRows ?? []).find((r) => String(r.code) === String(h.code))?.notices ?? [];
+    const divReports = [...(disc?.events ?? []).map((e) => e.report_nm), ...divNotices.map((n) => n.reportNm)];
+    const rr = evaluateRules(agent, {
+      signals: s, asOf, position: h, priceKrw: h.currentPriceKrw,
+      thesisDropped: dropped.has(h.code),
+      badDisclosure: Boolean(disc && Number(disc.score) < 0 && (disc.events ?? []).some((e) => Number(e.points) < 0)),
+      dividendCut: divReports.some((nm) => /배당/.test(String(nm ?? "")) && /(삭감|미지급|중단|보류|무효|취소)/.test(String(nm ?? ""))),
+    }, { journal });
+    if (!rr) continue;
+    ruleResults.push(rr);
+    if (rr.text) directives.push(rr.text);
+    if (rr.note) notes.push(rr.note);
+    log(`규칙 ${h.name}: ${rr.rule.id}(${rr.rule.label}) keep=${rr.rule.keep} → ${rr.draw} → ${rr.action ?? "기록만"}`);
+  }
+  // 존버 모드(뚝심이) — 딥스크린을 쓴 시점의 목표가·목표일을 기록하고 '목표일까지 보유'로 간다
+  if (agent.rules.jongsu) {
+    for (const a of advices) {
+      const s = signalsOf.get(a.code);
+      if (!s || s.pnlPct >= 0 || s.tradingDaysHeld < (agent.deepscan?.trigger?.daysHeldAtLeast ?? 10)) continue;
+      const deadlineDate = addTradingDays(asOf, 20);
+      jongsuByCode.set(a.code, { targetPrice: a.targetPrice ?? null, heroScore: a.heroScore ?? null, deadlineDate, setAt: asOf });
+      notes.push(`${s.name}(${s.code}): 오늘부터 존버 모드 — 목표가 ${a.targetPrice ? `${won(a.targetPrice)}원` : "미정"} · 목표일 ${deadlineDate}`);
+    }
+    for (const h of holdings) {
+      if (jongsuByCode.has(h.code)) continue;
+      const s = signalsOf.get(h.code);
+      const rec = journal.filter((x) => String(x.symbol) === String(h.code) && x.fact?.jongsu && (!s?.openDate || String(x.createdAt ?? "").slice(0, 10) >= s.openDate))
+        .map((x) => x.fact.jongsu).at(-1);
+      if (rec) notes.push(`${h.name}(${h.code}): 존버 모드 중 — 목표가 ${rec.targetPrice ? `${won(rec.targetPrice)}원` : "미정"} · 목표일 ${rec.deadlineDate}`);
+    }
+  }
+  for (const n of notes) log(`기록: ${n}`);
 }
 
 // ---------------------------------------------------------------- 4. ⑤ 매매 결정 턴
@@ -155,9 +259,9 @@ for (const s of scanSet) {
 log(`실행 시세 확보 ${priceRows.length}/${scanSet.length}종목 (⑤ 꼬리에 참고로 첨부)`);
 
 const account = { cashKrw: acct0.cashKrw, valuationPct: null, lossStreak: null };
-const tail = buildDecisionTail({ interest, advices, account, memory: { lines: [] }, scanCodes: scanSet.map((s) => s.code), holdings, prices: priceRows });
+const tail = buildDecisionTail({ interest, advices, account, memory: { lines: [] }, scanCodes: scanSet.map((s) => s.code), holdings, prices: priceRows, directives, notes });
 const decision = await runDecisionTurn({ key, personaKey: PERSONA, dumpText: dump.text, tail });
-const decisions = (decision.parsed?.decisions ?? []).map((d) => {
+let decisions = (decision.parsed?.decisions ?? []).map((d) => {
   // 스키마 혼동 정규화 — LLM이 action 자리에 status:"buy" 등을 쓰는 경우(2026-11-20 실측)
   const verb = ["buy", "sell", "hold"].includes(d.status) ? d.status : null;
   if (!d.action && verb) d.action = verb;
@@ -169,6 +273,16 @@ const decisions = (decision.parsed?.decisions ?? []).map((d) => {
   }
   return d;
 });
+// 강제 지시 적용 — 시스템이 정한 오늘의 결정을 실행 계층이 보장한다(LLM 은 이유를 썼다)
+decisions = applyDirectives(decisions, ruleResults, holdings);
+// 종목당 비중 상한(소심이: 아주 조금) — 초과 주문은 상한으로 자른다
+if (agent?.maxPositionPct) {
+  const equity = acct0.cashKrw + holdings.reduce((sum, h) => sum + h.quantity * (h.currentPriceKrw || h.avgPriceKrw), 0);
+  const cap = equity * agent.maxPositionPct;
+  for (const d of decisions) {
+    if (d.action === "buy" && Number(d.amountKrw) > cap) { log(`비중 상한: ${d.code} ${won(d.amountKrw)} → ${won(cap)}원(총자산 ${Math.round(agent.maxPositionPct * 100)}%)`); d.amountKrw = Math.floor(cap); }
+  }
+}
 // 검증은 정규화 뒤 — 정규화로 복구되는 스키마 혼동이 "action 불명" 오탐이 되지 않게(#398).
 const dv = validateDecision(decision, scanSet.map((s) => s.code), holdings);
 log(`⑤ ok=${dv.ok} decisions=${decisions.length} ${dv.problems.join("; ")}`);
@@ -176,74 +290,78 @@ log(`⑤ ok=${dv.ok} decisions=${decisions.length} ${dv.problems.join("; ")}`);
 // ---------------------------------------------------------------- 5. 실행 — fit/ratio 체결 + 판단 로그
 
 const fills = [];
+const rrOf = (code) => ruleResults.find((r) => String(r.signals.symbol) === String(code));
 for (const d of decisions) {
   const code = String(d.code ?? "").match(/\d{6}/)?.[0];
   const price = code ? await priceOf(code) : null;
-  let order = null, orderStatus = "skipped", errMsg = null;
+  let order = null, orderStatus = DRY_RUN ? "dry-run" : "skipped", errMsg = null;
+  const post = async (body) => (DRY_RUN ? null : (await j(`${PAPERTRADE}/v1/accounts/${accountId}/orders`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  })).data);
   // 위반 결정은 주문 없이 판단 로그에 남긴다(#398) — 체결 실패와 같은 격으로 종목별 고립.
   if (d.reject) {
     errMsg = `검증 거부: ${d.reject}`;
     log(`주문 거부 ${code ?? d.name}: ${d.reject}`);
   } else if (d.action === "buy" && code && price && Number(d.amountKrw) > 0) {
     try {
-      order = (await j(`${PAPERTRADE}/v1/accounts/${accountId}/orders`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ symbol: code, side: "buy", amountKrw: Number(d.amountKrw), priceKrw: price, name: d.name ?? null, market: "KR" }),
-      })).data;
-      orderStatus = "filled";
-      log(`체결 BUY ${code} ${d.name ?? ""} 금액의사 ${won(d.amountKrw)} → ${order.quantity}주 @ ${won(order.executedPriceKrw)}`);
+      order = await post({ symbol: code, side: "buy", amountKrw: Number(d.amountKrw), priceKrw: price, name: d.name ?? null, market: "KR" });
+      orderStatus = order ? "filled" : orderStatus;
+      log(`${DRY_RUN ? "[dry-run] " : ""}체결 BUY ${code} ${d.name ?? ""} 금액의사 ${won(d.amountKrw)} → ${order ? `${order.quantity}주 @ ${won(order.executedPriceKrw)}` : "(주문 생략)"}`);
     } catch (e) { orderStatus = "failed"; errMsg = String(e).slice(0, 200); log(`체결 실패 BUY ${code}: ${errMsg}`); }
   } else if (d.action === "sell" && code && price && Number(d.sellRatio) > 0) {
     try {
-      order = (await j(`${PAPERTRADE}/v1/accounts/${accountId}/orders`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ symbol: code, side: "sell", ratio: Number(d.sellRatio), priceKrw: price, name: d.name ?? null, market: "KR" }),
-      })).data;
-      orderStatus = "filled";
-      log(`체결 SELL ${code} ratio=${d.sellRatio} → ${order.quantity}주 @ ${won(order.executedPriceKrw)}`);
+      order = await post({ symbol: code, side: "sell", ratio: Number(d.sellRatio), priceKrw: price, name: d.name ?? null, market: "KR" });
+      orderStatus = order ? "filled" : orderStatus;
+      log(`${DRY_RUN ? "[dry-run] " : ""}체결 SELL ${code} ratio=${d.sellRatio} → ${order ? `${order.quantity}주 @ ${won(order.executedPriceKrw)}` : "(주문 생략)"}`);
     } catch (e) { orderStatus = "failed"; errMsg = String(e).slice(0, 200); log(`체결 실패 SELL ${code}: ${errMsg}`); }
   }
   const advice = advices.find((a) => a.code === code);
-  const jres = await j(`${AITRADER}/v1/characters/${slug}/judgments`, {
+  const rr = rrOf(code);
+  const s = signalsOf.get(code);
+  const fact = {
+    dumpHash: dump.hash, asOf, source: dump.meta.source, sources: sourceKeys,
+    heroScore: advice?.heroScore ?? null, teams: advice?.teams ?? null, debugId: advice?.debugId ?? "",
+    amountIntentKrw: d.amountKrw ?? null, sellRatio: d.sellRatio ?? null, scanSet: scanSet.map((x) => x.code),
+  };
+  if (rr) fact.rule = { id: rr.rule.id, label: rr.rule.label, keep: rr.rule.keep, draw: rr.draw, action: rr.action };
+  if (directives.length) fact.directives = directives;
+  if (s) fact.signals = { pnlPct: Number(s.pnlPct.toFixed(1)), tradingDaysHeld: s.tradingDaysHeld, avgDowns: s.avgDowns, fromHighPct: s.fromHighPct == null ? null : Number(s.fromHighPct.toFixed(1)) };
+  if (advice) fact.deepscan = { used: true, tier: agent?.deepscan?.tier ?? null, jongsu: jongsuByCode.get(code) ?? null };
+  const jres = DRY_RUN ? null : (await j(`${AITRADER}/v1/characters/${slug}/judgments`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       decision: d.action, symbol: code,
       quantity: order?.quantity ?? null, priceKrw: order?.executedPriceKrw ?? price ?? null,
       reasonCode: `persona_${d.action}${d.status === "existing" ? "_existing" : "_new"}`,
-      fact: {
-        dumpHash: dump.hash, asOf, source: dump.meta.source, sources: sourceKeys,
-        heroScore: advice?.heroScore ?? null, teams: advice?.teams ?? null, debugId: advice?.debugId ?? "",
-        amountIntentKrw: d.amountKrw ?? null, sellRatio: d.sellRatio ?? null, scanSet: scanSet.map((s) => s.code),
-      },
+      fact,
       rationale: d.reason ?? decision.parsed?.narrative ?? "",
       order: { orderId: order?.orderId ?? null, orderStatus, errorMessage: errMsg }, // filled/skipped/failed — #373 어휘
     }),
-  }).catch((e) => { log(`판단 로그 실패 ${code}: ${String(e).slice(0, 150)}`); return null; });
+  }).catch((e) => { log(`판단 로그 실패 ${code}: ${String(e).slice(0, 150)}`); return null; }));
   fills.push({ d, order, orderStatus, judgmentId: jres?.data?.logId ?? null });
 }
 
 // ---------------------------------------------------------------- 6. 요약 (UI가 보여줄 데이터 그대로)
 
-const acct1 = (await j(`${PAPERTRADE}/v1/accounts/${accountId}`)).data;
+const acct1 = DRY_RUN ? acct0 : (await j(`${PAPERTRADE}/v1/accounts/${accountId}`)).data;
 const pos1 = acct1.positionCount ? (await j(`${PAPERTRADE}/v1/accounts/${accountId}/positions`)).data.items ?? [] : [];
-const journal = (await j(`${AITRADER}/v1/characters/${slug}/journal?limit=20`)).data.items;
+const journal1 = DRY_RUN ? journal.slice(0, 20) : (await j(`${AITRADER}/v1/characters/${slug}/journal?limit=20`)).data.items;
 
 const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
-const outPath = path.join(__dirname, "output", `turn-live-${outBase}-${stamp}.json`);
+const outDir = DRY_RUN ? path.join(__dirname, "output", "dry-run") : path.join(__dirname, "output");
+const outPath = path.join(outDir, `turn-live-${outBase}-${stamp}.json`);
 await fs.mkdir(path.dirname(outPath), { recursive: true });
 await fs.writeFile(outPath, JSON.stringify({
-  asOf, slug, source: dump.meta.source, sources: sourceKeys, accountId, dumpHash: dump.hash,
-  interest: interest.parsed, advices, decisions, fills,
-  account: acct1, positions: pos1, journal,
+  asOf, slug, persona: PERSONA, mode, dryRun: DRY_RUN, source: dump.meta.source, sources: sourceKeys, accountId, dumpHash: dump.hash,
+  interest: interest.parsed, advices, directives, notes, ruleResults, decisions, fills,
+  account: acct1, positions: pos1, journal: journal1,
 }, null, 2));
 
 console.error("\n===== 실턴 결과 =====");
-console.error(`[${PERSONA}] 현금 ${won(acct1.cashKrw)}원 · 보유 ${pos1.length}종목 · 판단 로그 ${journal.length}건`);
+console.error(`[${PERSONA}] 현금 ${won(acct1.cashKrw)}원 · 보유 ${pos1.length}종목 · 판단 로그 ${journal1.length}건`);
 for (const p of pos1) console.error(`  보유 ${p.symbol} ${p.name ?? ""} ${p.quantity}주 평단 ${won(p.avgPriceKrw)}`);
-for (const f of fills) console.error(`  [${f.d.action}] ${f.d.code} ${f.d.name} ${f.orderStatus} ${f.order ? `${f.order.quantity}주` : ""} — ${String(f.d.reason).slice(0, 80)}`);
+for (const f of fills) console.error(`  [${f.d.action}] ${f.d.code} ${f.d.name} ${f.orderStatus} ${f.order ? `${f.order.quantity}주` : ""}${f.d.forced ? ` (${f.d.forced})` : ""} — ${String(f.d.reason).slice(0, 80)}`);
 console.error(`기록: ${outPath}`);
 
 // ---------------------------------------------------------------- 딥스캔 (run-pipeline 패턴 승계: 429 백오프 3회)
@@ -260,18 +378,17 @@ async function scanOne(s) {
       const p = body?.data?.hero ? body.data : body;
       const hero = p.hero ?? {};
       const teams = {};
-      const ts = p.teamSummaries ?? p.storedTeamSummaries ?? p.teams ?? null;
-      if (ts && typeof ts === "object") {
-        for (const [k, v] of Object.entries(ts)) {
-          const key = /market/i.test(k) ? "market" : /context|psych/i.test(k) ? "context" : /fund/i.test(k) ? "fundamental" : null;
-          const val = typeof v === "string" ? v : v?.summary ?? null;
-          if (key && val) teams[key] = val;
-        }
+      for (const [k, v] of Object.entries(p.teams ?? p.payload?.teams ?? p)) {
+        if (typeof v !== "object" || v == null) continue;
+        const key = /market|chart|price/i.test(k) ? "market" : /context|psych/i.test(k) ? "context" : /fund/i.test(k) ? "fundamental" : null;
+        const val = typeof v === "string" ? v : v?.summary ?? null;
+        if (key && val) teams[key] = val;
       }
       const a = {
         code: s.code, name: s.name, heroScore: hero.score ?? null, teams,
         facts: Array.isArray(hero.evidenceFacts) ? hero.evidenceFacts.slice(0, 5) : [],
         debugId: p.metadata?.debugId ?? "",
+        targetPrice: numOrNull(hero.targetPrice) ?? numOrNull(p.metadata?.targetPrice) ?? null,
         fetchedAtSec: Math.round((Date.now() - t0) / 1000),
       };
       if (a.heroScore == null) throw new Error("heroScore 없음");
@@ -284,3 +401,22 @@ async function scanOne(s) {
   }
   return null;
 }
+
+function numOrNull(v) {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** asOf 부터 n거래일 뒤 날짜(YYYY-MM-DD) */
+function addTradingDays(iso, n) {
+  let d = dayIdx(iso);
+  for (let left = n; left > 0;) {
+    d += 1;
+    const date = new Date(d * 86400000);
+    const dow = date.getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+    left--;
+  }
+  return new Date(d * 86400000).toISOString().slice(0, 10);
+}
+const dayIdx = (iso) => Math.floor(Date.parse(`${String(iso).slice(0, 10)}T00:00:00Z`) / 86400000);

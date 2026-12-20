@@ -1,5 +1,25 @@
 # 소스별 AI 트레이더 발굴 파이프라인 (issue #369 멀티소스 v1)
 
+## 인격 에이전트 11인 (2026-12-16 캐릭터 기획)
+
+데모 7인(소스 1개 = 캐릭터 1개)과 나란히 돈다. **`personas.mjs`** 가 11인의 카드·소스 조합·규칙(확률)·딥스크린 등급을
+데이터로 들고 있고, **`discipline.mjs`** 이 규칙 발화 → 주사위 → 강제 지시를 만든다. 규칙 확률은 카드 문장과 주사위가
+같은 수치를 쓴다(단일 소스). 왜 주사위인가는 `experiments/2026-12-20-prompt-behavior-fidelity.md` 참고 —
+카드에 "30%만 지킨다"고 써도 실측은 47~100%로 눌리고, **양쪽 분기를 모두 강제**해야 실측 = 주사위 확률이 된다.
+
+```
+소스 fetch(자기 소스 + 공통 뉴스) → 뉴스에 종목코드 표기 → ②흥미(LLM)
+  → 딥스크린(등급: 자주/가끔/거의 안 씀 — 1턴·월 상한 + "쓰는 순간" 트리거)
+  → 규칙 발화(손절·익절·본전·기한·물타기·이유 소멸·악재/배당 삭감 공시) → 주사위 → 오늘의 결정
+  → ⑤결정(LLM, 이유·말투) → applyDirectives(실행 계층이 보장) → 체결 → 판단 로그(fact.rule·deepscan·signals)
+```
+
+- 실행: `node scripts/ai-trader/run-turn-live.mjs --character p-topsungi [--skip-scan] [--dry-run]` · 전체: `bash scripts/ai-trader/run-personas.sh`
+- 생성물(수정 금지, `UPDATE_GOLDEN=1 node --test scripts/ai-trader/test/persona.test.mjs` 로 재생성):
+  `packages/ai-trader/src/persona-seeds.generated.ts`(시드, 전원 1,000만원) · `src/lib/ai-trader/persona-agents.generated.ts`(웹 표시용)
+- 보고서에 없는 수치는 `personas.mjs` 의 `// 잠정` 주석 위치(줍줍이·그림이·뚝심이·다람이·메뚜기 손절선, 본전 근처 확률).
+- 데이터 한계: 배당 소스는 공시 사실만(배당금·배당락일 없음), 테마 분류는 없다(메뚜기는 급등 목록 + 뉴스 공동 언급으로 읽는다).
+
 ## 소스 레지스트리 (v3 — `sources.mjs`, #394·#395)
 
 **소스 정의는 `scripts/ai-trader/sources.mjs` 하나다.** 라이브 러너(`run-turn-live.mjs`)·덤프 빌더

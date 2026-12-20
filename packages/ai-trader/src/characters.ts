@@ -2,8 +2,10 @@
 // 캐릭터가 읽는 소스 조합은 PERSONAS[displayName].sources 가 소유한다(스크립트 테스트가 검증).
 // 레거시 --source 1:1 캐릭터(`*-cok`)는 sources.mjs 의 label·slug 매핑도 유지한다.
 // v2: 성향 파라미터 필터는 폐지 — 성향은 캐릭터 카드의 자기 원칙 문구(principles, 소프트)로 표현된다.
+// 11인 인격 에이전트(slug p-*)는 persona-seeds.generated.ts — scripts/ai-trader/personas.mjs 에서 생성한다.
 
 import type { Character, PersonaCard } from './domain.ts'
+import { PERSONA_SEEDS } from './persona-seeds.generated.ts'
 
 export type CharacterSeed = {
   slug: string
@@ -172,5 +174,5 @@ export const DEFAULT_CHARACTERS: CharacterSeed[] = [
     },
     initialCashKrw: 1_000_000,
     cashGoalKrw: null,
-  },
+  },  ...PERSONA_SEEDS,
 ]

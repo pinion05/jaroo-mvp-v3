@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource, normalizeSourceKeys, mergeSourceResults, fetchSources } from "../sources.mjs";
 import { PERSONAS, getPersonaSources } from "../turns.mjs";
+import { PERSONA_AGENTS, personaSources } from "../personas.mjs";
 import { buildDump, collectEvidence, serializeHoldingsSection, withEvidence } from "../dump-builder.mjs";
 import { DEFAULT_CHARACTERS } from "../../../packages/ai-trader/src/characters.ts";
 
@@ -39,7 +40,7 @@ const dumpOf = (key, holdings = FIX.holdings) =>
 // ---------------------------------------------------------------- 레지스트리 구조
 
 test("레지스트리 — 모든 항목이 계약 필드를 갖고 title·dataKey 는 고유하다", () => {
-  assert.deepEqual(SOURCE_KEYS, ["chart", "news", "finance", "volume", "drop", "disclosure"]);
+  assert.deepEqual(SOURCE_KEYS, ["chart", "news", "finance", "volume", "drop", "disclosure", "surge", "largecap", "dividend"]);
   const uniq = (f) => new Set(SOURCE_KEYS.map((k) => f(SOURCES[k]))).size === SOURCE_KEYS.length;
   for (const key of SOURCE_KEYS) {
     const s = SOURCES[key];
@@ -80,6 +81,11 @@ test("흥미 지시문 단위 — 뉴스만 '기사', 나머지는 '후보'", ()
 test("캐릭터 소스 조합 — PERSONAS.sources ↔ SOURCES ↔ characters.ts 시드", () => {
   // 캐릭터 시드 전원: 카드 존재·표시명 일치·소스 조합이 전부 실제 소스
   for (const seed of DEFAULT_CHARACTERS) {
+    if (PERSONA_AGENTS[seed.slug]) { // 인격 에이전트 — personas.mjs 스키마는 persona.test.mjs 가 검증한다
+      for (const key of personaSources(PERSONA_AGENTS[seed.slug])) assert.ok(SOURCE_KEYS.includes(key), `인격 ${seed.slug} 소스 ${key}`);
+      assert.deepEqual(getPersonaSources(seed.slug), personaSources(PERSONA_AGENTS[seed.slug]));
+      continue;
+    }
     const persona = PERSONAS[seed.displayName];
     assert.ok(persona, `turns.mjs PERSONAS 에 '${seed.displayName}' 카드 없음 (시드 ${seed.slug})`);
     assert.ok(Array.isArray(persona.sources) && persona.sources.length > 0, `PERSONAS['${seed.displayName}'].sources 가 비어 있다`);
@@ -259,7 +265,7 @@ test("보유 증거 줄 — 차트·재무·뉴스 고정 3표시는 유지, 거
 
 test("CLI — 기본 출력은 공백 구분 키 목록, --labels 는 레거시 key=라벨", () => {
   const cli = (...a) => execFileSync(process.execPath, [path.join(__dirname, "..", "sources.mjs"), ...a], { encoding: "utf8" });
-  assert.equal(cli().trim(), "chart news finance volume drop disclosure");
+  assert.equal(cli().trim(), "chart news finance volume drop disclosure surge largecap dividend");
   assert.equal(cli("--labels"), "chart=차트콕\nnews=뉴스콕\nfinance=재무콕\nvolume=거래량콕\ndrop=급락콕\ndisclosure=공시콕\n");
   const json = JSON.parse(cli("--json"));
   assert.deepEqual(json.map((x) => x.key), SOURCE_KEYS);

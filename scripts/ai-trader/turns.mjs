@@ -8,6 +8,7 @@
 
 import { chat } from "./llm.mjs";
 import { SOURCES, normalizeSourceKeys } from "./sources.mjs";
+import { PERSONA_AGENTS, buildPersonaCard, personaSources } from "./personas.mjs";
 
 // ---------------------------------------------------------------- 페르소나 (discovery.mjs #369 승계)
 //
@@ -110,11 +111,18 @@ export const PERSONAS = {
   },
 };
 
+/** 페르소나 해석 — 인격 에이전트는 slug(personas.mjs), 데모는 표시명(위 PERSONAS). 둘 다 아니면 throw. */
+function resolvePersona(personaKey) {
+  const agent = PERSONA_AGENTS[personaKey];
+  if (agent) return { card: buildPersonaCard(agent), sources: personaSources(agent), agent };
+  const p = PERSONAS[personaKey];
+  if (p) return { card: p.card, sources: normalizeSourceKeys(p.sources), agent: null };
+  throw new Error(`알 수 없는 페르소나: ${personaKey}`);
+}
+
 /** 페르소나가 읽는 소스 조합 — 단일 키/배열을 정규화하고 모르는 소스는 throw. */
 export function getPersonaSources(personaKey) {
-  const p = PERSONAS[personaKey];
-  if (!p) throw new Error(`알 수 없는 페르소나: ${personaKey}`);
-  return normalizeSourceKeys(p.sources);
+  return resolvePersona(personaKey).sources;
 }
 
 const GUARDRAIL_NOTICE = `
@@ -138,9 +146,7 @@ export function buildSystemFromCard(card) {
 
 /** ②⑤ 공유 system — 바이트 동일성이 캐시 계약이다. */
 export function buildSharedSystem(personaKey) {
-  const p = PERSONAS[personaKey];
-  if (!p) throw new Error(`알 수 없는 페르소나: ${personaKey}`);
-  return buildSystemFromCard(p.card);
+  return buildSystemFromCard(resolvePersona(personaKey).card);
 }
 
 // ---------------------------------------------------------------- ② 흥미 선정 턴
@@ -219,7 +225,7 @@ export function renderAdviceBlock(a) {
   return lines.join("\n");
 }
 
-export function buildDecisionTail({ interest, advices, account, memory, scanCodes, holdings, prices }) {
+export function buildDecisionTail({ interest, advices, account, memory, scanCodes, holdings, prices, directives = [], notes = [] }) {
   const parts = [];
   const i = interest.parsed ?? {};
   parts.push(`[② 당신의 오늘 흥미 결과]\n${JSON.stringify(
@@ -237,6 +243,12 @@ export function buildDecisionTail({ interest, advices, account, memory, scanCode
   if (account.lossStreak) acc.push(`최근 연속 손실 ${account.lossStreak}회 — 기억 참고`);
   parts.push(acc.join("\n"));
   if (memory?.lines?.length) parts.push(`[최근 기억 — 사실, 강제 아님]\n${memory.lines.map((l) => `- ${l}`).join("\n")}`);
+  if (notes.length) parts.push(`[네 기록 — 사실]\n${notes.map((l) => `- ${l}`).join("\n")}`);
+  // 인격 에이전트의 '원칙 + 흔들림 확률' — 코드가 주사위로 정한 오늘의 결정. 양쪽 분기를 모두 강제해야
+  // 실측 비율이 주사위 확률과 같아진다(2026-12-20 실험). LLM 은 이 분기 안에서 이유·말투를 쓴다.
+  if (directives.length) {
+    parts.push(`[오늘의 결정 — 시스템이 정했다. 바꿀 수 없다]\n${directives.map((l) => `- ${l}`).join("\n")}`);
+  }
   parts.push(`[⑤ 매매 결정 — 반드시 마지막에 출력]
 스캔 대상: ${scanCodes.join(", ")}
 보유·신규 각각 산다/판다/있는다를 결정하라. 근거는 자료·조언·기억을 인용하되 결정은 네 것이다.
@@ -262,6 +274,46 @@ export async function runDecisionTurn({ key, personaKey, dumpText, tail }) {
   const { content, usage, cost, cacheLine } = await chat(key, messages, { label: `⑤decide:${personaKey}` });
   const parsed = parseJsonBlock(content);
   return { personaKey, raw: content, parsed, usage, cost, cacheLine };
+}
+
+/**
+ * 강제 지시를 LLM 결정에 적용한다 — 실행 계층의 보장(순응 100%).
+ * ruleResults — 보유 종목별 evaluateRules 결과(action: sell|hold|buy|null, text, buyBlocked).
+ *   sell  : 그 종목 결정을 매도로 만든다(LLM 이 준 sellRatio(0<r≤1) 는 존중, 없으면 전량)
+ *   hold  : 그 종목의 매도·매수를 '있는다'로 바꾼다 · buyBlocked 면 매수만 막는다
+ *   buy   : 매수 결정을 보장한다 — 금액은 엔진 계산 → LLM 금액 → 없으면 주문 보류(reason 기록)
+ * 데모 경로(ruleResults 없음)는 아무것도 바꾸지 않는다.
+ */
+export function applyDirectives(decisions, ruleResults, holdings) {
+  const list = Array.isArray(decisions) ? decisions : [];
+  const norm = (v) => (String(v ?? "").match(/(\d{6})/) ?? [])[1] ?? null;
+  for (const rr of ruleResults ?? []) {
+    if (!rr?.action && !rr?.buyBlocked) continue;
+    const code = String(rr.signals.symbol);
+    const name = rr.signals.name;
+    let d = list.find((x) => norm(x.code) === code);
+    const tag = `${rr.rule?.id ?? "rule"}:${rr.draw}`;
+    if (!d) {
+      if (rr.action == null) continue; // 매수 차단만 있는 경우 — LLM 결정이 없으면 새로 만들지 않는다
+      d = { code, name, status: "existing", action: "hold", reason: "" };
+      list.push(d);
+    }
+    d.forced = tag;
+    if (rr.action === "sell") {
+      const r = Number(d.sellRatio);
+      d.action = "sell"; d.sellRatio = r > 0 && r <= 1 ? r : 1.0; delete d.amountKrw;
+    } else if (rr.action === "hold" || (rr.action == null && rr.buyBlocked)) {
+      if (d.action === "sell" || rr.action === "hold") d.action = "hold";
+      if (d.action === "buy") d.action = "hold";
+      delete d.sellRatio; delete d.amountKrw;
+    } else if (rr.action === "buy") {
+      const amount = rr.amountKrw ?? (Number(d.amountKrw) > 0 ? Number(d.amountKrw) : null);
+      if (d.action !== "sell" && amount != null) { d.action = "buy"; d.status = "existing"; d.amountKrw = amount; delete d.sellRatio; }
+      else if (d.action !== "sell") { d.action = "hold"; delete d.amountKrw; d.reason = `${d.reason ?? ""} (추가 매수 금액 미정 — 주문 보류)`.trim(); }
+    }
+    if (!d.reason) d.reason = "(시스템이 정한 결정 — LLM 응답에 이유 없음)";
+  }
+  return list;
 }
 
 /** 결정 검증 — 코드∈스캔집합, action/필드 짝. 물리 가드레일은 실행 계층이 최종 지킨다.
