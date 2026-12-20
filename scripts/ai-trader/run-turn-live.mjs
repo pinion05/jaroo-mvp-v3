@@ -118,7 +118,14 @@ for (const h of holdings) {
   const q = await priceOf(h.code);
   if (q) h.currentPriceKrw = q;
 }
-const signalsOf = new Map(holdings.map((h) => [h.code, positionSignals({ position: h, priceKrw: h.currentPriceKrw, episode: episodes.get(h.code), asOf })]));
+// 인격 에이전트: 보유 종목의 일봉 저가(krchart /api/fchart) — 본전 근처 규칙이 "물렸던 적"을 확인한다
+const lowsOf = new Map();
+if (agent) {
+  for (const h of holdings) {
+    try { lowsOf.set(h.code, (await fetchHigh52w(h.code)).lows); } catch { lowsOf.set(h.code, []); }
+  }
+}
+const signalsOf = new Map(holdings.map((h) => [h.code, positionSignals({ position: h, priceKrw: h.currentPriceKrw, episode: episodes.get(h.code), asOf, lows: lowsOf.get(h.code) ?? [] })]));
 
 // 계좌 파생 후보 블록(본전이) — 내가 손절한 종목 중 전고가 대비 -30% 이상 빠진 종목
 const extraBlocks = [];

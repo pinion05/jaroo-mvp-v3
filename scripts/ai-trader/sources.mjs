@@ -687,7 +687,8 @@ export async function fetchHigh52w(code, days = 260) {
     .map((m) => ({ date: m[1], open: Number(m[2]), high: Number(m[3]), low: Number(m[4]), close: Number(m[5]) }));
   if (rows.length < 20) throw new Error(`fchart 일봉 부족(${rows.length}) — ${code}`);
   const hi = rows.reduce((acc, r) => (r.high > acc.high ? r : acc), rows[0]);
-  const out = { high: hi.high, highDate: hi.date, close: rows.at(-1).close, lastDate: rows.at(-1).date, bars: rows.length };
+  // lows — 진입일 이후 일봉 저가(본전 근처 규칙이 '물렸던 적'을 확인하는 용도)
+  const out = { high: hi.high, highDate: hi.date, close: rows.at(-1).close, lastDate: rows.at(-1).date, bars: rows.length, lows: rows.map((r) => ({ date: r.date, low: r.low })) };
   high52Cache.set(code, out);
   return out;
 }

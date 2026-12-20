@@ -19,7 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const seq = (...vals) => { let i = 0; return () => vals[i++ % vals.length]; };
 const order = (at, side, qty, px, pnl = null, afterQty = 0, afterAvg = 0) => ({ at, side, symbol: "005930", name: "삼성전자", quantity: qty, executedPriceKrw: px, realizedPnlKrw: pnl, positionAfter: { quantity: afterQty, avgPriceCenti: afterAvg * 100 } });
-const SIG = (o = {}) => ({ symbol: "005930", name: "삼성전자", pnlPct: -5.4, tradingDaysHeld: 8, openDate: "2026-12-10", avgDowns: 0, addOns: 0, fromHighPct: null, ...o });
+const SIG = (o = {}) => ({ symbol: "005930", name: "삼성전자", pnlPct: -5.4, tradingDaysHeld: 8, openDate: "2026-12-10", avgDowns: 0, addOns: 0, fromHighPct: null, minPnlPct: -6, ...o });
 const topsungi = PERSONA_AGENTS["p-topsungi"];
 
 // ---------------------------------------------------------------- 레지스트리·생성물
@@ -91,6 +91,8 @@ test("에피소드 — 진입일·물타기/불타기 구분·손절 이력·전
   const s = positionSignals({ position: { code: "005930", name: "삼성전자", avgPriceKrw: 51000, quantity: 3 }, priceKrw: 48450, episode: e, asOf: "2026-12-18" });
   assert.equal(s.pnlPct.toFixed(1), "-5.0");
   assert.equal(s.tradingDaysHeld, 6);
+  const withLows = positionSignals({ position: { code: "005930", name: "삼성전자", avgPriceKrw: 51000, quantity: 3 }, priceKrw: 50500, episode: e, asOf: "2026-12-18", lows: [{ date: "20261205", low: 49000 }, { date: "20261211", low: 46000 }, { date: "20261215", low: 47000 }] });
+  assert.equal(withLows.minPnlPct.toFixed(1), "-9.8", "진입일(12/10) 이후 저가만");
 });
 
 // ---------------------------------------------------------------- 주사위 + 강제 지시
@@ -135,7 +137,11 @@ test("본전 근처 — 에피소드당 한 번: 안 팔기로 하면 그 뒤로
   const sticky = evaluateRules(bonjeoni, { signals: inZone }, { random: seq(0.01), journal });
   assert.equal(sticky.action, null);
   assert.match(sticky.note, /재물림/);
-  // 팔기로 했는데 주문이 못 나갔으면 다시 판다
+  // 산 다음 날 +1% 처럼 "물린 적 없는" 본전 근처에서는 발화하지 않는다(기계 루프 방지)
+  assert.equal(evaluateRules(topsungi, { signals: SIG({ pnlPct: 1, minPnlPct: 0.5 }) }, { random: seq(0.01) }), null);
+  assert.equal(evaluateRules(topsungi, { signals: SIG({ pnlPct: 1, minPnlPct: null }) }, { random: seq(0.01) }), null, "일봉이 없으면 저널 근거가 없는 한 발화 안 함");
+  assert.equal(evaluateRules(topsungi, { signals: SIG({ pnlPct: 1, minPnlPct: null }) }, { random: seq(0.01), journal: [{ symbol: "005930", createdAt: "2026-12-12T16:45:00+09:00", fact: { signals: { pnlPct: -4 } } }] }).rule.id, "breakeven");
+  // 팔기로 했는데 주문이 못 나갔면 다시 판다
   const retry = evaluateRules(bonjeoni, { signals: inZone }, { random: seq(0.99), journal: [{ symbol: "005930", createdAt: "2026-12-17T16:00:00+09:00", fact: { rule: { id: "breakeven", draw: "kept" } } }] });
   assert.equal(retry.action, "sell");
   // +3% 익절이 본전 규칙보다 먼저

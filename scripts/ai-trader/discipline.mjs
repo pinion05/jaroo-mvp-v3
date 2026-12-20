@@ -65,10 +65,16 @@ export function buildEpisodes(orders) {
 }
 
 /** 보유 종목의 오늘 시그널 — 규칙이 참조하는 사실 전부. */
-export function positionSignals({ position, priceKrw, episode, asOf, high52w = null }) {
+export function positionSignals({ position, priceKrw, episode, asOf, high52w = null, lows = [] }) {
   const avg = Number(position.avgPriceKrw) || 0;
   const px = Number(priceKrw) || avg;
+  // 진입일 이후 일봉 저가 기준 가장 깊은 물림(%) — 본전 규칙은 "물렸다가 본전 근처에 온" 경우에만 발화한다.
+  // 없으면 산 다음 날 +1% 에 전량 매도하는 기계 루프가 된다.
+  const openKey = episode?.openDate ? String(episode.openDate).replace(/-/g, "") : null;
+  const lowsSince = openKey ? (lows ?? []).filter((r) => String(r.date) > openKey) : [];
+  const minLow = lowsSince.length ? Math.min(...lowsSince.map((r) => Number(r.low))) : null;
   return {
+    minPnlPct: minLow && avg ? ((minLow / avg) - 1) * 100 : null,
     symbol: String(position.code ?? position.symbol), name: position.name ?? String(position.code ?? position.symbol),
     pnlPct: avg ? ((px / avg) - 1) * 100 : 0,
     tradingDaysHeld: episode?.openDate ? tradingDaysBetween(episode.openDate, asOf) : 0,
@@ -88,6 +94,13 @@ export const FORCED_LIQUIDATION = { pnlPct: -30, tradingDays: 60 };
 const inZone = (p) => p >= BREAKEVEN_ZONE.min && p <= BREAKEVEN_ZONE.max;
 const pct = (v) => `${Math.round(Number(v) * 100)}%`;
 const num = (v) => Math.round(Number(v)).toLocaleString("en-US");
+
+/** 이 에피소드에서 물린 적이 있는가 — 일봉 저가 기준(minPnlPct), 없으면 저널의 과거 시그널로 판단 */
+function wasUnderwater(s, journal) {
+  if (s.minPnlPct != null) return s.minPnlPct <= BREAKEVEN_ZONE.min;
+  return journal.some((j) => String(j.symbol) === String(s.symbol) && Number(j.fact?.signals?.pnlPct) <= BREAKEVEN_ZONE.min
+    && (!s.openDate || String(j.createdAt ?? "").slice(0, 10) >= s.openDate));
+}
 
 // ---------------------------------------------------------------- 주사위 + 강제 지시
 
@@ -160,7 +173,7 @@ export function evaluateRules(agent, ctx, { random = Math.random, journal = [] }
     }
   }
   // ④ 본전 근처 — 에피소드당 한 번 뽑는다. '안 팔기로 했다'는 그 종목을 팔 때까지 이어진다(재물림).
-  if (rules.breakeven && inZone(s.pnlPct)) {
+  if (rules.breakeven && inZone(s.pnlPct) && wasUnderwater(s, journal)) {
     const prior = since("breakeven");
     const stayed = prior.some((j) => j.fact.rule.draw === "wavered");
     if (stayed) return { ...base, rule: { id: "breakeven", label: "본전 재물림", keep: rules.breakeven.exit }, action: null, draw: "sticky", note: `${name}: 본전에서 안 팔기로 했다(재물림 중). 더 오를 것 같아서 들고 간다.` };

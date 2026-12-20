@@ -1,16 +1,12 @@
 'use client'
 
 // 시안 갤러리 — 캐릭터를 고르면 5개 시안을 같은 캐릭터로 나란히(세로 스택) 본다.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { DRAFT_SLUGS, PROFILE_DRAFTS, draftPath } from '@/lib/ai-trader/profile-draft-data'
 
-export function ProfileDraftGallery() {
-  const [slug, setSlug] = useState(DRAFT_SLUGS[0])
-  // ?slug= 링크 지원 — 마운트 뒤 URL 을 읽어 맞춘다(하이드레이션 불일치 방지)
-  useEffect(() => {
-    const s = new URLSearchParams(window.location.search).get('slug')
-    if (s && DRAFT_SLUGS.includes(s)) setSlug(s)
-  }, [])
+export function ProfileDraftGallery({ initialSlug }: { initialSlug?: string }) {
+  // 초기 캐릭터는 서버 페이지가 ?slug= 로 읽어 넘긴다(effect 안에서 setState 하지 않는다)
+  const [slug, setSlug] = useState(initialSlug && DRAFT_SLUGS.includes(initialSlug) ? initialSlug : DRAFT_SLUGS[0])
   return (
     <div className="space-y-5">
       <div>

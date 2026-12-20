@@ -2,7 +2,7 @@
 // 지금은 목업 원장(배포 전 검수용)을 쓰고, 11인 일일 턴이 돌면 같은 계약(LedgerTrader)으로 원장 스냅샷을 넘겨준다.
 import { PERSONA_AGENTS_INFO, RIVAL_PAIRS } from './persona-agents.generated'
 import { buildTraderProfile } from './profile-stats'
-import { MOCK_NEWS_REACTIONS, MOCK_TODAY, MOCK_TRADERS } from './profile-mock'
+import { MOCK_NEWS_REACTIONS, MOCK_QUOTES, MOCK_TODAY, MOCK_TRADERS } from './profile-mock'
 import type { LedgerTrader, TraderProfile } from './profile-types'
 
 export type DraftProfile = { trader: LedgerTrader; profile: TraderProfile }
@@ -23,6 +23,7 @@ export function loadDraftProfile(slug: string): DraftProfile | null {
   const trader = MOCK_TRADERS[slug]
   if (!trader) return null
   const profile = buildTraderProfile(trader, {
+    quotes: MOCK_QUOTES,
     allTraders: Object.values(MOCK_TRADERS),
     today: MOCK_TODAY,
     newsReactions: MOCK_NEWS_REACTIONS,
