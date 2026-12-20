@@ -24,7 +24,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeSourceKeys } from "./sources.mjs";
-import { renderRulesText } from "./discipline.mjs";
+import { renderRulesText, BREAKEVEN_ZONE } from "./discipline.mjs";
 
 export const PERSONA_AGENTS = {
   "p-topsungi": {
@@ -270,6 +270,14 @@ ${agent.narrative} 매수·매도 이유를 보고서로 쓰지 말고, 버튼 �
 
 const q = (v) => JSON.stringify(v);
 const rulesOf = (a) => renderRulesText(a.rules).split("\n").map((l) => l.replace(/^- /, ""));
+const ruleParams = (a) => ({
+  stopPct: a.rules.stop?.pct ?? null, stopKeepPct: a.rules.stop?.keep ?? null,
+  takeProfitPct: a.rules.takeProfit?.pct ?? null, takeProfitKeepPct: a.rules.takeProfit?.keep ?? null,
+  timeStopDays: a.rules.timeStop?.days ?? null, timeStopKeepPct: a.rules.timeStop?.keep ?? null,
+  breakevenExitPct: a.rules.breakeven?.exit ?? null, breakevenZone: [BREAKEVEN_ZONE.min, BREAKEVEN_ZONE.max],
+  avgDownTriggerPct: a.rules.avgDown?.triggerPct ?? null, avgDownKeepPct: a.rules.avgDown?.keep ?? null, avgDownMax: a.rules.avgDown?.max ?? null,
+  thesisBrokenKeepPct: a.rules.thesisBroken?.keep ?? null,
+});
 
 function renderTsSeeds() {
   const rows = PERSONA_SLUGS.map((slug) => {
@@ -306,15 +314,26 @@ function renderTsWeb() {
     tagline: ${q(a.tagline)}, quotes: ${q(a.quotes)}, who: ${q(a.who)}, entry: ${q(a.entry)},
     sources: ${q(a.sources)}, rulesText: ${q(rulesOf(a))},
     deepscanTier: ${q(a.deepscan?.tier ?? "sometimes")}, deepscanMoment: ${q(a.deepscan?.moment ?? "")},
+    ruleParams: ${q(ruleParams(a))},
     rivals: ${q(RIVALS.filter((r) => r.includes(slug)).map((r) => r.find((x) => x !== slug)))},
   },`;
   });
   return `// GENERATED FILE — do not edit. source: scripts/ai-trader/personas.mjs (node scripts/ai-trader/personas.mjs --ts-web)
+export type PersonaRuleParams = {
+  stopPct: number | null; stopKeepPct: number | null
+  takeProfitPct: number | null; takeProfitKeepPct: number | null
+  timeStopDays: number | null; timeStopKeepPct: number | null
+  breakevenExitPct: number | null; breakevenZone: [number, number]
+  avgDownTriggerPct: number | null; avgDownKeepPct: number | null; avgDownMax: number | null
+  thesisBrokenKeepPct: number | null
+}
+
 export type PersonaAgentInfo = {
   slug: string; name: string; emoji: string; type: string
   tagline: string; quotes: string[]; who: string; entry: string
   sources: string[]; rulesText: string[]
   deepscanTier: 'often' | 'sometimes' | 'rare'; deepscanMoment: string
+  ruleParams: PersonaRuleParams
   rivals: string[]
 }
 

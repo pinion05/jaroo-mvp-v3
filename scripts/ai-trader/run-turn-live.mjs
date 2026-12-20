@@ -260,7 +260,11 @@ log(`실행 시세 확보 ${priceRows.length}/${scanSet.length}종목 (⑤ 꼬�
 
 const account = { cashKrw: acct0.cashKrw, valuationPct: null, lossStreak: null };
 const tail = buildDecisionTail({ interest, advices, account, memory: { lines: [] }, scanCodes: scanSet.map((s) => s.code), holdings, prices: priceRows, directives, notes });
-const decision = await runDecisionTurn({ key, personaKey: PERSONA, dumpText: dump.text, tail });
+// 스캔 집합이 비었으면(보유 0 + 신규 픽 0) 결정할 게 없다 — ⑤ 호출을 건너뛴다(비용·스캔 외 종목 hold 로그 방지).
+const decision = scanSet.length
+  ? await runDecisionTurn({ key, personaKey: PERSONA, dumpText: dump.text, tail })
+  : { parsed: null };
+if (!scanSet.length) log("⑤ 스킵 — 스캔 집합이 비어 있다(보유 0 · 신규 픽 0)");
 let decisions = (decision.parsed?.decisions ?? []).map((d) => {
   // 스키마 혼동 정규화 — LLM이 action 자리에 status:"buy" 등을 쓰는 경우(2026-11-20 실측)
   const verb = ["buy", "sell", "hold"].includes(d.status) ? d.status : null;
@@ -284,7 +288,7 @@ if (agent?.maxPositionPct) {
   }
 }
 // 검증은 정규화 뒤 — 정규화로 복구되는 스키마 혼동이 "action 불명" 오탐이 되지 않게(#398).
-const dv = validateDecision(decision, scanSet.map((s) => s.code), holdings);
+const dv = scanSet.length ? validateDecision(decision, scanSet.map((s) => s.code), holdings) : { ok: true, problems: [] };
 log(`⑤ ok=${dv.ok} decisions=${decisions.length} ${dv.problems.join("; ")}`);
 
 // ---------------------------------------------------------------- 5. 실행 — fit/ratio 체결 + 판단 로그
