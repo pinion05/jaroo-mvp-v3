@@ -131,11 +131,16 @@ const FACT_RULES = `
 [사실 규칙]
 - 모든 사실·숫자는 입력에 있는 것만 사용한다. 없는 사실을 만들지 않는다.`;
 
+/** 카드 1장 → ②⑤ 공유 system(사실 규칙·가드레일 고지 포함). 실험·테스트가 프로덕션과 같은 접미사를 쓰게 한다. */
+export function buildSystemFromCard(card) {
+  return `${card}\n${FACT_RULES}\n${GUARDRAIL_NOTICE}`;
+}
+
 /** ②⑤ 공유 system — 바이트 동일성이 캐시 계약이다. */
 export function buildSharedSystem(personaKey) {
   const p = PERSONAS[personaKey];
   if (!p) throw new Error(`알 수 없는 페르소나: ${personaKey}`);
-  return `${p.card}\n${FACT_RULES}\n${GUARDRAIL_NOTICE}`;
+  return buildSystemFromCard(p.card);
 }
 
 // ---------------------------------------------------------------- ② 흥미 선정 턴

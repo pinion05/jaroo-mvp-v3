@@ -16,16 +16,16 @@ export async function getKey() {
   return m[1];
 }
 
-/** chat(key, messages, {label}) → { content, usage, cost }
- *  usage 캐시 필드는 provider별 이름 차이를 흡수한다. */
-export async function chat(key, messages, { label = "llm" } = {}) {
+/** chat(key, messages, {label, temperature}) → { content, usage, cost }
+ *  usage 캐시 필드는 provider별 이름 차이를 흡수한다. temperature 기본값 0.6 — 실험만 바꾼다. */
+export async function chat(key, messages, { label = "llm", temperature = 0.6 } = {}) {
   const res = await fetch(OPENGW, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
       model: MODEL,
       messages,
-      temperature: 0.6,
+      temperature,
       max_tokens: 65536,
       reasoning_effort: "low",
     }),
