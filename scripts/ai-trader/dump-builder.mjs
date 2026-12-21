@@ -72,7 +72,9 @@ export function serializeHoldingsSection(holdings, asOf) {
         .map((k) => line(SOURCES[k].evidenceLabel, ev[k]))
         .join(" · ");
       return [
-        `### ${h.name} (${h.code}) · 보유 ${h.quantity}주 · 진입 ${days}일째 · 평단 ${won(h.avgPriceKrw)} · 현재 ${won(h.currentPriceKrw)} (${pct(h.avgPriceKrw, h.currentPriceKrw)}%)`,
+        h.currentPriceKrw == null
+          ? `### ${h.name} (${h.code}) · 보유 ${h.quantity}주 · 진입 ${days}일째 · 평단 ${won(h.avgPriceKrw)} · 현재가 — (오늘 시세 없음: 손익 판단 불가)`
+          : `### ${h.name} (${h.code}) · 보유 ${h.quantity}주 · 진입 ${days}일째 · 평단 ${won(h.avgPriceKrw)} · 현재 ${won(h.currentPriceKrw)} (${pct(h.avgPriceKrw, h.currentPriceKrw)}%)`,
         `- 진입 근거(${days}일 전): ${reasons}`,
         `- 오늘 소스 증거: ${evidenceLine}`,
       ].join("\n");

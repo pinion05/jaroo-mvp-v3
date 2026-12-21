@@ -57,15 +57,23 @@ export async function getKey() {
 
 /** chat(key, messages, {label, temperature}) → { content, usage, cost }
  *  usage 캐시 필드는 provider별 이름 차이를 흡수한다. temperature 기본값 0.6 — 실험만 바꾼다. */
-export async function chat(key, messages, { label = "llm", temperature = 0.6 } = {}) {
-  const res = await fetch(PROVIDER.url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}`, ...PROVIDER.headers },
-    body: JSON.stringify({ model: MODEL, messages, temperature, max_tokens: 65536, ...PROVIDER.extra }),
-    signal: AbortSignal.timeout(15 * 60 * 1000),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const j = await res.json();
+export async function chat(key, messages, { label = "llm", temperature = 0.6, retries = 2, retryDelayMs = null } = {}) {
+  let j = null;
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(PROVIDER.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}`, ...PROVIDER.headers },
+      body: JSON.stringify({ model: MODEL, messages, temperature, max_tokens: 65536, ...PROVIDER.extra }),
+      signal: AbortSignal.timeout(15 * 60 * 1000),
+    }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+    if (res.ok) { j = await res.json(); break; }
+    const detail = (await res.text()).slice(0, 300);
+    const retriable = res.status === 429 || res.status >= 500 || res.status === 0;
+    if (!retriable || attempt >= retries) throw new Error(`HTTP ${res.status}: ${detail}`);
+    const waitMs = retryDelayMs ?? (res.status === 429 ? 20000 * (attempt + 1) : 3000 * (attempt + 1));
+    console.error(`[${label}] HTTP ${res.status} — ${Math.round(waitMs / 1000)}초 뒤 재시도(${attempt + 1}/${retries})`);
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
   const usage = j.usage ?? {};
   const promptTok = usage.prompt_tokens ?? 0;
   const cachedTok =
@@ -73,11 +81,12 @@ export async function chat(key, messages, { label = "llm", temperature = 0.6 } =
     ?? usage.prompt_cache_hit_tokens
     ?? 0;
   const completionTok = usage.completion_tokens ?? 0;
+  // OpenRouter 는 usage.cost 를 돌려주고, 단가표(PROVIDER.price)는 없다 — 어느 쪽이든 턴이 죽지 않게
   const cost = typeof usage.cost === "number"
     ? usage.cost
-    : (promptTok - cachedTok) * PROVIDER.price.prompt
-      + cachedTok * PROVIDER.price.cached
-      + completionTok * PROVIDER.price.completion;
+    : PROVIDER.price
+      ? (promptTok - cachedTok) * PROVIDER.price.prompt + cachedTok * PROVIDER.price.cached + completionTok * PROVIDER.price.completion
+      : 0;
   const line = `[${label}] prompt=${promptTok} (cached=${cachedTok}, ${promptTok ? Math.round((cachedTok / promptTok) * 100) : 0}%) completion=${completionTok} $${cost.toFixed(6)}`;
   console.error(line);
   if (process.env.DEBUG_USAGE) console.error(`[${label}] provider=${PROVIDER_NAME} usage=${JSON.stringify(usage)}`);

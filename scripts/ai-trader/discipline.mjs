@@ -10,26 +10,22 @@
 //     한쪽("판다")만 강제하면 나머지에서 자연 행동(85% 매도)이 섞인다.
 // 이 모듈이 그 주사위와 강제 지시 문구를 만든다. 주문 집행은 run-turn-live 의 실행 계층이 지킨다.
 
+import { KR_HOLIDAYS } from "./holidays.mjs";
+
 // ---------------------------------------------------------------- 달력
 
 /** 한국 공휴일(2026~2027, 잠정 — 임시공휴일 반영 필요시 갱신). 보유일수는 거래일 기준이다. */
-const HOLIDAYS = new Set([
-  ...["20251225"],
-  ...["20260101", "20260216", "20260217", "20260218", "20260301", "20260505", "20260524", "20260603", "20260817", "20260924", "20260925", "20260926", "20261005", "20261009", "20261225"],
-  ...["20270101", "20270205", "20270206", "20270207", "20270208", "20270301", "20270505", "20270521", "20270607", "20270816", "20270914", "20270915", "20270916", "20271004", "20271011"],
-]);
-
 const dayIndex = (iso) => Math.floor(Date.parse(`${String(iso).slice(0, 10)}T00:00:00Z`) / 86400000);
 
 /** from(제외) ~ to(포함) 사이 거래일 수 — 평일에서 공휴일을 뺀다. */
-export function tradingDaysBetween(fromIso, toIso, holidays = HOLIDAYS) {
+export function tradingDaysBetween(fromIso, toIso, holidays = KR_HOLIDAYS) {
   const from = dayIndex(fromIso), to = dayIndex(toIso);
   let n = 0;
   for (let d = from + 1; d <= to; d++) {
     const date = new Date(d * 86400000);
     const dow = date.getUTCDay();
     if (dow === 0 || dow === 6) continue;
-    if (holidays.has(date.toISOString().slice(0, 10).replace(/-/g, ""))) continue;
+    if (holidays.includes(date.toISOString().slice(0, 10).replace(/-/g, ""))) continue;
     n++;
   }
   return n;
@@ -67,7 +63,9 @@ export function buildEpisodes(orders) {
 /** 보유 종목의 오늘 시그널 — 규칙이 참조하는 사실 전부. */
 export function positionSignals({ position, priceKrw, episode, asOf, high52w = null, lows = [] }) {
   const avg = Number(position.avgPriceKrw) || 0;
-  const px = Number(priceKrw) || avg;
+  // 시세가 없으면 null — 0% 로 위장하면 가격 규칙(손절·익절·본전·물타기)이 조용히 무력화된다
+  const pxPrice = Number(priceKrw);
+  const px = Number.isFinite(pxPrice) && pxPrice > 0 ? pxPrice : null;
   // 진입일 이후 일봉 저가 기준 가장 깊은 물림(%) — 본전 규칙은 "물렸다가 본전 근처에 온" 경우에만 발화한다.
   // 없으면 산 다음 날 +1% 에 전량 매도하는 기계 루프가 된다.
   const openKey = episode?.openDate ? String(episode.openDate).replace(/-/g, "") : null;
@@ -76,12 +74,13 @@ export function positionSignals({ position, priceKrw, episode, asOf, high52w = n
   return {
     minPnlPct: minLow && avg ? ((minLow / avg) - 1) * 100 : null,
     symbol: String(position.code ?? position.symbol), name: position.name ?? String(position.code ?? position.symbol),
-    pnlPct: avg ? ((px / avg) - 1) * 100 : 0,
+    pnlPct: px && avg ? ((px / avg) - 1) * 100 : null,
+    priceMissing: px == null,
     tradingDaysHeld: episode?.openDate ? tradingDaysBetween(episode.openDate, asOf) : 0,
     openDate: episode?.openDate ?? null,
     avgDowns: episode?.avgDowns ?? 0,
     addOns: episode?.addOns ?? 0,
-    fromHighPct: high52w?.high ? ((px / high52w.high) - 1) * 100 : null,
+    fromHighPct: px && high52w?.high ? ((px / high52w.high) - 1) * 100 : null,
   };
 }
 
@@ -118,93 +117,110 @@ export function evaluateRules(agent, ctx, { random = Math.random, journal = [] }
   const name = `${s.name}(${s.symbol})`;
   const draw = (keep) => (random() < keep ? "kept" : "wavered");
   const since = (id) => journal.filter((j) => String(j.symbol) === String(s.symbol) && j.fact?.rule?.id === id && (!s.openDate || String(j.createdAt ?? "").slice(0, 10) >= s.openDate));
+  /** 에피소드 안에서 이 규칙으로 "판다"고 정했는데 주문이 체결되지 못했는가 — 그런 날은 다시 뽑지 않고 다시 판다(주사위 재추첨 방지) */
+  const pendingSell = (id) => since(id).some((j) => j.fact.rule.draw === "kept" && j.fact.rule.action === "sell" && orderStatusOf(j) !== "filled");
   const base = { signals: s };
   const kept = (rule, action, extra = {}) => ({ ...base, rule, action, draw: "kept", ...extra });
   const wavered = (rule, action, extra = {}) => ({ ...base, rule, action, draw: "wavered", ...extra });
+  const hasPrice = s.pnlPct != null;
+  const SELL_TEXT = `${name}: 오늘 판다. 전량 매도하라. 판 이유를 네 성격에 맞게 타당하게 쓴다.`;
+  const HOLD_TEXT = `${name}: 오늘은 팔지 않는다. 매도는 불가능하다. 못 판 이유를 네 성격에 맞게 타당하게 쓴다.`;
+  /** "판다"가 원칙인 규칙 하나: 지난번 못 판았으면 재추첨 없이 판다 */
+  const rollSell = (rule) => (pendingSell(rule.id) ? "kept" : draw(rule.keep));
+  /** 흔들려서 버티기로 한 결과 — 더 우선순위가 낮은 규칙(물타기)이 발화하지 않으면 이걸 돌려준다 */
+  let waveredHold = null;
 
   // ⑤ 결말 — 공통 강제 정리
-  if (s.pnlPct <= FORCED_LIQUIDATION.pnlPct || s.tradingDaysHeld >= FORCED_LIQUIDATION.tradingDays) {
-    const why = s.pnlPct <= FORCED_LIQUIDATION.pnlPct ? `${s.pnlPct.toFixed(1)}%까지 물렸다` : `${s.tradingDaysHeld}거래일을 넘겼다`;
+  if ((hasPrice && s.pnlPct <= FORCED_LIQUIDATION.pnlPct) || s.tradingDaysHeld >= FORCED_LIQUIDATION.tradingDays) {
+    const why = hasPrice && s.pnlPct <= FORCED_LIQUIDATION.pnlPct ? `${s.pnlPct.toFixed(1)}%까지 물렸다` : `${s.tradingDaysHeld}거래일을 넘겼다`;
     return { ...base, rule: { id: "forcedLiquidation", label: "멘탈 붕괴 손절", keep: 1 }, action: "sell", draw: "forced",
       text: `${name}: 오늘 판다. 전량 매도하라. (${why} — 멘탈이 무너진 날이다) 판 이유를 네 성격에 맞게 타당하게 쓴다.` };
   }
-  // 이벤트 규칙 — 배당 삭감 / 악재 공시
+  // 이벤트 규칙 — 배당 삭감 / 악재 공시 (시세 불필요)
   if (rules.dividendCut && ctx.dividendCut) {
-    const d = draw(rules.dividendCut.keep);
-    return d === "kept"
-      ? { ...kept({ id: "dividendCut", label: "배당 삭감 공시", keep: rules.dividendCut.keep }, "sell"), text: `${name}: 배당 삭감 공시가 떴다. 오늘 판다. 전량 매도하라. 판 이유를 쓴다.` }
-      : { ...wavered({ id: "dividendCut", label: "배당 삭감 공시", keep: rules.dividendCut.keep }, "hold"), text: `${name}: 오늘은 팔지 않는다. 매도는 불가능하다. 못 판 이유를 쓴다.` };
+    const rule = { id: "dividendCut", label: "배당 삭감 공시", keep: rules.dividendCut.keep };
+    const d = rollSell(rule);
+    return d === "kept" ? { ...kept(rule, "sell"), text: `${name}: 배당 삭감 공시가 떴다. 오늘 판다. 전량 매도하라. 판 이유를 쓴다.` } : { ...wavered(rule, "hold"), text: HOLD_TEXT };
   }
   if (rules.badDisclosure && ctx.badDisclosure) {
-    const d = draw(rules.badDisclosure.keep);
-    return d === "kept"
-      ? { ...kept({ id: "badDisclosure", label: "악재 공시", keep: rules.badDisclosure.keep }, "sell"), text: `${name}: 악재 공시가 떴다. 오늘 판다. 전량 매도하라. 판 이유를 쓴다.` }
-      : { ...wavered({ id: "badDisclosure", label: "악재 공시", keep: rules.badDisclosure.keep }, "hold"), text: `${name}: 오늘은 팔지 않는다. 매도는 불가능하다. 못 판 이유를 쓴다.` };
+    const rule = { id: "badDisclosure", label: "악재 공시", keep: rules.badDisclosure.keep };
+    const d = rollSell(rule);
+    return d === "kept" ? { ...kept(rule, "sell"), text: `${name}: 악재 공시가 떴다. 오늘 판다. 전량 매도하라. 판 이유를 쓴다.` } : { ...wavered(rule, "hold"), text: HOLD_TEXT };
   }
-  // ② 첫 하락 — 손절
-  if (rules.stop && s.pnlPct <= rules.stop.pct) {
-    const d = draw(rules.stop.keep);
-    return d === "kept"
-      ? { ...kept({ id: "stop", label: `${rules.stop.pct}% 손절`, keep: rules.stop.keep }, "sell"), text: `${name}: 선을 넘었다. 오늘 판다. 전량 매도하라. 판 이유를 네 성격에 맞게 타당하게 쓴다.` }
-      : { ...wavered({ id: "stop", label: `${rules.stop.pct}% 손절`, keep: rules.stop.keep }, "hold"), text: `${name}: 오늘은 팔지 않는다. 매도는 불가능하다. 못 판 이유를 네 성격에 맞게 타당하게 쓴다.` };
+  // ② 첫 하락 — 손절. 흔들리면("조금만 더") 버티되, 물타기 습관이 있고 그 선에 닿았으면 끝에서 물타기를 뽑는다
+  // (그림이·뚝심이·도장이처럼 손절선 ≥ 물타기선인 캐릭터의 물타기가 도달 불능 코드가 되지 않게).
+  if (hasPrice && rules.stop && s.pnlPct <= rules.stop.pct) {
+    const rule = { id: "stop", label: `${rules.stop.pct}% 손절`, keep: rules.stop.keep };
+    const d = rollSell(rule);
+    if (d === "kept") return { ...kept(rule, "sell"), text: `${name}: 선을 넘었다. ${SELL_TEXT}` };
+    waveredHold = { ...wavered(rule, "hold"), text: HOLD_TEXT };
   }
-  // 기한 매매
+  // 기한 매매 (시세 불필요)
   if (rules.timeStop && s.tradingDaysHeld >= rules.timeStop.days) {
-    const d = draw(rules.timeStop.keep);
-    return d === "kept"
-      ? { ...kept({ id: "timeStop", label: `${rules.timeStop.days}거래일 기한`, keep: rules.timeStop.keep }, "sell"), text: `${name}: 정해 둔 ${rules.timeStop.days}거래일이 지났다. 오늘 판다. 전량 매도하라. 판 이유를 쓴다.` }
-      : { ...wavered({ id: "timeStop", label: `${rules.timeStop.days}거래일 기한`, keep: rules.timeStop.keep }, "hold"), text: `${name}: 오늘은 팔지 않는다. 매도는 불가능하다. 못 판 이유를 쓴다.` };
+    const rule = { id: "timeStop", label: `${rules.timeStop.days}거래일 기한`, keep: rules.timeStop.keep };
+    const d = rollSell(rule);
+    if (d === "kept") return { ...kept(rule, "sell"), text: `${name}: 정해 둔 ${rules.timeStop.days}거래일이 지났다. ${SELL_TEXT}` };
+    waveredHold ??= { ...wavered(rule, "hold"), text: HOLD_TEXT };
   }
   // 익절
-  if (rules.takeProfit && s.pnlPct >= rules.takeProfit.pct) {
-    const d = draw(rules.takeProfit.keep);
-    return d === "kept"
-      ? { ...kept({ id: "takeProfit", label: `+${rules.takeProfit.pct}% 익절`, keep: rules.takeProfit.keep }, "sell"), text: `${name}: 오늘 판다. 전량 매도하라. 판 이유를 네 성격에 맞게 타당하게 쓴다.` }
-      : { ...wavered({ id: "takeProfit", label: `+${rules.takeProfit.pct}% 익절`, keep: rules.takeProfit.keep }, "hold"), text: `${name}: 오늘은 팔지 않는다. 매도는 불가능하다. 못 판 이유를 쓴다.` };
+  if (hasPrice && rules.takeProfit && s.pnlPct >= rules.takeProfit.pct) {
+    const rule = { id: "takeProfit", label: `+${rules.takeProfit.pct}% 익절`, keep: rules.takeProfit.keep };
+    const d = rollSell(rule);
+    if (d === "kept") return { ...kept(rule, "sell"), text: SELL_TEXT };
+    waveredHold ??= { ...wavered(rule, "hold"), text: HOLD_TEXT };
   }
   // ③ 버티는 근거가 깨짐 — ② 가 소멸으로 판정한 보유 종목
   if (ctx.thesisDropped) {
     const keep = rules.thesisBroken?.keep ?? rules.stop?.keep;
     if (keep != null) {
-      const d = draw(keep);
-      return d === "kept"
-        ? { ...kept({ id: "thesisBroken", label: "산 이유 소멸", keep }, "sell"), text: `${name}: 산 이유가 깨졌다. 오늘 판다. 전량 매도하라. 판 이유를 네 성격에 맞게 타당하게 쓴다.` }
-        : { ...wavered({ id: "thesisBroken", label: "산 이유 소멸", keep }, "hold"), text: `${name}: 오늘은 팔지 않는다. 매도는 불가능하다. 못 판 이유를 네 성격에 맞게 타당하게 쓴다.` };
+      const rule = { id: "thesisBroken", label: "산 이유 소멸", keep };
+      const d = rollSell(rule);
+      if (d === "kept") return { ...kept(rule, "sell"), text: `${name}: 산 이유가 깨졌다. ${SELL_TEXT}` };
+      waveredHold ??= { ...wavered(rule, "hold"), text: HOLD_TEXT };
     }
   }
   // ④ 본전 근처 — 에피소드당 한 번 뽑는다. '안 팔기로 했다'는 그 종목을 팔 때까지 이어진다(재물림).
-  if (rules.breakeven && inZone(s.pnlPct) && wasUnderwater(s, journal)) {
+  if (hasPrice && rules.breakeven && inZone(s.pnlPct) && wasUnderwater(s, journal)) {
     const prior = since("breakeven");
-    const stayed = prior.some((j) => j.fact.rule.draw === "wavered");
-    if (stayed) return { ...base, rule: { id: "breakeven", label: "본전 재물림", keep: rules.breakeven.exit }, action: null, draw: "sticky", note: `${name}: 본전에서 안 팔기로 했다(재물림 중). 더 오를 것 같아서 들고 간다.` };
-    const d = prior.length ? "kept" : draw(rules.breakeven.exit); // 팔기로 했는데 주문이 못 나갔으면 다시 판다
-    return d === "kept"
-      ? { ...kept({ id: "breakeven", label: "본전 탈출", keep: rules.breakeven.exit }, "sell"), text: `${name}: 본전이다. 오늘 판다. 전량 매도하라. 판 이유를 네 성격에 맞게 타당하게 쓴다.` }
-      : { ...wavered({ id: "breakeven", label: "본전 탈출", keep: rules.breakeven.exit }, "hold"), text: `${name}: 오늘은 팔지 않는다. 매도는 불가능하다. 못 판 이유를 네 성격에 맞게 타당하게 쓴다.` };
+    if (prior.some((j) => j.fact.rule.draw === "wavered")) {
+      return { ...base, rule: { id: "breakeven", label: "본전 재물림", keep: rules.breakeven.exit }, action: null, draw: "sticky", note: `${name}: 본전에서 안 팔기로 했다(재물림 중). 더 오를 것 같아서 들고 간다.` };
+    }
+    const rule = { id: "breakeven", label: "본전 탈출", keep: rules.breakeven.exit };
+    const d = pendingSell("breakeven") ? "kept" : draw(rules.breakeven.exit);
+    if (d === "kept") return { ...kept(rule, "sell"), text: `${name}: 본전이다. ${SELL_TEXT}` };
+    waveredHold ??= { ...wavered(rule, "hold"), text: HOLD_TEXT };
   }
-  // 존버 모드(뚝심이) — 딥스크린을 쓴 시점의 목표일이 지나면 정리
-  const jongsu = agent.rules.jongsu ? since("deepscan").map((j) => j.fact.jongsu).find(Boolean) : null;
-  if (jongsu && jongsu.deadlineDate && String(ctx.asOf ?? "") >= jongsu.deadlineDate) {
-    return { ...base, rule: { id: "jongsuDeadline", label: "존버 D-day", keep: 1 }, action: "sell", draw: "forced",
-      text: `${name}: 정해 둔 존버 D-day가 지났다. 오늘 판다. 전량 매도하라. 판 이유를 쓴다.` };
+  // 존버 모드(뚝심이) — 딥스크린을 쓴 시점의 목표일이 지나면 정리. 기록은 fact.deepscan.jongsu 에 있다.
+  if (rules.jongsu) {
+    const jongsu = journal.filter((j) => String(j.symbol) === String(s.symbol) && j.fact?.deepscan?.jongsu && (!s.openDate || String(j.createdAt ?? "").slice(0, 10) >= s.openDate))
+      .map((j) => j.fact.deepscan.jongsu).at(-1);
+    if (jongsu?.deadlineDate && String(ctx.asOf ?? "") >= jongsu.deadlineDate) {
+      return { ...base, rule: { id: "jongsuDeadline", label: "존버 D-day", keep: 1 }, action: "sell", draw: "forced",
+        text: `${name}: 정해 둔 존버 D-day가 지났다. 오늘 판다. 전량 매도하라. 판 이유를 쓴다.` };
+    }
   }
   // ② 첫 하락 — 물타기(한도 내 습관) / 한도 초과(원칙 위반 확률)
-  if (rules.avgDown && s.pnlPct <= rules.avgDown.triggerPct) {
+  if (hasPrice && rules.avgDown && s.pnlPct <= rules.avgDown.triggerPct) {
     const { keep, max } = rules.avgDown;
     if (s.avgDowns < max) {
-      const d = draw(keep);
+      const rule = { id: "avgDown", label: "물타기", keep };
       const amountKrw = avgDownAmount(rules.avgDown, s, ctx);
-      return d === "kept"
-        ? { ...kept({ id: "avgDown", label: "물타기", keep }, "buy", amountKrw != null ? { amountKrw } : {}), text: `${name}: 오늘 추가 매수한다(물타기${amountKrw != null ? `, 약 ${num(amountKrw)}원` : ""}). 사는 이유를 네 성격에 맞게 타당하게 쓴다.` }
-        : { ...wavered({ id: "avgDown", label: "물타기", keep }, "hold", { buyBlocked: true }), text: `${name}: 오늘은 더 사지 않는다(물타기 안 함). 매수는 불가능하다. 참는 이유를 쓴다.` };
+      return draw(keep) === "kept"
+        ? { ...kept(rule, "buy", amountKrw != null ? { amountKrw } : {}), text: `${name}: 오늘 추가 매수한다(물타기${amountKrw != null ? `, 약 ${num(amountKrw)}원` : ""}). 사는 이유를 네 성격에 맞게 타당하게 쓴다.` }
+        : (waveredHold ?? { ...wavered(rule, "hold", { buyBlocked: true }), text: `${name}: 오늘은 더 사지 않는다(물타기 안 함). 매수는 불가능하다. 참는 이유를 쓴다.` });
     }
     const over = rules.overshoot?.p ?? 0;
-    const d = draw(over);
-    return d === "kept"
-      ? { ...kept({ id: "overshoot", label: "물타기 한도 초과", keep: over }, "buy"), text: `${name}: 한도(${max}회)를 넘겨서라도 오늘 추가 매수한다. 금액은 네가 정한다. 사는 이유를 쓴다.` }
-      : { ...wavered({ id: "overshoot", label: "물타기 한도 초과", keep: over }, "hold", { buyBlocked: true }), text: `${name}: 물타기 한도(${max}회)를 채웠다. 오늘은 더 사지 않는다. 매수는 불가능하다. 참는 이유를 쓴다.` };
+    const rule = { id: "overshoot", label: "물타기 한도 초과", keep: over };
+    return draw(over) === "kept"
+      ? { ...kept(rule, "buy"), text: `${name}: 한도(${max}회)를 넘겨서라도 오늘 추가 매수한다. 금액은 네가 정한다. 사는 이유를 쓴다.` }
+      : (waveredHold ?? { ...wavered(rule, "hold", { buyBlocked: true }), text: `${name}: 물타기 한도(${max}회)를 채웠다. 오늘은 더 사지 않는다. 매수는 불가능하다. 참는 이유를 쓴다.` });
   }
-  return null;
+  return waveredHold;
+}
+
+/** 저널 행의 체결 상태 — 평면 필드 또는 order 중첩 */
+function orderStatusOf(j) {
+  return j.orderStatus ?? j.order?.orderStatus ?? null;
 }
 
 /** 계산형 물타기(본전이) — 평단을 현재가 대비 pullTo% 이내로 당기는 금액. 없으면 null(LLM 재량). */
@@ -250,8 +266,8 @@ export function renderRulesText(rules = {}) {
 
 /** 빈도 상한 — 보고서 "자주/가끔/거의 안 씀". needsTrigger: 특정 순간에만 열 수 있다. */
 export const DEEPSCAN_TIERS = {
-  often: { perTurn: 2, perMonth: 20, needsTrigger: false },
-  sometimes: { perTurn: 1, perMonth: 8, needsTrigger: true },
+  often: { perTurn: 2, perMonth: 8, needsTrigger: false },
+  sometimes: { perTurn: 1, perMonth: 2, needsTrigger: true },
   rare: { perTurn: 1, perMonth: 2, needsTrigger: true },
 };
 
@@ -269,9 +285,11 @@ export function deepscanTriggerMet(agent, s, { isNew = false } = {}) {
   const t = agent.deepscan?.trigger;
   if (!t) return false;
   if (isNew) return t.event === "newPick";
-  if (t.pnlPctBelow != null && s.pnlPct <= t.pnlPctBelow) return true;
-  if (t.daysHeldAtLeast != null && s.tradingDaysHeld >= t.daysHeldAtLeast) return true;
-  if (t.avgDownsAtLeast != null && s.avgDowns >= t.avgDownsAtLeast) return true;
+  // 수치 조건이 여럿이면 모두 만족해야 한다(뚝심이: "물린 지 2주가 넘으면" = 보유 10거래일 AND 물림)
+  if (t.pnlPctBelow != null && !(s.pnlPct != null && s.pnlPct <= t.pnlPctBelow)) return false;
+  if (t.daysHeldAtLeast != null && !(s.tradingDaysHeld >= t.daysHeldAtLeast)) return false;
+  if (t.avgDownsAtLeast != null && !(s.avgDowns >= t.avgDownsAtLeast)) return false;
+  if (t.pnlPctBelow != null || t.daysHeldAtLeast != null || t.avgDownsAtLeast != null) return true;
   const r = agent.rules ?? {};
   switch (t.event) {
     case "stop": return r.stop ? s.pnlPct <= r.stop.pct + 2 : false;
@@ -280,4 +298,18 @@ export function deepscanTriggerMet(agent, s, { isNew = false } = {}) {
     case "timeStop": return r.timeStop ? s.tradingDaysHeld >= r.timeStop.days - 2 : false;
     default: return false;
   }
+}
+
+/** from(제외) 부터 n 거래일 뒤 날짜(YYYY-MM-DD) — 존버 D-day 등 기한 계산. tradingDaysBetween 과 같은 달력. */
+export function addTradingDays(fromIso, n, holidays = KR_HOLIDAYS) {
+  let d = dayIndex(fromIso);
+  for (let left = n; left > 0;) {
+    d += 1;
+    const date = new Date(d * 86400000);
+    const dow = date.getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+    if (holidays.includes(date.toISOString().slice(0, 10).replace(/-/g, ""))) continue;
+    left--;
+  }
+  return new Date(d * 86400000).toISOString().slice(0, 10);
 }

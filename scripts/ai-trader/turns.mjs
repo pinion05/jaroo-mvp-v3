@@ -140,13 +140,20 @@ const FACT_RULES = `
 - 모든 사실·숫자는 입력에 있는 것만 사용한다. 없는 사실을 만들지 않는다.`;
 
 /** 카드 1장 → ②⑤ 공유 system(사실 규칙·가드레일 고지 포함). 실험·테스트가 프로덕션과 같은 접미사를 쓰게 한다. */
-export function buildSystemFromCard(card) {
-  return `${card}\n${FACT_RULES}\n${GUARDRAIL_NOTICE}`;
+export function buildSystemFromCard(card, { persona = false } = {}) {
+  const guard = persona
+    ? GUARDRAIL_NOTICE.replace(
+        "- 매매는 네 판단에서만 발생한다. 자동 손절·익절 규칙은 존재하지 않는다.",
+        "- 오늘의 결정은 네 원칙과 그 동요 확률에서 이미 뽑혔다. '[오늘의 결정]' 블록에 있는 종목은 그 행동을 그대로 하고, 이유만 네 말투로 쓴다. 블록에 없는 종목은 네가 판단한다.",
+      )
+    : GUARDRAIL_NOTICE;
+  return `${card}\n${FACT_RULES}\n${guard}`;
 }
 
 /** ②⑤ 공유 system — 바이트 동일성이 캐시 계약이다. */
 export function buildSharedSystem(personaKey) {
-  return buildSystemFromCard(resolvePersona(personaKey).card);
+  const r = resolvePersona(personaKey);
+  return buildSystemFromCard(r.card, { persona: r.agent != null });
 }
 
 // ---------------------------------------------------------------- ② 흥미 선정 턴
@@ -307,9 +314,11 @@ export function applyDirectives(decisions, ruleResults, holdings) {
       if (d.action === "buy") d.action = "hold";
       delete d.sellRatio; delete d.amountKrw;
     } else if (rr.action === "buy") {
+      // 강제 매수는 LLM 의 매도 결정보다 우선한다 — "판다"만 강제하고 "산다"를 못 이기면 실측 비율이 오염된다
       const amount = rr.amountKrw ?? (Number(d.amountKrw) > 0 ? Number(d.amountKrw) : null);
-      if (d.action !== "sell" && amount != null) { d.action = "buy"; d.status = "existing"; d.amountKrw = amount; delete d.sellRatio; }
-      else if (d.action !== "sell") { d.action = "hold"; delete d.amountKrw; d.reason = `${d.reason ?? ""} (추가 매수 금액 미정 — 주문 보류)`.trim(); }
+      delete d.sellRatio;
+      if (amount != null) { d.action = "buy"; d.status = "existing"; d.amountKrw = amount; }
+      else { d.action = "hold"; delete d.amountKrw; d.reason = `${d.reason ?? ""} (추가 매수 금액 미정 — 주문 보류)`.trim(); }
     }
     if (!d.reason) d.reason = "(시스템이 정한 결정 — LLM 응답에 이유 없음)";
   }
@@ -333,7 +342,7 @@ export function validateDecision(turnResult, scanCodes, holdings) {
       if (!held.has(code)) bad(d, `${code}: 보유 아닌 종목 매도`);
       if (!(Number(d.sellRatio) > 0 && Number(d.sellRatio) <= 1)) bad(d, `${code}: sellRatio 범위 오류 ${d.sellRatio}`);
     }
-    if (d.action === "buy" && held.has(code) && d.status !== "existing") { /* 물타기 — Phase 1 고지 대상 */ out.problems.push(`${code}: 보유 종목 추가 매수(물타기) — 정책 확인 필요`); }
+    if (d.action === "buy" && held.has(code) && d.status !== "existing" && !d.forced) { /* LLM 임의 물타기만 고지 — 시스템이 정한 매수는 제외 */ out.problems.push(`${code}: 보유 종목 추가 매수(물타기) — 정책 확인 필요`); }
   }
   return out;
 }

@@ -28,7 +28,7 @@ import { getKey } from "./llm.mjs";
 import { fetchSources, getSource, j, fetchHigh52w } from "./sources.mjs";
 import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision, applyDirectives, getPersonaSources } from "./turns.mjs";
 import { PERSONA_AGENTS, personaSources } from "./personas.mjs";
-import { buildEpisodes, positionSignals, evaluateRules, deepscanBudget, deepscanTriggerMet } from "./discipline.mjs";
+import { buildEpisodes, positionSignals, evaluateRules, deepscanBudget, deepscanTriggerMet, addTradingDays } from "./discipline.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -99,11 +99,12 @@ const { sourceData, nameToCode, namesBySource, priceOf, logs: sourceLogs } = awa
 for (const line of sourceLogs) log(line);
 
 // 인격 에이전트: 원장 주문 → 종목별 에피소드(진입일·물타기 횟수·손절 이력), 판단 로그 → 재물림·존버 기록
-const asOf = new Date().toISOString().slice(0, 10);
+// 기준일은 KST — 원장 시각(at·loopAt)도 KST 라 자정~09:00 사이 실행·재실행에도 보유일수가 어긋나지 않는다
+const asOf = kstDateOf(new Date());
 let orders = [], journal = [], episodes = new Map();
 if (agent) {
   orders = (await j(`${PAPERTRADE}/v1/accounts/${accountId}/orders`)).data.items ?? [];
-  journal = (await j(`${AITRADER}/v1/characters/${slug}/journal?limit=300`)).data.items ?? [];
+  journal = (await j(`${AITRADER}/v1/characters/${slug}/journal?limit=500`)).data.items ?? []; // 사이드카 상한(초과 시 50건 폴백)
   episodes = buildEpisodes(orders);
 }
 
@@ -116,7 +117,13 @@ const holdings = positions.map((p) => ({
 }));
 for (const h of holdings) {
   const q = await priceOf(h.code);
-  if (q) h.currentPriceKrw = q;
+  if (q) { h.currentPriceKrw = q; continue; }
+  // 실행 시세가 없으면 마지막 일봉 종가로라도 — 그래도 없으면 시세 없음(null)으로 둔다.
+  // null 이면 가격 규칙(손절·익절·본전·물타기)은 오늘 제외되고 주문도 보류된다(0% 로 위장하지 않는다).
+  let close = null;
+  try { close = (await fetchHigh52w(h.code)).close; } catch { close = null; }
+  h.currentPriceKrw = close;
+  if (!close) log(`시세 없음: ${h.name}(${h.code}) — 가격 규칙 제외 · 매수·매도 주문 보류`);
 }
 // 인격 에이전트: 보유 종목의 일봉 저가(krchart /api/fchart) — 본전 근처 규칙이 "물렸던 적"을 확인한다
 const lowsOf = new Map();
@@ -187,15 +194,17 @@ if (!agent) {
   toScan = scanSet.slice(0, SCANS);
   log(`스캔 집합 ${scanSet.length}종목(보유 ${holdings.length} + 신규 ${newPicks.length}) → 딥스캔 ${toScan.length}개${SKIP_SCAN ? " (스킵 모드)" : ""}`);
 } else {
+  // 월 상한은 "스캔한 사실"로 센다 — 판단 로그의 fact.deepscan 은 LLM 결정 행이 있는 종목에만 남는다.
   const cutoff = new Date(Date.parse(`${asOf}T00:00:00Z`) - 30 * 86400000).toISOString().slice(0, 10);
-  const used30d = new Set(
-    journal.filter((x) => x.fact?.deepscan?.used && String(x.createdAt ?? "").slice(0, 10) >= cutoff)
-      .map((x) => `${x.symbol}:${String(x.createdAt).slice(0, 10)}`),
-  ).size;
+  const usage = await readDeepscanUsage();
+  const used30d = (usage[slug] ?? []).filter((u) => u.date >= cutoff).length;
   const budget = deepscanBudget(agent, { used30d });
   const heldCodes = new Set(holdings.map((h) => h.code));
+  // "신규 픽 검증용"으로 자주 쓰는 돋보기는 보유 종목이 스캔 상한을 다 먹지 않게 신규 픽을 먼저 둔다
+  const newPickFirst = agent.deepscan?.tier === "often" && agent.deepscan?.trigger?.event === "newPick";
   toScan = scanSet
     .filter((s) => (heldCodes.has(s.code) ? deepscanTriggerMet(agent, signalsOf.get(s.code)) : deepscanTriggerMet(agent, null, { isNew: true })))
+    .sort((a, b) => (newPickFirst ? Number(heldCodes.has(a.code)) - Number(heldCodes.has(b.code)) : 0))
     .slice(0, budget.allowed);
   log(`딥스크린 등급 ${agent.deepscan?.tier} — 이번 턴 ${toScan.length}개(1턴 상한 ${budget.tier.perTurn} · 30일 사용 ${used30d}/${budget.tier.perMonth})${SKIP_SCAN ? " (스킵 모드)" : ""}`);
 }
@@ -206,6 +215,7 @@ for (const s of toScan) {
   const a = await scanOne(s);
   if (a) advices.push(a);
 }
+if (agent && advices.length && !DRY_RUN) await appendDeepscanUsage(advices.map((a) => ({ date: asOf, symbol: a.code })));
 
 // ---------------------------------------------------------------- 3.5 [인격] 규칙 발화 → 주사위 → 오늘의 결정
 
@@ -214,7 +224,10 @@ const directives = [];
 const notes = [];
 const jongsuByCode = new Map();
 if (agent) {
-  const dropped = new Set((i["소멸"] ?? []).map((p) => codeOf(p)).filter(Boolean));
+  const dropped = new Set();
+  const unresolved = [];
+  for (const p of i["소멸"] ?? []) { const code = codeOf(p); if (code) dropped.add(code); else unresolved.push(String(p["종목"] ?? p.name ?? p.code ?? "?")); }
+  if (unresolved.length) log(`소멸 코드 해석 실패 ${unresolved.length}건(${unresolved.slice(0, 3).join(", ")}) — 이유 소멸 규칙에서 제외`);
   for (const h of holdings) {
     const s = signalsOf.get(h.code);
     if (!s) continue;
@@ -245,8 +258,8 @@ if (agent) {
     for (const h of holdings) {
       if (jongsuByCode.has(h.code)) continue;
       const s = signalsOf.get(h.code);
-      const rec = journal.filter((x) => String(x.symbol) === String(h.code) && x.fact?.jongsu && (!s?.openDate || String(x.createdAt ?? "").slice(0, 10) >= s.openDate))
-        .map((x) => x.fact.jongsu).at(-1);
+      const rec = journal.filter((x) => String(x.symbol) === String(h.code) && x.fact?.deepscan?.jongsu && (!s?.openDate || String(x.createdAt ?? "").slice(0, 10) >= s.openDate))
+        .map((x) => x.fact.deepscan.jongsu).at(-1);
       if (rec) notes.push(`${h.name}(${h.code}): 존버 모드 중 — 목표가 ${rec.targetPrice ? `${won(rec.targetPrice)}원` : "미정"} · 목표일 ${rec.deadlineDate}`);
     }
   }
@@ -329,6 +342,7 @@ for (const d of decisions) {
   const advice = advices.find((a) => a.code === code);
   const rr = rrOf(code);
   const s = signalsOf.get(code);
+  if ((d.action === "buy" || d.action === "sell") && !d.reject && !price && !DRY_RUN) log(`주문 보류 ${code} ${d.name ?? ""}: 오늘 시세 없음${rr ? ` (${rr.rule.id}:${rr.draw} — 내일 다시 판단)` : ""}`);
   const fact = {
     dumpHash: dump.hash, asOf, source: dump.meta.source, sources: sourceKeys,
     heroScore: advice?.heroScore ?? null, teams: advice?.teams ?? null, debugId: advice?.debugId ?? "",
@@ -336,7 +350,7 @@ for (const d of decisions) {
   };
   if (rr) fact.rule = { id: rr.rule.id, label: rr.rule.label, keep: rr.rule.keep, draw: rr.draw, action: rr.action };
   if (directives.length) fact.directives = directives;
-  if (s) fact.signals = { pnlPct: Number(s.pnlPct.toFixed(1)), tradingDaysHeld: s.tradingDaysHeld, avgDowns: s.avgDowns, fromHighPct: s.fromHighPct == null ? null : Number(s.fromHighPct.toFixed(1)) };
+  if (s) fact.signals = { pnlPct: s.pnlPct == null ? null : Number(s.pnlPct.toFixed(1)), tradingDaysHeld: s.tradingDaysHeld, avgDowns: s.avgDowns, fromHighPct: s.fromHighPct == null ? null : Number(s.fromHighPct.toFixed(1)) };
   if (advice) fact.deepscan = { used: true, tier: agent?.deepscan?.tier ?? null, jongsu: jongsuByCode.get(code) ?? null };
   const jres = DRY_RUN ? null : (await j(`${AITRADER}/v1/characters/${slug}/judgments`, {
     method: "POST",
@@ -418,16 +432,29 @@ function numOrNull(v) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/** asOf 부터 n거래일 뒤 날짜(YYYY-MM-DD) */
-function addTradingDays(iso, n) {
-  let d = dayIdx(iso);
-  for (let left = n; left > 0;) {
-    d += 1;
-    const date = new Date(d * 86400000);
-    const dow = date.getUTCDay();
-    if (dow === 0 || dow === 6) continue;
-    left--;
-  }
-  return new Date(d * 86400000).toISOString().slice(0, 10);
+/** KST 날짜(YYYY-MM-DD) — 로캘 포맷 문자열에 기대지 않고 조각으로 조립한다 */
+function kstDateOf(d) {
+  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+  const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
 }
-const dayIdx = (iso) => Math.floor(Date.parse(`${String(iso).slice(0, 10)}T00:00:00Z`) / 86400000);
+
+// ---------------------------------------------------------------- 딥스크린 사용 기록(월 상한용) — output/deepscan-usage.json
+
+const DEEPSCAN_USAGE_PATH = path.join(__dirname, "output", "deepscan-usage.json");
+
+/** slug → [{ date, symbol }] (45일 이전 기록은 읽을 때 버린다) */
+async function readDeepscanUsage() {
+  let all = {};
+  try { all = JSON.parse(await fs.readFile(DEEPSCAN_USAGE_PATH, "utf8")); } catch { all = {}; }
+  const keepAfter = new Date(Date.parse(`${asOf}T00:00:00Z`) - 45 * 86400000).toISOString().slice(0, 10);
+  for (const k of Object.keys(all)) all[k] = (all[k] ?? []).filter((u) => u.date >= keepAfter);
+  return all;
+}
+
+async function appendDeepscanUsage(entries) {
+  const all = await readDeepscanUsage();
+  all[slug] = [...(all[slug] ?? []), ...entries];
+  await fs.mkdir(path.dirname(DEEPSCAN_USAGE_PATH), { recursive: true });
+  await fs.writeFile(DEEPSCAN_USAGE_PATH, JSON.stringify(all, null, 1));
+}

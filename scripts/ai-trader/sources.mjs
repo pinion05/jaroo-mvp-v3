@@ -243,6 +243,8 @@ const NAVER_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, lik
 const naverStockBase = () => "https://m.stock.naver.com";
 /** "177,800" → 178800 (쉼표 제거) */
 const numKo = (v) => Number(String(v ?? "").replace(/,/g, ""));
+/** 시가총액(백만원) → "1,068조" / "87,749억" */
+const capText = (mn) => (mn == null ? "?" : mn >= 1_000_000 ? `${Math.round(mn / 1_000_000).toLocaleString("en-US")}조` : `${Math.round(mn / 100).toLocaleString("en-US")}억`);
 const corpMarket = (cls) => ({ Y: "KOSPI", K: "KOSDAQ", N: "KOSDAQ", E: "기타" })[String(cls ?? "").toUpperCase()] ?? "?";
 
 async function fetchScreener(params, query, check, why) {
@@ -498,7 +500,7 @@ export const SOURCES = {
     evidenceLabel: "[대형주]",
     serialize: (d) =>
       (d.largecapRows ?? [])
-        .map((r) => `[${r.no}] ${r.name}(${r.symbol}·${r.market}) [시총 ${r.no}위]\n시가총액 ${eok(r.valueMn)} · 전일 ${signed(r.change_pct)}% · 종가 ${won(r.close)}`)
+        .map((r) => `[${r.no}] ${r.name}(${r.symbol}·${r.market}) [시총 ${r.no}위]\n시가총액 ${capText(r.valueMn)} · 전일 ${signed(r.change_pct)}% · 종가 ${won(r.close)}`)
         .join("\n\n"),
     count: (d) => (d.largecapRows ?? []).length,
     evidence: (h, d) => {
@@ -514,7 +516,9 @@ export const SOURCES = {
         .filter((it) => /^\d{6}$/.test(String(it.itemCode ?? "")))
         .map((it, i) => ({
           no: i + 1, symbol: String(it.itemCode), name: it.stockName, market: "KOSPI",
-          close: numField(numKo(it.closePrice)), change_pct: numField(numKo(it.fluctuationsRatio)), valueMn: numField(numKo(it.marketValue)),
+          close: numField(numKo(it.closePrice)), change_pct: numField(numKo(it.fluctuationsRatio)),
+          // 네이버 marketValue 는 억원(삼성전자 "10,681,151" = 1,068조) — 백만원 단위로 맞춘다(×100)
+          valueMn: numField(numKo(it.marketValue) * 100),
         }));
       if (largecapRows.length === 0) throw new Error("네이버 시총 응답에서 상장 종목을 못 찾음");
       const closes = new Map(largecapRows.map((r) => [r.symbol, r.close]));
@@ -658,21 +662,40 @@ export function annotateNewsCodes(articles, priorityNames) {
     let text = String(a.text ?? "");
     const spans = [];
     for (const name of names) {
-      const i = text.indexOf(name);
-      if (i < 0) continue;
-      const end = i + name.length;
-      if (spans.some(([s, e]) => i < e && end > s)) continue; // 더 긴 이름의 일부
-      const before = text[i - 1] ?? "";
-      const after = text[end] ?? "";
-      if (/[가-힣A-Za-z0-9]/.test(before)) continue; // 앞이 다른 이름·단어와 붙어 있다
-      // 라틴·숫자 이름(GS·SK·CJ)은 뒤에 한글이 붙으면 다른 종목(SK하이닉스)이다
-      if (/^[A-Za-z0-9]+$/.test(name) && /[가-힣A-Za-z0-9]/.test(after)) continue;
-      const code = priorityNames.get(name);
-      text = `${text.slice(0, end)}(${code})${text.slice(end)}`;
-      spans.push([i, end + code.length + 2]);
+      const latin = /^[A-Za-z0-9]+$/.test(name);
+      let from = 0;
+      for (;;) {
+        const i = text.indexOf(name, from);
+        if (i < 0) break;
+        const end = i + name.length;
+        from = end;
+        if (spans.some(([s0, e0]) => i < e0 && end > s0)) continue; // 더 긴 이름의 일부
+        if (/[가-힣A-Za-z0-9]/.test(text[i - 1] ?? "")) continue; // 앞이 다른 이름·단어와 붙어 있다("포스코인터내셔널" 의 경우는 아래)
+        if (!acceptableAfter(text, end, latin)) continue; // 뒤가 다른 이름("삼성전자우", "HD현대오일뱅크")
+        const code = priorityNames.get(name);
+        text = `${text.slice(0, end)}(${code})${text.slice(end)}`;
+        spans.push([i, end + code.length + 2]);
+        from = end + code.length + 2;
+      }
     }
     return text === a.text ? a : { ...a, text };
   });
+}
+
+/** 조사 — 이름 뒤에 이어질 수 있는 한글(긴 것부터 검사). 조사 뒤에 또 한글이 이어지면 다른 단어다. */
+const KR_PARTICLES = ["이라는", "이라고", "이랑", "이나", "이며", "이고", "인데", "에서", "으로", "부터", "까지", "라고", "라는", "하고", "이었", "는데", "인", "가", "는", "이", "을", "를", "에", "의", "와", "과", "도", "만", "로", "나", "랑", "라", "데", "요", "죠", "네", "여", "고", "며", "면", "서", "지", "기"];
+const isHangulChar = (ch) => Boolean(ch) && /[가-힣]/.test(ch);
+
+/** 이름이 `end` 에서 끝날 때 그 뒤가 이어지는 다른 이름이 아닌가 */
+function acceptableAfter(text, end, latin) {
+  const after = text[end] ?? "";
+  if (!after) return true;
+  if (!isHangulChar(after)) return !/[A-Za-z0-9]/.test(after); // 라틴·숫자가 바로 붙으면 다른 이름(GS25)
+  if (latin) return false; // 라틴 이름 뒤에 한글이 붙으면 다른 종목(SK하이닉스)
+  const particle = KR_PARTICLES.find((p) => after.startsWith(p));
+  if (!particle) return false; // 조사가 아닌 한글이 붙는다 → 더 긴 이름(삼성전자우·포스코인터내셔널)
+  const rest = text.slice(end + particle.length);
+  return rest.length === 0 || !isHangulChar(rest[0]);
 }
 const NEWS_NEEDLE_BLOCKLIST = ["대상"]; // 일반 명사와 겹쳐 오탐이 확인된 사명(stock-comm-crawler 실측 승계)
 

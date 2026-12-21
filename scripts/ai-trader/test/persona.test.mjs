@@ -142,7 +142,7 @@ test("본전 근처 — 에피소드당 한 번: 안 팔기로 하면 그 뒤로
   assert.equal(evaluateRules(topsungi, { signals: SIG({ pnlPct: 1, minPnlPct: null }) }, { random: seq(0.01) }), null, "일봉이 없으면 저널 근거가 없는 한 발화 안 함");
   assert.equal(evaluateRules(topsungi, { signals: SIG({ pnlPct: 1, minPnlPct: null }) }, { random: seq(0.01), journal: [{ symbol: "005930", createdAt: "2026-12-12T16:45:00+09:00", fact: { signals: { pnlPct: -4 } } }] }).rule.id, "breakeven");
   // 팔기로 했는데 주문이 못 나갔면 다시 판다
-  const retry = evaluateRules(bonjeoni, { signals: inZone }, { random: seq(0.99), journal: [{ symbol: "005930", createdAt: "2026-12-17T16:00:00+09:00", fact: { rule: { id: "breakeven", draw: "kept" } } }] });
+  const retry = evaluateRules(bonjeoni, { signals: inZone }, { random: seq(0.99), journal: [{ symbol: "005930", createdAt: "2026-12-17T16:00:00+09:00", orderStatus: "failed", fact: { rule: { id: "breakeven", draw: "kept", action: "sell" } } }] });
   assert.equal(retry.action, "sell");
   // +3% 익절이 본전 규칙보다 먼저
   assert.equal(evaluateRules(bonjeoni, { signals: SIG({ pnlPct: 3.2, tradingDaysHeld: 20 }) }, { random: seq(0.5) }).rule.id, "takeProfit");
@@ -178,7 +178,10 @@ test("산 이유 소멸(② 소멸)·악재 공시·배당 삭감·기한 매매
   assert.equal(evaluateRules(dojang, { signals: SIG({ pnlPct: -2, tradingDaysHeld: 12 }) }, { random: seq(0.2) }).rule.id, "timeStop");
   const darami = PERSONA_AGENTS["p-darami"];
   assert.equal(evaluateRules(darami, { signals: SIG({ pnlPct: -2 }), dividendCut: true }, { random: seq(0.99) }).action, "sell");
-  assert.equal(evaluateRules(darami, { signals: SIG({ pnlPct: -12 }), dividendCut: false }, { random: seq(0.0) }).action, "hold", "다람이 손절 keep 0");
+  // 다람이 손절 keep 0 → 무조건 흔들린다. 흔들린 뒤 물타기(60%)까지 흔들리면 버틴다
+  const daramiHold = evaluateRules(darami, { signals: SIG({ pnlPct: -12 }), dividendCut: false }, { random: seq(0.99) });
+  assert.equal(daramiHold.action, "hold");
+  assert.equal(daramiHold.rule.id, "stop");
 });
 
 test("강제 지시 적용 — LLM 이 거스르면 실행 계층이 바로잡는다", () => {
@@ -263,3 +266,119 @@ test("소스 레지스트리 — 인격용 소스 3개는 레거시 label/slug �
   assert.match(renderRulesText(topsungi.rules), /열 번 중 3 번\(30%\)만 지킨다/);
 });
 
+// ---------------------------------------------------------------- 리뷰 수정 회귀(2026-12-21)
+
+test("존버 모드 — 기록은 fact.deepscan.jongsu 에 있고, 목표일이 지나면 정리한다", () => {
+  const dukshimi = PERSONA_AGENTS["p-dukshimi"];
+  const s = SIG({ pnlPct: -4, tradingDaysHeld: 25, openDate: "2026-11-10" });
+  const journal = [{ symbol: "005930", createdAt: "2026-12-11T16:45:00+09:00", fact: { deepscan: { used: true, tier: "often", jongsu: { targetPrice: 864000, heroScore: 52, deadlineDate: "2026-12-18", setAt: "2026-12-11" } } } }];
+  assert.equal(evaluateRules(dukshimi, { signals: s, asOf: "2026-12-17" }, { random: seq(0.99), journal })?.rule.id !== "jongsuDeadline", true);
+  assert.equal(evaluateRules(dukshimi, { signals: s, asOf: "2026-12-18" }, { random: seq(0.99), journal }).rule.id, "jongsuDeadline");
+});
+
+test("강제 매수는 LLM 의 매도 결정을 이긴다 — 로그와 주문이 어긋나지 않게", () => {
+  const forcedBuy = { signals: SIG(), rule: { id: "avgDown", keep: 1 }, draw: "kept", action: "buy", amountKrw: 260000, text: "z" };
+  const [d] = applyDirectives([{ code: "005930", action: "sell", sellRatio: 1, reason: "그래도 팔자" }], [forcedBuy], [{ code: "005930" }]);
+  assert.equal(d.action, "buy");
+  assert.equal(d.sellRatio, undefined);
+  assert.equal(d.amountKrw, 260000);
+  assert.equal(d.status, "existing");
+});
+
+test("손절선 ≥ 물타기선인 캐릭터 — 손절을 놓친 날 물타기를 뽑는다(도달 불능 코드 해소)", () => {
+  const ids = new Set();
+  for (const [agent, pnl] of [[PERSONA_AGENTS["p-geurimi"], -8.5], [PERSONA_AGENTS["p-dukshimi"], -10.5], [PERSONA_AGENTS["p-dojangi"], -5.5]]) {
+    let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+    for (let k = 0; k < 200; k++) ids.add(evaluateRules(agent, { signals: SIG({ pnlPct: pnl, avgDowns: 0 }) }, { random: rnd }).rule.id);
+  }
+  assert.ok(ids.has("stop"), "손절 발화");
+  assert.ok(ids.has("avgDown"), "물타기 발화");
+  const geurimi = PERSONA_AGENTS["p-geurimi"];
+  const bothWaver = evaluateRules(geurimi, { signals: SIG({ pnlPct: -8.5 }) }, { random: seq(0.99, 0.99) });
+  assert.equal(bothWaver.rule.id, "stop");
+  assert.equal(bothWaver.action, "hold");
+  const buyAfterWaver = evaluateRules(geurimi, { signals: SIG({ pnlPct: -8.5 }) }, { random: seq(0.99, 0.1) });
+  assert.equal(buyAfterWaver.rule.id, "avgDown");
+  assert.equal(buyAfterWaver.action, "buy");
+});
+
+test("판다고 정했는데 주문이 못 나갔으면 다음 날 주사위를 다시 뽑지 않고 판다", () => {
+  const journal = [{ symbol: "005930", createdAt: "2026-12-19T16:45:00+09:00", orderStatus: "failed", fact: { rule: { id: "stop", draw: "kept", action: "sell" } } }];
+  const r = evaluateRules(topsungi, { signals: SIG() }, { random: seq(0.99), journal });
+  assert.equal(r.rule.id, "stop");
+  assert.equal(r.draw, "kept");
+  assert.equal(r.action, "sell");
+});
+
+test("시세 없음 — 0% 로 위장하지 않고 가격 규칙을 제외한다. 기한·강제 정리(일수)는 그대로", () => {
+  const s = positionSignals({ position: { code: "005930", name: "삼성전자", avgPriceKrw: 10000, quantity: 3 }, priceKrw: null, episode: { openDate: "2026-12-01", avgDowns: 0, addOns: 0 }, asOf: "2026-12-18" });
+  assert.equal(s.pnlPct, null);
+  assert.equal(s.priceMissing, true);
+  assert.equal(evaluateRules(topsungi, { signals: { ...SIG(), pnlPct: null } }, { random: seq(0.01) }), null);
+  assert.equal(evaluateRules(PERSONA_AGENTS["p-dojangi"], { signals: { ...SIG(), pnlPct: null, tradingDaysHeld: 12 } }, { random: seq(0.1) }).rule.id, "timeStop");
+  assert.equal(evaluateRules(PERSONA_AGENTS["p-dukshimi"], { signals: { ...SIG(), pnlPct: null, tradingDaysHeld: 61 } }, { random: seq(0.9) }).rule.id, "forcedLiquidation");
+});
+
+test("대형주 시가총액 — 네이버 marketValue(억원) 를 조 단위로 그린다(100배 오류 회귀)", () => {
+  const t = SOURCES.largecap.serialize({ largecapRows: [{ no: 1, name: "삼성전자", symbol: "005930", market: "KOSPI", close: 182400, change_pct: 2.41, valueMn: 1068115100 }] });
+  assert.match(t, /시가총액 1,068조 · 전일 \+2\.41% · 종가 182,400/);
+  const mid = SOURCES.largecap.serialize({ largecapRows: [{ no: 2, name: "SK하이닉스", symbol: "000660", market: "KOSPI", close: 1241500, change_pct: 1.35, valueMn: 877491100 }] });
+  assert.match(mid, /시가총액 877조/);
+  assert.match(SOURCES.largecap.serialize({ largecapRows: [{ no: 3, name: "중형주", symbol: "000080", market: "KOSPI", close: 5000, change_pct: -0.5, valueMn: 500000 }] }), /시가총액 5,000억/);
+});
+
+test("뉴스 코드 표기 — 한글이 이어지는 더 긴 이름은 표기하지 않는다", () => {
+  const names = new Map([["삼성전자", "005930"], ["포스코", "005490"], ["HD현대", "006260"], ["케이아이엔엑스", "093320"]]);
+  const [a] = annotateNewsCodes([{ text: "삼성전자우가 급등, 삼성전자도 갔다. 포스코인터내셔널과 HD현대오일뱅크, 케이아이엔엑스는 보합" }], names);
+  assert.equal(a.text, "삼성전자우가 급등, 삼성전자(005930)도 갔다. 포스코인터내셔널과 HD현대오일뱅크, 케이아이엔엑스(093320)는 보합");
+  const [b] = annotateNewsCodes([{ text: "삼성전자우가 급등, 삼성전자도" }], new Map([["삼성전자", "005930"], ["삼성전자우", "005935"]]));
+  assert.equal(b.text, "삼성전자우(005935)가 급등, 삼성전자(005930)도");
+});
+
+test("딥스크린 — 수치 조건은 모두 만족해야 하고, 월 상한은 보고서의 '가끔' 기준(월 1~2회)에 맞춘다", () => {
+  // '자주' 등급은 트리거 불필요 — 조건 AND 의미는 같은 트리거를 가진 sometimes 등급으로 확인한다
+  assert.equal(deepscanTriggerMet(PERSONA_AGENTS["p-dukshimi"], SIG({ pnlPct: 2, tradingDaysHeld: 12 })), true, "자주 쓰는 등급");
+  const synthetic = { deepscan: { tier: "sometimes", trigger: { daysHeldAtLeast: 10, pnlPctBelow: 0 } }, rules: {} };
+  assert.equal(deepscanTriggerMet(synthetic, SIG({ pnlPct: 2, tradingDaysHeld: 12 })), false, "물리지 않았으면 존버 모드 아님");
+  assert.equal(deepscanTriggerMet(synthetic, SIG({ pnlPct: -2, tradingDaysHeld: 5 })), false, "2주가 안 됐다");
+  assert.equal(deepscanTriggerMet(synthetic, SIG({ pnlPct: -2, tradingDaysHeld: 12 })), true);
+  assert.equal(deepscanBudget(PERSONA_AGENTS["p-dobogi"]).tier.perMonth, 8);
+  assert.equal(deepscanBudget(PERSONA_AGENTS["p-darami"]).tier.perMonth, 2);
+  assert.equal(deepscanBudget(PERSONA_AGENTS["p-darami"], { used30d: 2 }).allowed, 0);
+});
+
+test("시스템 프롬프트 — 인격 에이전트에는 '자동 규칙 없음' 문구 대신 '오늘의 결정은 이미 뽑혔다'를 둔다", () => {
+  const persona = buildSharedSystem("p-kalgachi");
+  assert.ok(!persona.includes("자동 손절·익절 규칙은 존재하지 않는다"));
+  assert.ok(persona.includes("이미 뽑혔다"));
+  assert.ok(buildSharedSystem("차트콕").includes("자동 손절·익절 규칙은 존재하지 않는다"));
+});
+
+test("공휴일 — 생성물(kr-holidays.generated.ts) 과 스크립트 소스가 같다", async () => {
+  const out = execFileSync(process.execPath, [path.join(__dirname, "..", "holidays.mjs"), "--ts"], { encoding: "utf8" });
+  const cur = await fs.readFile(path.join(ROOT, "src/lib/ai-trader/kr-holidays.generated.ts"), "utf8");
+  assert.equal(cur, out, "UPDATE_GOLDEN=1 로 재생성");
+  assert.equal(tradingDaysBetween("2026-12-24", "2026-12-28"), 1);
+});
+
+test("LLM 클라이언트 — 429/5xx 는 재시도하고, 단가표가 없어도 턴이 죽지 않는다", async () => {
+  const { chat } = await import("../llm.mjs");
+  const orig = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    if (calls === 1) return new Response("rate limited", { status: 429 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }], usage: { prompt_tokens: 10, completion_tokens: 2 } }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const out = await chat("k", [{ role: "user", content: "x" }], { label: "t", retries: 1, retryDelayMs: 1 });
+    assert.equal(out.content, "ok");
+    assert.equal(calls, 2);
+    assert.equal(out.cost, 0);
+    calls = 9;
+    globalThis.fetch = async () => { calls += 1; return new Response("again", { status: 429 }); };
+    await assert.rejects(() => chat("k", [{ role: "user", content: "x" }], { label: "t", retries: 1, retryDelayMs: 1 }), /HTTP 429/);
+  } finally {
+    globalThis.fetch = orig;
+  }
+});

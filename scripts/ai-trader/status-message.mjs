@@ -212,7 +212,15 @@ for (const ch of chars) {
     summary.push(`${ch.displayName}: 계좌 없음 — 건너뜀`);
     continue;
   }
-  const facts = await buildFacts(ch, symbolNames);
+  let facts = null;
+  try {
+    facts = await buildFacts(ch, symbolNames);
+  } catch (e) {
+    // 한 계좌의 원장 장애가 11인 전체 출력을 죽이지 않는다 — 이 캐릭터만 건너뛴다
+    log(`사실 조회 실패 ${ch.slug}: ${String(e).slice(0, 160)}`);
+    summary.push(`${ch.displayName}: 사실 조회 실패 — 건너뜀`);
+    continue;
+  }
   if (!facts) continue;
   const factsText = renderFacts(facts);
   if (DRY_RUN || !persona) {
