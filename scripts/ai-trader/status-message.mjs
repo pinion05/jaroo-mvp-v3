@@ -22,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chat, getKey, MODEL_NAME } from "./llm.mjs";
 import { PERSONAS } from "./turns.mjs";
+import { PERSONA_AGENTS, buildPersonaCard } from "./personas.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -199,7 +200,9 @@ const key = DRY_RUN ? null : await getKey();
 const next = { ...previous };
 const summary = [];
 for (const ch of chars) {
-  const persona = PERSONAS[ch.displayName];
+  // 인격 에이전트(slug p-*)는 personas.mjs 카드를 slug 로 먼저 찾는다 — 표시명만 보면 '소심이'가 데모 카드와 겹친다.
+  const agent = PERSONA_AGENTS[ch.slug];
+  const persona = agent ? { card: buildPersonaCard(agent) } : PERSONAS[ch.displayName];
   const prev = previous[ch.slug];
   if (!FORCE && prev && String(prev.at).slice(0, 10) === today.date) {
     summary.push(`${ch.displayName}: 오늘 이미 생성됨`);
