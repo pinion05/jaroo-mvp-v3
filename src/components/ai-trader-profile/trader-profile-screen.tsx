@@ -19,7 +19,7 @@ import { ProfileTabs, type ProfileTab } from '@/components/ai-trader-profile/sns
 import { personaInfoOf, traderProfilePath } from '@/lib/ai-trader/trader-profile-path'
 import { buildTraderProfile } from '@/lib/ai-trader/profile-stats'
 import { fetchLedgerTraders, fetchQuoteMap, fetchTraderWithJournal, kstDateString } from '@/lib/ai-trader/profile-loader'
-import type { LedgerTrader, TraderProfile } from '@/lib/ai-trader/profile-types'
+import type { LedgerAccount, LedgerTrader, TraderProfile } from '@/lib/ai-trader/profile-types'
 import { buildProfileView, startedLabelOf } from './profile-view'
 
 export type ProfileScreenData = { trader: LedgerTrader; profile: TraderProfile }
@@ -27,7 +27,7 @@ export type ProfileScreenData = { trader: LedgerTrader; profile: TraderProfile }
 type Phase =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'prestart' }
+  | { kind: 'prestart'; account: LedgerAccount | null }
   | { kind: 'ready'; data: ProfileScreenData }
 
 type Props = {
@@ -55,11 +55,12 @@ export function TraderProfileScreen({ slug, initialData, subtitle }: Props) {
         const ledger = await fetchLedgerTraders(controller.signal)
         // 이 트레이더의 판단 로그는 목록(30건)이 아니라 전체(300건)로 — 승패 재구성·성적표에 과거가 필요하다
         const trader =
-          (await fetchTraderWithJournal(slug, 300, controller.signal).catch(() => null)) ??
+          (await fetchTraderWithJournal(slug, 500, controller.signal).catch(() => null)) ??
           ledger.traders.find((t) => t.slug === slug) ??
           null
-        if (!trader || !trader.account) {
-          setPhase({ kind: 'prestart' })
+        // 계좌가 있어도 판단 로그가 0건이면 '첫 매매 전'이다 — 0%·0원 빈 통계 대신 규칙 소개를 보여준다
+        if (!trader || !trader.account || (trader.judgments?.length ?? 0) === 0) {
+          setPhase({ kind: 'prestart', account: trader?.account ?? null })
           return
         }
         // 시세는 실패해도 화면은 나온다 — 평단 기준 평가(valuationNote 'cost')로 떨어진다
@@ -101,7 +102,7 @@ export function TraderProfileScreen({ slug, initialData, subtitle }: Props) {
         </section>
       ) : null}
       {phase.kind === 'prestart' ? (
-        <PrestartBody name={info.name} emoji={info.emoji} type={info.type} quote={info.quotes[0] ?? null} rules={info.rulesText} deepscanMoment={info.deepscanMoment} slug={slug} />
+        <PrestartBody name={info.name} emoji={info.emoji} type={info.type} quote={info.quotes[0] ?? null} rules={info.rulesText} deepscanMoment={info.deepscanMoment} slug={slug} initialCashKrw={phase.account?.initialCashKrw ?? null} />
       ) : null}
       {phase.kind === 'ready' ? <ReadyBody slug={slug} data={phase.data} /> : null}
     </JarooShell>
@@ -183,9 +184,11 @@ function ReadyBody({ slug, data }: { slug: string; data: ProfileScreenData }) {
 // ---------------------------------------------------------------- 시작 전(첫 매매 전) · 로딩
 
 function PrestartBody({
-  name, emoji, type, quote, rules, deepscanMoment, slug,
+  name, emoji, type, quote, rules, deepscanMoment, slug, initialCashKrw,
 }: {
   name: string
+  /** 계좌가 이미 열려 있으면 시작 자금(원) — 없으면 계좌 개설 전 */
+  initialCashKrw: number | null
   emoji: string
   type: string
   quote: string | null
@@ -198,7 +201,10 @@ function PrestartBody({
       <IdentityHeader name={name} emoji={emoji} type={type} quote={quote} meta="첫 매매 전" />
       <section className="rounded-[16px] border border-[#E8EAEE] bg-[#F7F9FC] px-4 py-4">
         <p className="text-[14px] font-bold text-[#0F1419]">아직 첫 매매 전이에요</p>
-        <p className="mt-1 text-[13px] leading-5 text-[#5A6473]">영업일 16:45에 첫 판단이 기록되면 이 페이지에 쌓여요.</p>
+        <p className="mt-1 text-[13px] leading-5 text-[#5A6473]">
+          {initialCashKrw ? `계좌 ${Math.round(initialCashKrw / 10_000).toLocaleString('en-US')}만원이 준비됐어요. ` : ''}
+          영업일 16:45에 첫 판단이 기록되면 이 페이지에 쌓여요.
+        </p>
       </section>
       <section className="space-y-2">
         <SectionLabel>이 사람의 규칙</SectionLabel>

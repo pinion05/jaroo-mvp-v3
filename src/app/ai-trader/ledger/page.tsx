@@ -412,7 +412,7 @@ export default function AiTraderLedgerPage() {
     >
       <div className='mx-auto max-w-5xl'>
         <p className='mb-4 text-[12.5px] leading-5 text-[#6E7D91]'>
-          판단은 캐릭터(LLM), 숫자는 원장이 진실입니다. 가상 자금 100만원으로 하는 모의투자 기록이에요.
+          판단은 캐릭터(LLM), 숫자는 원장이 진실입니다. 가상 자금으로 하는 모의투자 기록이에요 — 11인은 각각 1,000만원 계좌로 시작해요.
           <br />
           평가손익은 보유 종목의 현재가 기준이에요 — 장중에는 실시간, 장 마감 후에는 종가로 계산합니다.
         </p>

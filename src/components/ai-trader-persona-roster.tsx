@@ -26,7 +26,9 @@ export function PersonaRoster({ traders, quotes, valued }: Props) {
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {PERSONA_AGENTS_INFO.map((info) => {
           const trader = traders.find((t) => t.slug === info.slug)
-          const pendingPrice = Boolean(trader?.positions?.length) && !valued
+          // 계좌가 열려 있어도 판단이 0건이면 '시작 전' — 0.0% 는 첫 판단 뒤에 보여준다
+          const started = (trader?.judgments?.length ?? 0) > 0
+          const pendingPrice = started && Boolean(trader?.positions?.length) && !valued
           const text = pendingPrice ? '…' : formatReturn(returnPctOf(trader, quotes))
           return (
             <Link
@@ -41,11 +43,11 @@ export function PersonaRoster({ traders, quotes, valued }: Props) {
                 <span className="truncate text-[14px] font-bold text-[#0F1419]">{info.name}</span>
               </div>
               <p className="mt-0.5 truncate text-[11.5px] text-[#6E7D91]">{info.type}</p>
-              <p className={`mt-2 text-[16px] font-bold ${toneOf(trader ? returnPctOf(trader, quotes) : null)}`} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                {trader ? text : '시작 전'}
+              <p className={`mt-2 text-[16px] font-bold ${toneOf(started ? returnPctOf(trader, quotes) : null)}`} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {started ? text : '시작 전'}
               </p>
               <p className="mt-1 line-clamp-2 min-h-[32px] text-[12px] leading-4 text-[#5A6473]">
-                {trader?.statusMessage?.text ?? '첫 판단을 기다리는 중이에요'}
+                {trader?.statusMessage?.text ?? (trader?.account ? '계좌 준비 완료 · 첫 판단을 기다리는 중이에요' : '첫 판단을 기다리는 중이에요')}
               </p>
             </Link>
           )
