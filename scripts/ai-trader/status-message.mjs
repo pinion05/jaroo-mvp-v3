@@ -13,7 +13,8 @@
  *   --force   오늘 이미 생성했어도 재생성
  *   --dry-run LLM 호출 없이 사실 블록만 출력
  * 사전: paper-trade(3041)·ai-trader(3042) 기동, krchart(13100)
- * 환경: AITRADER_URL · PAPERTRADE_URL · KRCHART_BASE_URL · OPENGATEWAY_API_KEY(또는 ~/.dsh/web.env)
+ * 환경: AITRADER_URL · PAPERTRADE_URL · KRCHART_BASE_URL · LLM 키는 llm.mjs 이 찾는다
+ *       (OPENROUTER_API_KEY — 프로젝트 .env.local 의 회사 키)
  */
 
 import fs from "node:fs/promises";
@@ -21,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chat, getKey, MODEL_NAME } from "./llm.mjs";
 import { PERSONAS } from "./turns.mjs";
+import { PERSONA_AGENTS, buildPersonaCard } from "./personas.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -198,7 +200,9 @@ const key = DRY_RUN ? null : await getKey();
 const next = { ...previous };
 const summary = [];
 for (const ch of chars) {
-  const persona = PERSONAS[ch.displayName];
+  // 인격 에이전트(slug p-*)는 personas.mjs 카드를 slug 로 먼저 찾는다 — 표시명만 보면 '소심이'가 데모 카드와 겹친다.
+  const agent = PERSONA_AGENTS[ch.slug];
+  const persona = agent ? { card: buildPersonaCard(agent) } : PERSONAS[ch.displayName];
   const prev = previous[ch.slug];
   if (!FORCE && prev && String(prev.at).slice(0, 10) === today.date) {
     summary.push(`${ch.displayName}: 오늘 이미 생성됨`);
@@ -208,7 +212,15 @@ for (const ch of chars) {
     summary.push(`${ch.displayName}: 계좌 없음 — 건너뜀`);
     continue;
   }
-  const facts = await buildFacts(ch, symbolNames);
+  let facts = null;
+  try {
+    facts = await buildFacts(ch, symbolNames);
+  } catch (e) {
+    // 한 계좌의 원장 장애가 11인 전체 출력을 죽이지 않는다 — 이 캐릭터만 건너뛴다
+    log(`사실 조회 실패 ${ch.slug}: ${String(e).slice(0, 160)}`);
+    summary.push(`${ch.displayName}: 사실 조회 실패 — 건너뜀`);
+    continue;
+  }
   if (!facts) continue;
   const factsText = renderFacts(facts);
   if (DRY_RUN || !persona) {

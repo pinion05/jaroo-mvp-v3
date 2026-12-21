@@ -1,7 +1,6 @@
 import Link from 'next/link'
 
 import {
-  AI_TRADER_LEDGER_PATH,
   evaluateTraderHolding,
   formatTraderAveragePrice,
   formatTraderQuantity,
@@ -14,6 +13,7 @@ import {
   type TraderHoldingTone,
 } from '@/lib/ai-trader/trader-holdings'
 import { cn } from '@/lib/utils'
+import { traderProfilePath } from '@/lib/ai-trader/trader-profile-path'
 
 /**
  * AI 트레이더 보유 현황 — 딥스캔 화면에서 위원 카드(세 팀) 바로 앞에 놓이는 카드.
@@ -79,7 +79,7 @@ export function buildTraderHoldingRows(
     return {
       slug: holding.slug,
       displayName: holding.displayName,
-      ledgerHref: `${AI_TRADER_LEDGER_PATH}?trader=${encodeURIComponent(holding.slug)}`,
+      ledgerHref: traderProfilePath(holding.slug),
       initial: holding.displayName.trim().charAt(0),
       holdingText: `${quantityText} · 평단 ${averagePriceText}`,
       quantityText,

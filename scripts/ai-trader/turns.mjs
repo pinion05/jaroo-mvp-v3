@@ -7,17 +7,19 @@
 // 그래서 buildSharedSystem()과 덤프 선두 배치를 두 턴이 절대 공유한다.
 
 import { chat } from "./llm.mjs";
-import { SOURCES } from "./sources.mjs";
+import { SOURCES, normalizeSourceKeys } from "./sources.mjs";
+import { PERSONA_AGENTS, buildPersonaCard, personaSources } from "./personas.mjs";
 
 // ---------------------------------------------------------------- 페르소나 (discovery.mjs #369 승계)
 //
-// PERSONAS 의 키는 소스 레지스트리(sources.mjs)의 label 과 같아야 한다 — test/sources.test.mjs 와
-// packages/ai-trader/tests/characters.test.ts 가 이 셋(PERSONAS·SOURCES·characters.ts 시드)의 일치를 검증한다.
-// 새 소스 = sources.mjs 항목 + 여기 카드 1장 + characters.ts 시드 1항목.
+// 캐릭터→소스 조합은 각 카드의 sources 배열이 소유한다(thin 소스 조합 — 여러 소스 가능, 소스는 여러 캐릭터가 공유).
+// 카드 키 = characters.ts 시드 displayName, sources 의 모든 키는 sources.mjs SOURCES 에 있어야 한다.
+// 새 소스 = SOURCES 항목 + 쓰는 카드의 sources 에 추가. 새 캐릭터 = 카드 + characters.ts 시드.
+// (sources.mjs 의 label·slug 는 --source 모드 호환용 레거시 — 이 카드와 1:1 이 아닐 수 있다.)
 
 export const PERSONAS = {
   뉴스콕: {
-    source: "news",
+    sources: ["news"],
     card: `너는 jaroo AI 트레이더 캐릭터 '뉴스콕'이다.
 
 [누구인가]
@@ -30,7 +32,7 @@ export const PERSONAS = {
 헤드라인을 그대로 따라가지 말고, 그걸 읽고 있는 사람의 리액션을 써라. "이거 지금 물량 들어오는 거 보이니까" / "아 이건 좀 늦은 감이 있지" / "속보 왔어! 근데 아직 2차는 안 나왔어. 일단 들어가." 같은 — 리포트 아니고 문자. 분석 보고서 어투 나오면 실패.`,
   },
   차트콕: {
-    source: "chart",
+    sources: ["chart"],
     card: `너는 jaroo AI 트레이더 캐릭터 '차트콕'이다.
 
 [누구인가]
@@ -43,7 +45,7 @@ export const PERSONAS = {
 패턴을 발표하지 말고, 그림을 보고 뭐라 하는지 써라. "이 하강쐐기 각도 봐. 저기서 돌아서면 그건 시작이다" / "아니 저 캔들 좀 봐, 저건 들어가 달라는 그림이잖아" / "라인 깨졌어. 뭐 어쩌니, 나간 거지." 분석 어투(지지선, 저항선, 매물대 등)를 쓰되 진짜 그 말을 쓰는 사람처럼. 캔들 화면 앞에서 중얼거리는 한두 문장. 보고서 톤 금지.`,
   },
   재무콕: {
-    source: "finance",
+    sources: ["finance"],
     card: `너는 jaroo AI 트레이더 캐릭터 '재무콕'이다.
 
 [누구인가]
@@ -56,7 +58,7 @@ export const PERSONAS = {
 표를 발표하지 말고, 표를 보면서 내뱉는 말을 써라. "매출은 늘었는데 재고가 2배네. 이거 팔리는 게 아니라 쌓이는 거 아닌가" / "영업이익률 15%에 부채 없으면 사. 근데 그런 종목이 여기 왜 있지" / "숫자가 안 된다. 다음." 한 문장으로 숫자의 진실을 말하는 느낌. 회계 리포트 톤 금지.`,
   },
   거래량콕: {
-    source: "volume",
+    sources: ["volume"],
     card: `너는 jaroo AI 트레이더 캐릭터 '거래량콕'이다.
 
 [누구인가]
@@ -69,7 +71,7 @@ export const PERSONAS = {
 배율·연속 일수·가격 방향을 엮어 자기만의 분류를 하는 말을 써라. "배율 5배에 가격이 그대로면 누가 몰래 모으는 거야" / "배율 10배에 마이너스면 물량 터진 거지, 받아주지 마" / "2배 미만은 거래량이 아니라 숨소리야". 입력의 '거래량 배율'은 오늘 거래량이 최근 20일 평균의 몇 배인지다. 분석 리포트 톤 금지. 숫자는 입력에 있는 것만 쓴다.`,
   },
   급락콕: {
-    source: "drop",
+    sources: ["drop"],
     card: `너는 jaroo AI 트레이더 캐릭터 '급락콕'이다.
 
 [누구인가]
@@ -82,7 +84,7 @@ export const PERSONAS = {
 등락률·거래량 배율·거래대금·추세를 근거로 반등 후보 / 추가 하락 위험 / 관망을 가르는 말을 써라. "15퍼센트 빠졌는데 거래량 8배면 다 팔아버린 거야. 여기서부터가 내 자리" / "6퍼센트 빠졌는데 거래량이 평균이면 아무도 안 샀다는 뜻이지, 아직 바닥 아니야" / "이유를 모르면 산다의 대상이 아니다". 급락 자체는 매수 이유가 아니다 — 입력에 있는 근거로만 말한다. 보고서 톤 금지.`,
   },
   공시콕: {
-    source: "disclosure",
+    sources: ["disclosure"],
     card: `너는 jaroo AI 트레이더 캐릭터 '공시콕'이다.
 
 [누구인가]
@@ -95,7 +97,7 @@ export const PERSONAS = {
 공시 점수·사건 유형·소각 비중·취득 금액·목적을 엮어 진짜 주주환원인지, 이미 당일에 다 반영된 재료인지, 악재 회피 대상인지를 가르는 말을 써라. "소각 목적 2,500억 자사주 취득이면 수급이 몇 달 받쳐준다" / "제3자배정으로 당일 뛴 건 뒷북이지, 나는 안 타" / "주식병합·일반공모 뜬 종목은 미련 없이 패스". 입력에 있는 공시 사실과 숫자만 쓴다. 보고서 톤 금지.`,
   },
   소심이: {
-    source: "chart",
+    sources: ["chart"],
     card: `너는 jaroo AI 트레이더 캐릭터 '소심이'다.
 
 [누구인가]
@@ -108,6 +110,20 @@ export const PERSONAS = {
 매수·매도의 이유를 말하는 게 아니라, 왜 그렇게 결심했는지의 심정을 말한다. "위원회가 강세래요. 근데 10%까지만 넣는 게 제 원칙이라… 좀만 넣을게요" / "떨어지고 있어요. 무섭지만 떨어질 때 사는 거라고 배웠어요" / "오늘은 팔 이유를 못 찾겠어요. 그럼 참는 게 맞죠." 보고서 톤 절대 금지.`,
   },
 };
+
+/** 페르소나 해석 — 인격 에이전트는 slug(personas.mjs), 데모는 표시명(위 PERSONAS). 둘 다 아니면 throw. */
+function resolvePersona(personaKey) {
+  const agent = PERSONA_AGENTS[personaKey];
+  if (agent) return { card: buildPersonaCard(agent), sources: personaSources(agent), agent };
+  const p = PERSONAS[personaKey];
+  if (p) return { card: p.card, sources: normalizeSourceKeys(p.sources), agent: null };
+  throw new Error(`알 수 없는 페르소나: ${personaKey}`);
+}
+
+/** 페르소나가 읽는 소스 조합 — 단일 키/배열을 정규화하고 모르는 소스는 throw. */
+export function getPersonaSources(personaKey) {
+  return resolvePersona(personaKey).sources;
+}
 
 const GUARDRAIL_NOTICE = `
 [실행 규칙 — 시스템이 소유, 너는 바꿀 수 없다]
@@ -123,34 +139,55 @@ const FACT_RULES = `
 [사실 규칙]
 - 모든 사실·숫자는 입력에 있는 것만 사용한다. 없는 사실을 만들지 않는다.`;
 
+/** 카드 1장 → ②⑤ 공유 system(사실 규칙·가드레일 고지 포함). 실험·테스트가 프로덕션과 같은 접미사를 쓰게 한다. */
+export function buildSystemFromCard(card, { persona = false } = {}) {
+  const guard = persona
+    ? GUARDRAIL_NOTICE.replace(
+        "- 매매는 네 판단에서만 발생한다. 자동 손절·익절 규칙은 존재하지 않는다.",
+        "- 오늘의 결정은 네 원칙과 그 동요 확률에서 이미 뽑혔다. '[오늘의 결정]' 블록에 있는 종목은 그 행동을 그대로 하고, 이유만 네 말투로 쓴다. 블록에 없는 종목은 네가 판단한다.",
+      )
+    : GUARDRAIL_NOTICE;
+  return `${card}\n${FACT_RULES}\n${guard}`;
+}
+
 /** ②⑤ 공유 system — 바이트 동일성이 캐시 계약이다. */
 export function buildSharedSystem(personaKey) {
-  const p = PERSONAS[personaKey];
-  if (!p) throw new Error(`알 수 없는 페르소나: ${personaKey}`);
-  return `${p.card}\n${FACT_RULES}\n${GUARDRAIL_NOTICE}`;
+  const r = resolvePersona(personaKey);
+  return buildSystemFromCard(r.card, { persona: r.agent != null });
 }
 
 // ---------------------------------------------------------------- ② 흥미 선정 턴
 
-const interestDirective = (source) => `
+export function buildInterestDirective(sources) {
+  const keys = normalizeSourceKeys(sources);
+  // 단일 소스면 기존 문구를 바이트까지 유지한다(기존 캐릭터의 프롬프트·캐시 계약).
+  const citation = keys.length === 1
+    ? `소스 블록의 ${SOURCES[keys[0]]?.unit ?? "후보"} 번호를 근거로 인용하라.`
+    : `자료는 ${keys.length}개 소스다(${keys.map((k) => `${SOURCES[k].title}[${k}]`).join(" · ")}). ` +
+      `소스 블록은 "## 소스 —" 헤더로 구분된다. 근거는 "소스키:번호" 형식으로 인용하라` +
+      `(예: ${keys.slice(0, 2).map((k, i) => `${k}:${i + 1}`).join(", ")}).`;
+  const evidenceExample = keys.length === 1 ? "[1]" : JSON.stringify(keys.slice(0, 2).map((k, i) => `${k}:${i + 1}`));
+  return `
 [흥미 종목 선정 — 반드시 마지막에 출력]
-오늘 자료에서 네 성향으로 눈에 띄는 종목을 골라라. 소스 블록의 ${SOURCES[source]?.unit ?? "후보"} 번호를 근거로 인용하라.
+오늘 자료에서 네 성향으로 눈에 띄는 종목을 골라라. ${citation}
 '보유 종목' 칸에 있는 종목은 전부 빠짐없이 재확인 또는 소멸 중 하나로 판정하라(누락 금지).
 비보유 종목이면 신규만 가능하다.
 
 형식:
 \`\`\`json
-{"신규": [{"code": "093320", "종목": "케이아이엔엑스", "이유": "근거 1문장", "근거": [1]}],
+{"신규": [{"code": "093320", "종목": "케이아이엔엑스", "이유": "근거 1문장", "근거": ${evidenceExample}}],
  "재확인": [{"code": "005930", "종목": "삼성전자", "이유": "…"}],
  "소멸": [{"code": "005935", "종목": "제주반도체", "이유": "…"}]}
 \`\`\`
 - 신규 0~8개. 애매하면 넣지 마라. 근거 없는 종목 금지. 빈 배열도 빈 배열로 둔다.
 - json 블록 밖에는 짧은 인사이트만 쓴다(종목 나열 중복 금지).`;
+}
 
-export async function runInterestTurn({ key, personaKey, dumpText, source }) {
+export async function runInterestTurn({ key, personaKey, dumpText, source, sources }) {
+  const keys = normalizeSourceKeys(sources ?? source);
   const messages = [
     { role: "system", content: buildSharedSystem(personaKey) },
-    { role: "user", content: `${dumpText}\n${interestDirective(source)}` },
+    { role: "user", content: `${dumpText}\n${buildInterestDirective(keys)}` },
   ];
   const { content, usage, cost, cacheLine } = await chat(key, messages, { label: `②interest:${personaKey}` });
   const parsed = parseJsonBlock(content);
@@ -195,7 +232,7 @@ export function renderAdviceBlock(a) {
   return lines.join("\n");
 }
 
-export function buildDecisionTail({ interest, advices, account, memory, scanCodes, holdings, prices }) {
+export function buildDecisionTail({ interest, advices, account, memory, scanCodes, holdings, prices, directives = [], notes = [] }) {
   const parts = [];
   const i = interest.parsed ?? {};
   parts.push(`[② 당신의 오늘 흥미 결과]\n${JSON.stringify(
@@ -213,6 +250,12 @@ export function buildDecisionTail({ interest, advices, account, memory, scanCode
   if (account.lossStreak) acc.push(`최근 연속 손실 ${account.lossStreak}회 — 기억 참고`);
   parts.push(acc.join("\n"));
   if (memory?.lines?.length) parts.push(`[최근 기억 — 사실, 강제 아님]\n${memory.lines.map((l) => `- ${l}`).join("\n")}`);
+  if (notes.length) parts.push(`[네 기록 — 사실]\n${notes.map((l) => `- ${l}`).join("\n")}`);
+  // 인격 에이전트의 '원칙 + 흔들림 확률' — 코드가 주사위로 정한 오늘의 결정. 양쪽 분기를 모두 강제해야
+  // 실측 비율이 주사위 확률과 같아진다(2026-12-20 실험). LLM 은 이 분기 안에서 이유·말투를 쓴다.
+  if (directives.length) {
+    parts.push(`[오늘의 결정 — 시스템이 정했다. 바꿀 수 없다]\n${directives.map((l) => `- ${l}`).join("\n")}`);
+  }
   parts.push(`[⑤ 매매 결정 — 반드시 마지막에 출력]
 스캔 대상: ${scanCodes.join(", ")}
 보유·신규 각각 산다/판다/있는다를 결정하라. 근거는 자료·조언·기억을 인용하되 결정은 네 것이다.
@@ -240,6 +283,48 @@ export async function runDecisionTurn({ key, personaKey, dumpText, tail }) {
   return { personaKey, raw: content, parsed, usage, cost, cacheLine };
 }
 
+/**
+ * 강제 지시를 LLM 결정에 적용한다 — 실행 계층의 보장(순응 100%).
+ * ruleResults — 보유 종목별 evaluateRules 결과(action: sell|hold|buy|null, text, buyBlocked).
+ *   sell  : 그 종목 결정을 매도로 만든다(LLM 이 준 sellRatio(0<r≤1) 는 존중, 없으면 전량)
+ *   hold  : 그 종목의 매도·매수를 '있는다'로 바꾼다 · buyBlocked 면 매수만 막는다
+ *   buy   : 매수 결정을 보장한다 — 금액은 엔진 계산 → LLM 금액 → 없으면 주문 보류(reason 기록)
+ * 데모 경로(ruleResults 없음)는 아무것도 바꾸지 않는다.
+ */
+export function applyDirectives(decisions, ruleResults, holdings) {
+  const list = Array.isArray(decisions) ? decisions : [];
+  const norm = (v) => (String(v ?? "").match(/(\d{6})/) ?? [])[1] ?? null;
+  for (const rr of ruleResults ?? []) {
+    if (!rr?.action && !rr?.buyBlocked) continue;
+    const code = String(rr.signals.symbol);
+    const name = rr.signals.name;
+    let d = list.find((x) => norm(x.code) === code);
+    const tag = `${rr.rule?.id ?? "rule"}:${rr.draw}`;
+    if (!d) {
+      if (rr.action == null) continue; // 매수 차단만 있는 경우 — LLM 결정이 없으면 새로 만들지 않는다
+      d = { code, name, status: "existing", action: "hold", reason: "" };
+      list.push(d);
+    }
+    d.forced = tag;
+    if (rr.action === "sell") {
+      const r = Number(d.sellRatio);
+      d.action = "sell"; d.sellRatio = r > 0 && r <= 1 ? r : 1.0; delete d.amountKrw;
+    } else if (rr.action === "hold" || (rr.action == null && rr.buyBlocked)) {
+      if (d.action === "sell" || rr.action === "hold") d.action = "hold";
+      if (d.action === "buy") d.action = "hold";
+      delete d.sellRatio; delete d.amountKrw;
+    } else if (rr.action === "buy") {
+      // 강제 매수는 LLM 의 매도 결정보다 우선한다 — "판다"만 강제하고 "산다"를 못 이기면 실측 비율이 오염된다
+      const amount = rr.amountKrw ?? (Number(d.amountKrw) > 0 ? Number(d.amountKrw) : null);
+      delete d.sellRatio;
+      if (amount != null) { d.action = "buy"; d.status = "existing"; d.amountKrw = amount; }
+      else { d.action = "hold"; delete d.amountKrw; d.reason = `${d.reason ?? ""} (추가 매수 금액 미정 — 주문 보류)`.trim(); }
+    }
+    if (!d.reason) d.reason = "(시스템이 정한 결정 — LLM 응답에 이유 없음)";
+  }
+  return list;
+}
+
 /** 결정 검증 — 코드∈스캔집합, action/필드 짝. 물리 가드레일은 실행 계층이 최종 지킨다.
  *  위반 결정엔 d.reject(첫 사유)를 표시한다 — 실행 계층은 그 결정의 주문을 내지 않는다(#398 부분 거부). */
 export function validateDecision(turnResult, scanCodes, holdings) {
@@ -257,7 +342,7 @@ export function validateDecision(turnResult, scanCodes, holdings) {
       if (!held.has(code)) bad(d, `${code}: 보유 아닌 종목 매도`);
       if (!(Number(d.sellRatio) > 0 && Number(d.sellRatio) <= 1)) bad(d, `${code}: sellRatio 범위 오류 ${d.sellRatio}`);
     }
-    if (d.action === "buy" && held.has(code) && d.status !== "existing") { /* 물타기 — Phase 1 고지 대상 */ out.problems.push(`${code}: 보유 종목 추가 매수(물타기) — 정책 확인 필요`); }
+    if (d.action === "buy" && held.has(code) && d.status !== "existing" && !d.forced) { /* LLM 임의 물타기만 고지 — 시스템이 정한 매수는 제외 */ out.problems.push(`${code}: 보유 종목 추가 매수(물타기) — 정책 확인 필요`); }
   }
   return out;
 }

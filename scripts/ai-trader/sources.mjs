@@ -11,8 +11,7 @@
  *
  * 각 소스 항목(serialize·count·evidence 는 순수 함수 — import 만으로 I/O 가 없다):
  *   key       레지스트리 키 = CLI --source 값 = 덤프 meta.source
- *   label     캐릭터 표시명 = turns.mjs PERSONAS 키 = characters.ts 시드 displayName
- *   slug      ai-trader 캐릭터 slug(계좌·판단 로그 식별자)
+ *   title     사람이 읽는 소스 이름 — 다중 소스 덤프 블록의 제목(캐릭터명과 분리)
  *   unit      ② 흥미 지시문이 후보를 부르는 말("후보"/"기사")
  *   dataKey   sourceData 에 담기는 키(증거 수집·카운트가 찾는 키)
  *   evidenceLabel  보유 종목 증거 줄에 쓰는 꼬리표("[차트]" 등)
@@ -21,13 +20,16 @@
  *   evidence(holding, sourceData)    보유 종목의 오늘 증거 1줄, 없으면 null
  *   fetch()                          라이브 어댑터 — { sourceData, nameToCode, priceOf, log }
  *                                    (네트워크는 이 함수 안에서만)
+ *   label / slug  [레거시] 1:1 단일 소스 캐릭터(--source 모드·--labels) 호환용.
+ *                 새 소스는 채우지 않아도 된다 — 캐릭터→소스 조합은 turns.mjs PERSONAS 의
+ *                 sources 배열이 소유한다. 소스는 여러 캐릭터가 공유할 수 있다.
  *
  * 새 소스 추가 절차:
  *   1) SOURCES 에 항목 추가
- *   2) turns.mjs PERSONAS 에 `${label}` 카드 추가
- *   3) packages/ai-trader/src/characters.ts 에 slug·displayName 시드 추가
- *   → test/sources.test.mjs 와 packages/ai-trader/tests/characters.test.ts 가
- *     세 곳이 서로 맞는지 검증한다. daily.sh 의 소스 목록은 여기서 파생된다.
+ *   2) turns.mjs PERSONAS 의 쓰는 캐릭터 카드에 sources: ['키', ...] 추가
+ *   3) 새 캐릭터면 packages/ai-trader/src/characters.ts 에 시드 추가
+ *   → test/sources.test.mjs 가 PERSONAS.sources ↔ SOURCES ↔ characters.ts 시드가
+ *     서로 맞는지 검증한다. daily.sh 의 레거시 소스 목록은 여기서 파생된다.
  *
  * 환경변수(fetch 안에서만 읽는다):
  *   KRCHART_BASE_URL(기본 http://localhost:13100) · NEWS_BASE_URL · FINANCE_BASE_URL · DISCLOSURE_BASE_URL
@@ -231,6 +233,19 @@ const VOLUME_PARAMS = { top: 30, minVr: 5, minValueMn: 300 };
 const DROP_PARAMS = { top: 30, maxChangePct: -5, minValueMn: 300 };
 /** 공시 점수 — 최근 10거래일 호재 상위 25 + 악재 하위 10 (pinion05/dart-disclosure-crawler) */
 const DISCLOSURE_PARAMS = { days: 10, posTop: 25, negTop: 10 };
+/** 급등(전일 대비) — +5% 이상·거래대금 3억 이상 (메뚜기 테마 대장주 후보) */
+const SURGE_PARAMS = { top: 30, minChangePct: 5, minValueMn: 300 };
+/** 대형주 — 코스피 시가총액 상위 (소심이) */
+const LARGECAP_PARAMS = { top: 50 };
+/** 배당 공시 — 최근 수집 10거래일, 종목 상위 25 (다람이) */
+const DIVIDEND_PARAMS = { days: 10, top: 25 };
+const NAVER_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36";
+const naverStockBase = () => "https://m.stock.naver.com";
+/** "177,800" → 178800 (쉼표 제거) */
+const numKo = (v) => Number(String(v ?? "").replace(/,/g, ""));
+/** 시가총액(백만원) → "1,068조" / "87,749억" */
+const capText = (mn) => (mn == null ? "?" : mn >= 1_000_000 ? `${Math.round(mn / 1_000_000).toLocaleString("en-US")}조` : `${Math.round(mn / 100).toLocaleString("en-US")}억`);
+const corpMarket = (cls) => ({ Y: "KOSPI", K: "KOSDAQ", N: "KOSDAQ", E: "기타" })[String(cls ?? "").toUpperCase()] ?? "?";
 
 async function fetchScreener(params, query, check, why) {
   const d = await j(`${krchartBase()}/api/screener?top=${params.top}&${query}`, null, 150000);
@@ -244,6 +259,7 @@ async function fetchScreener(params, query, check, why) {
 export const SOURCES = {
   chart: {
     key: "chart",
+    title: "차트 패턴 후보",
     label: "차트콕",
     slug: "chart-cok",
     unit: "후보",
@@ -275,6 +291,7 @@ export const SOURCES = {
   },
   news: {
     key: "news",
+    title: "뉴스 기사",
     label: "뉴스콕",
     slug: "news-cok",
     unit: "기사",
@@ -313,6 +330,7 @@ export const SOURCES = {
   },
   finance: {
     key: "finance",
+    title: "재무 스코어",
     label: "재무콕",
     slug: "finance-cok",
     unit: "후보",
@@ -340,6 +358,7 @@ export const SOURCES = {
   },
   volume: {
     key: "volume",
+    title: "거래량 급증 종목",
     label: "거래량콕",
     slug: "volume-cok",
     unit: "후보",
@@ -367,6 +386,7 @@ export const SOURCES = {
   },
   drop: {
     key: "drop",
+    title: "급락 종목",
     label: "급락콕",
     slug: "drop-cok",
     unit: "후보",
@@ -394,6 +414,7 @@ export const SOURCES = {
   },
   disclosure: {
     key: "disclosure",
+    title: "공시 점수",
     label: "공시콕",
     slug: "disclosure-cok",
     unit: "후보",
@@ -444,10 +465,122 @@ export const SOURCES = {
       };
     },
   },
+  // ---------------------------------------------------------------- 인격 에이전트용 소스 (12/16 캐릭터 기획 — 레거시 label/slug 없음)
+  surge: {
+    key: "surge",
+    title: "급등 종목",
+    unit: "후보",
+    dataKey: "surgeRows",
+    evidenceLabel: "[급등]",
+    serialize: (d) => serializeScreenerBlock(d.surgeRows ?? [], (_r, no) => `[급등 상위 ${no}위]`),
+    count: (d) => (d.surgeRows ?? []).length,
+    evidence: (h, d) => evidenceRanked("급등 상위", (r) => `${signed(r.change_pct)}%`)(h, d.surgeRows ?? []),
+    /** 전일 대비 급등폭 순 — krchart sort=change (메뚜기: 테마 대장주 급등 → 관련주) */
+    async fetch() {
+      const p = SURGE_PARAMS;
+      const { d, rows } = await fetchScreener(
+        p,
+        `sort=change&min_value=${p.minValueMn}`,
+        (r) => typeof r?.change_pct === "number" && r.change_pct >= p.minChangePct && typeof r?.vr20 === "number",
+        "krchart가 급등 정렬(sort=change)을 적용하지 않음 — 구버전이 파라미터를 무시하고 있다. krchart 배포·재스캔 필요",
+      );
+      return {
+        sourceData: { surgeRows: rows },
+        nameToCode: namesFrom(rows, (r) => r.symbol),
+        priceOf: screenerPrice(rows),
+        log: `급등 덤프: ${rows.length}종목 · 전일 대비 +${p.minChangePct}% 이상 · 거래대금 ${p.minValueMn}백만원 이상 (${basisOf(d)} 기준)`,
+      };
+    },
+  },
+  largecap: {
+    key: "largecap",
+    title: "대형주(시가총액 상위)",
+    unit: "후보",
+    dataKey: "largecapRows",
+    evidenceLabel: "[대형주]",
+    serialize: (d) =>
+      (d.largecapRows ?? [])
+        .map((r) => `[${r.no}] ${r.name}(${r.symbol}·${r.market}) [시총 ${r.no}위]\n시가총액 ${capText(r.valueMn)} · 전일 ${signed(r.change_pct)}% · 종가 ${won(r.close)}`)
+        .join("\n\n"),
+    count: (d) => (d.largecapRows ?? []).length,
+    evidence: (h, d) => {
+      const row = (d.largecapRows ?? []).find((r) => String(r.symbol) === String(h.code));
+      return row ? `시총 ${row.no}위 · 전일 ${signed(row.change_pct)}%` : "대형주 밖";
+    },
+    /** 코스피 시가총액 상위 50 — 네이버 m.stock.naver.com marketValue (소심이: 누구나 아는 대형 우량주만) */
+    async fetch() {
+      const d = await j(`${naverStockBase()}/api/stocks/marketValue/KOSPI?page=1&pageSize=${LARGECAP_PARAMS.top}`, { headers: { "User-Agent": NAVER_UA } }, 30000);
+      const list = Array.isArray(d?.stocks) ? d.stocks : null;
+      if (!list) throw new Error(`네이버 시총 응답에 stocks 없음: ${JSON.stringify(d).slice(0, 200)}`);
+      const largecapRows = list
+        .filter((it) => /^\d{6}$/.test(String(it.itemCode ?? "")))
+        .map((it, i) => ({
+          no: i + 1, symbol: String(it.itemCode), name: it.stockName, market: "KOSPI",
+          close: numField(numKo(it.closePrice)), change_pct: numField(numKo(it.fluctuationsRatio)),
+          // 네이버 marketValue 는 억원(삼성전자 "10,681,151" = 1,068조) — 백만원 단위로 맞춘다(×100)
+          valueMn: numField(numKo(it.marketValue) * 100),
+        }));
+      if (largecapRows.length === 0) throw new Error("네이버 시총 응답에서 상장 종목을 못 찾음");
+      const closes = new Map(largecapRows.map((r) => [r.symbol, r.close]));
+      return {
+        sourceData: { largecapRows },
+        nameToCode: namesFrom(largecapRows, (r) => r.symbol),
+        priceOf: async (code) => closes.get(code) ?? quoteClose(code),
+        log: `대형주 덤프: 코스피 시총 상위 ${largecapRows.length}종목 (네이버 시가총액 순)`,
+      };
+    },
+  },
+  dividend: {
+    key: "dividend",
+    title: "배당 관련 공시",
+    unit: "후보",
+    dataKey: "dividendRows",
+    evidenceLabel: "[배당]",
+    serialize: (d) =>
+      (d.dividendRows ?? [])
+        .map((r) => [
+          `[${r.no}] ${r.name}(${r.code}·${r.market}) [배당 공시 ${r.notices.length}건]`,
+          `  ${r.notices.slice(0, 3).map((n) => `[${mmddCompact(n.date)}] ${shortDisclosureTitle(n.reportNm)}`).join(" · ")}`,
+        ].join("\n"))
+        .join("\n\n"),
+    count: (d) => (d.dividendRows ?? []).length,
+    evidence: (h, d) => {
+      const row = (d.dividendRows ?? []).find((r) => String(r.code) === String(h.code));
+      return row ? `배당 공시 ${row.notices.length}건 · 최근 [${mmddCompact(row.notices[0].date)}] ${shortDisclosureTitle(row.notices[0].reportNm)}` : null;
+    },
+    /** 최근 수집 10거래일의 '배당' 보고명 공시 — dart-disclosure-crawler /api/days + /api/notices?q=배당 (다람이)
+     *  배당금액·배당락일은 이 경로에 없다(공시 사실만) — 배당수익률 순위는 후속 과제. */
+    async fetch() {
+      const base = disclosureBase();
+      const days = await j(`${base}/api/days?page_no=1&page_count=${DIVIDEND_PARAMS.days}`, null, 30000);
+      const dates = (Array.isArray(days?.list) ? days.list : []).filter((x) => x?.complete && x.date).map((x) => String(x.date));
+      const pages = await Promise.all(dates.map((date) => j(`${base}/api/notices?date=${date}&q=${encodeURIComponent("배당")}&page_count=100`, null, 30000).catch(() => null)));
+      const byCode = new Map();
+      for (const page of pages) {
+        for (const n of Array.isArray(page?.list) ? page.list : []) {
+          const code = String(n.stock_code ?? "");
+          if (!/^\d{6}$/.test(code) || !/배당/.test(String(n.report_nm ?? "")) || /자기주식/.test(String(n.report_nm ?? ""))) continue;
+          if (!byCode.has(code)) byCode.set(code, { code, name: n.corp_name, market: corpMarket(n.corp_cls), notices: [] });
+          byCode.get(code).notices.push({ date: String(n.rcept_dt ?? ""), reportNm: String(n.report_nm ?? "") });
+        }
+      }
+      const dividendRows = [...byCode.values()]
+        .map((r) => ({ ...r, notices: r.notices.sort((a, b) => b.date.localeCompare(a.date)) }))
+        .sort((a, b) => b.notices.length - a.notices.length || b.notices[0].date.localeCompare(a.notices[0].date))
+        .slice(0, DIVIDEND_PARAMS.top)
+        .map((r, i) => ({ ...r, no: i + 1 }));
+      return {
+        sourceData: { dividendRows },
+        nameToCode: namesFrom(dividendRows, (r) => r.code),
+        priceOf: quoteClose,
+        log: `배당 공시 덤프: ${dividendRows.length}종목 · 최근 수집 ${dates.length}일(${dates[0] ?? "?"} 기준) · 배당금액·배당락일 미포함`,
+      };
+    },
+  },
 };
 
 /** 보유 종목 증거 줄에 놓는 순서 — 앞 세 개는 데이터가 없어도 고정 문구로 나간다(기존 덤프 포맷·골든 불변) */
-export const EVIDENCE_LINE_ORDER = ["chart", "finance", "news", "volume", "drop", "disclosure"];
+export const EVIDENCE_LINE_ORDER = ["chart", "finance", "news", "volume", "drop", "disclosure", "surge", "largecap", "dividend"];
 export const EVIDENCE_ALWAYS = new Set(["chart", "finance", "news"]);
 
 export const SOURCE_KEYS = Object.keys(SOURCES);
@@ -459,13 +592,150 @@ export function getSource(key) {
   return src;
 }
 
-/** CLI — `node sources.mjs --list` → "chart news finance volume drop" / `--labels` → "chart=차트콕 …" (daily.sh 용) */
+// ---------------------------------------------------------------- 소스 조합 (다중 소스)
+
+/** 단일 키도 배열로 정규화. 빈 값·중복·모르는 키는 즉시 throw. */
+export function normalizeSourceKeys(sources) {
+  const keys = Array.isArray(sources) ? sources : [sources];
+  if (keys.length === 0 || keys.some((k) => typeof k !== "string" || !k)) {
+    throw new Error("소스 키가 비어 있다 — source: 'chart' 또는 sources: ['chart', ...]");
+  }
+  if (new Set(keys).size !== keys.length) throw new Error(`소스 키 중복: ${keys.join(", ")}`);
+  for (const key of keys) getSource(key);
+  return [...keys];
+}
+
+/**
+ * 소스별 fetch 결과를 하나의 턴 입력으로 합친다.
+ * sourceData 키는 소스별로 고유해야 하고(충돌은 throw), nameToCode 는 선언 순서 우선,
+ * priceOf 는 앞 소스가 null 이면 다음 소스로 폴백한다(시세 조회 캐시는 호출마다 1회).
+ * namesBySource — 소스별 자기 종목명표(뉴스 종목코드 표기용).
+ */
+export function mergeSourceResults(keys, results) {
+  const normalized = normalizeSourceKeys(keys);
+  if (normalized.length !== results.length) throw new Error("소스 키와 fetch 결과 개수가 다르다");
+  const sourceData = {};
+  const nameToCode = new Map();
+  const namesBySource = {};
+  const priceFns = [];
+  const logs = [];
+  for (let i = 0; i < normalized.length; i++) {
+    const r = results[i] ?? {};
+    for (const [k, v] of Object.entries(r.sourceData ?? {})) {
+      if (Object.hasOwn(sourceData, k)) throw new Error(`소스 데이터 키 충돌: ${k} (${normalized[i]})`);
+      sourceData[k] = v;
+    }
+    namesBySource[normalized[i]] = r.nameToCode ?? new Map();
+    for (const [name, code] of r.nameToCode ?? []) if (!nameToCode.has(name)) nameToCode.set(name, code);
+    if (typeof r.priceOf === "function") priceFns.push(r.priceOf);
+    if (r.log) logs.push(r.log);
+  }
+  const priceCache = new Map();
+  const priceOf = async (code) => {
+    if (priceCache.has(code)) return priceCache.get(code);
+    let price = null;
+    for (const fn of priceFns) {
+      try { price = await fn(code); } catch { price = null; }
+      if (price != null) break;
+    }
+    priceCache.set(code, price);
+    return price;
+  };
+  return { sourceData, nameToCode, namesBySource, priceOf, logs, log: logs.join("\n") };
+}
+
+/** 인격 에이전트 공통 규칙 "뉴스는 모두가 본다" — 모든 인격 에이전트 덤프의 마지막 공통 블록 */
+export const COMMON_NEWS_SOURCE = "news";
+
+/**
+ * 뉴스 기사에 종목코드를 표기한다 — 혼합 덤프에서 뉴스 종목은 코드·시세가 없어 선택에서 밀린다
+ * (2026-12-20 실험: 코드 없는 뉴스는 비중 70% 를 명시해도 픽의 5% 에 그쳤다).
+ * priorityNames(다른 소스에 오늘 등장한 종목명 → 코드)에 있는 이름만, 가장 긴 이름부터,
+ * 이미 표기한 구간 안쪽은 건너뛴다. 입력 배열은 바꾸지 않는다.
+ */
+export function annotateNewsCodes(articles, priorityNames) {
+  if (!Array.isArray(articles) || !priorityNames?.size) return articles;
+  const names = [...priorityNames.keys()]
+    .filter((n) => n && n.length >= 2 && !NEWS_NEEDLE_BLOCKLIST.includes(n))
+    .sort((a, b) => b.length - a.length);
+  return articles.map((a) => {
+    let text = String(a.text ?? "");
+    const spans = [];
+    for (const name of names) {
+      const latin = /^[A-Za-z0-9]+$/.test(name);
+      let from = 0;
+      for (;;) {
+        const i = text.indexOf(name, from);
+        if (i < 0) break;
+        const end = i + name.length;
+        from = end;
+        if (spans.some(([s0, e0]) => i < e0 && end > s0)) continue; // 더 긴 이름의 일부
+        if (/[가-힣A-Za-z0-9]/.test(text[i - 1] ?? "")) continue; // 앞이 다른 이름·단어와 붙어 있다("포스코인터내셔널" 의 경우는 아래)
+        if (!acceptableAfter(text, end, latin)) continue; // 뒤가 다른 이름("삼성전자우", "HD현대오일뱅크")
+        const code = priorityNames.get(name);
+        text = `${text.slice(0, end)}(${code})${text.slice(end)}`;
+        spans.push([i, end + code.length + 2]);
+        from = end + code.length + 2;
+      }
+    }
+    return text === a.text ? a : { ...a, text };
+  });
+}
+
+/** 조사 — 이름 뒤에 이어질 수 있는 한글(긴 것부터 검사). 조사 뒤에 또 한글이 이어지면 다른 단어다. */
+const KR_PARTICLES = ["이라는", "이라고", "이랑", "이나", "이며", "이고", "인데", "에서", "으로", "부터", "까지", "라고", "라는", "하고", "이었", "는데", "인", "가", "는", "이", "을", "를", "에", "의", "와", "과", "도", "만", "로", "나", "랑", "라", "데", "요", "죠", "네", "여", "고", "며", "면", "서", "지", "기"];
+const isHangulChar = (ch) => Boolean(ch) && /[가-힣]/.test(ch);
+
+/** 이름이 `end` 에서 끝날 때 그 뒤가 이어지는 다른 이름이 아닌가 */
+function acceptableAfter(text, end, latin) {
+  const after = text[end] ?? "";
+  if (!after) return true;
+  if (!isHangulChar(after)) return !/[A-Za-z0-9]/.test(after); // 라틴·숫자가 바로 붙으면 다른 이름(GS25)
+  if (latin) return false; // 라틴 이름 뒤에 한글이 붙으면 다른 종목(SK하이닉스)
+  const particle = KR_PARTICLES.find((p) => after.startsWith(p));
+  if (!particle) return false; // 조사가 아닌 한글이 붙는다 → 더 긴 이름(삼성전자우·포스코인터내셔널)
+  const rest = text.slice(end + particle.length);
+  return rest.length === 0 || !isHangulChar(rest[0]);
+}
+const NEWS_NEEDLE_BLOCKLIST = ["대상"]; // 일반 명사와 겹쳐 오탐이 확인된 사명(stock-comm-crawler 실측 승계)
+
+/** 일봉 고가 리셋 — krchart /api/fchart (네이버 일봉 프록시, EUC-KR XML) */
+const high52Cache = new Map();
+export async function fetchHigh52w(code, days = 260) {
+  if (high52Cache.has(code)) return high52Cache.get(code);
+  const res = await fetch(`${krchartBase()}/api/fchart?symbol=${code}&count=${days}`, { signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status} fchart ${code}`);
+  const xml = new TextDecoder("euc-kr").decode(await res.arrayBuffer());
+  const rows = [...xml.matchAll(/data="(\d{8})\|([\d.]+)\|([\d.]+)\|([\d.]+)\|([\d.]+)\|([\d.]+)"/g)]
+    .map((m) => ({ date: m[1], open: Number(m[2]), high: Number(m[3]), low: Number(m[4]), close: Number(m[5]) }));
+  if (rows.length < 20) throw new Error(`fchart 일봉 부족(${rows.length}) — ${code}`);
+  const hi = rows.reduce((acc, r) => (r.high > acc.high ? r : acc), rows[0]);
+  // lows — 진입일 이후 일봉 저가(본전 근처 규칙이 '물렸던 적'을 확인하는 용도)
+  const out = { high: hi.high, highDate: hi.date, close: rows.at(-1).close, lastDate: rows.at(-1).date, bars: rows.length, lows: rows.map((r) => ({ date: r.date, low: r.low })) };
+  high52Cache.set(code, out);
+  return out;
+}
+
+/** 소스 조합을 병렬로 fetch 후 병합한다. 각 fetch() 의 실패는 그대로 throw. */
+export async function fetchSources(sources) {
+  const keys = normalizeSourceKeys(sources);
+  const results = await Promise.all(keys.map((key) => getSource(key).fetch()));
+  return mergeSourceResults(keys, results);
+}
+
+/** CLI — `node sources.mjs --list` → "chart news finance volume drop" / `--labels` → "chart=차트콕 …" (daily.sh 용, 레거시 매핑 있는 소스만) */
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.includes("--labels")) {
-    for (const k of SOURCE_KEYS) process.stdout.write(`${k}=${SOURCES[k].label}\n`);
+    for (const k of SOURCE_KEYS) {
+      if (SOURCES[k].label && SOURCES[k].slug) process.stdout.write(`${k}=${SOURCES[k].label}\n`);
+    }
   } else if (args.includes("--json")) {
-    process.stdout.write(`${JSON.stringify(SOURCE_KEYS.map((k) => ({ key: k, label: SOURCES[k].label, slug: SOURCES[k].slug })), null, 2)}\n`);
+    const out = SOURCE_KEYS.map((k) => ({
+      key: k, title: SOURCES[k].title,
+      ...(SOURCES[k].label ? { label: SOURCES[k].label, slug: SOURCES[k].slug } : {}),
+    }));
+    process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
   } else {
     process.stdout.write(`${SOURCE_KEYS.join(" ")}\n`);
   }
