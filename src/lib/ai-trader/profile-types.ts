@@ -52,7 +52,27 @@ export type LedgerTrader = {
   account?: LedgerAccount | null
   positions?: LedgerPosition[]
   judgments?: LedgerJudgment[]
+  /** 체결 원본 — 라이브 사이드카에서만 실린다(스냅샷은 판단 로그만). 있으면 승패·실현손익은 이것으로 계산한다 */
+  orders?: LedgerOrder[] | null
+  /** 판단 로그를 잘라 받았을 때의 상한(원장 API 가 싣는다) — 창 밖 기록이 있으면 수치가 '최근 N건 기준'이다 */
+  journalLimit?: number | null
   statusMessage?: { text?: string | null; at?: string | null; fallback?: boolean | null } | null
+}
+
+/** paper-trade 체결 원본(GET /v1/accounts/:id/orders) — 수익·승패 재구성의 진실 소스. 실현손익은 수수료·매도세 차감 후. */
+export type LedgerOrder = {
+  orderId: string
+  symbol: string
+  name?: string | null
+  side: 'buy' | 'sell'
+  quantity: number
+  executedPriceKrw: number
+  grossKrw?: number
+  feeKrw?: number
+  taxKrw?: number
+  realizedPnlKrw?: number | null
+  positionAfter?: { quantity?: number; avgPriceCenti?: number } | null
+  at: string
 }
 
 /** 종목 → 현재가(선택). 없으면 평단으로 평가한다(valuationNote: 'cost'). */
@@ -162,6 +182,8 @@ export type TraderProfile = {
     unrealizedPnlKrw: number | null
     unrealizedPct: number | null
     valuationNote: 'live' | 'cost'
+    /** 수익·승패 계산 근거 — orders(체결 원본) | journal(판단 로그 재구성, 창 잘림 가능) */
+    basis: 'orders' | 'journal'
     tradingDays: number
   }
   record: {
@@ -180,8 +202,10 @@ export type TraderProfile = {
   reportCard: {
     rules: RuleStat[]
     breakeven: { arrivals: number; exited: number; stayed: number; exitPct: number | null; declaredExitPct: number | null }
-    avgDown: { count: number; declaredMax: number | null; overshoots: number }
+    avgDown: { count: number; declaredMax: number | null; overshoots: number; addOns: number }
     deepscan: { tier: 'often' | 'sometimes' | 'rare'; uses: number; uses30d: number; moments: DeepscanMoment[] }
+    /** 판단 로그 창 밖으로 진입 매수가 밀려나 숫자의 일부가 '최근 기록 기준'인가 */
+    truncated: boolean
   }
   trades: Trade[]
   timeline: DayGroup[]

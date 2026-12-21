@@ -31,6 +31,8 @@ import type { Decision, FeedDay, FeedItem, HighlightItem, LogDay, OrderStatusKin
 const DEEPSCAN_TIER_LABEL = { often: '자주 씀', sometimes: '가끔 씀', rare: '거의 안 씀' } as const
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  // 시안 페이지는 개발용 — 운영 빌드에서는 404(profile-preview 와 같은 방식)
+  if (process.env.NODE_ENV === 'production') notFound()
   const { slug } = await params
   const data = loadDraftProfile(slug)
   if (!data) notFound()

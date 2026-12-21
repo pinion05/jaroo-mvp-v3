@@ -22,6 +22,8 @@ function seasonRank(slug: string): { rank: number | null; of: number } {
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  // 시안 페이지는 개발용 — 운영 빌드에서는 404(profile-preview 와 같은 방식)
+  if (process.env.NODE_ENV === 'production') notFound()
   const { slug } = await params
   const data = loadDraftProfile(slug)
   if (!data) notFound()

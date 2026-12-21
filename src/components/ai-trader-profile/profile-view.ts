@@ -77,7 +77,12 @@ export function buildProfileView(slug: string, profile: TraderProfile): ProfileV
       value: `${breakeven.arrivals}번 와서 ${breakeven.exited}번 빠져나감`,
       note: `탈출 ${formatPlainPercent(breakeven.exitPct)} · 선언 ${formatPlainPercent(breakeven.declaredExitPct)}`,
     },
-    { label: '물타기', value: `${avgDown.count}회`, note: `선언 최대 ${avgDown.declaredMax ?? '—'}회 · 한도 넘김 ${avgDown.overshoots}회` },
+    {
+      label: '물타기',
+      value: `${avgDown.count}회`,
+      // 불타기(더 사서 물타기 한도를 넘긴 것)는 기록이 있을 때만 덧붙인다
+      note: `선언 최대 ${avgDown.declaredMax ?? '—'}회 · 한도 넘김 ${avgDown.overshoots}회${avgDown.addOns > 0 ? ` · 불타기 ${avgDown.addOns}회` : ''}`,
+    },
     { label: '딥스크린', value: `${deepscan.uses}회`, note: `30일 내 ${deepscan.uses30d}회 · ${DEEPSCAN_TIER_LABEL[deepscan.tier]}` },
   ]
 

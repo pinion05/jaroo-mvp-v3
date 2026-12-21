@@ -50,7 +50,8 @@ export function Highlights({ items }: { items: HighlightItem[] }) {
         })}
       </div>
 
-      <div id={panelId} className="min-h-[52px]">
+      {/* 펼쳐지는 패널은 aria-live region — 원을 눌러 바뀐 내용을 스크린리더가 읽어 준다 */}
+      <div id={panelId} role="region" aria-live="polite" aria-label="선택한 하이라이트" className="min-h-[52px]">
         {selected ? (
           <article className="rounded-[16px] bg-[#F7F9FC] px-4 py-3">
             <p className="flex items-center gap-1.5 text-[12px] font-bold tracking-wide text-[#5A6473]">

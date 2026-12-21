@@ -35,7 +35,8 @@ export function IdentityHeader({
           <span className="text-[30px] leading-none">{emoji}</span>
         </div>
         <div className="flex min-w-0 flex-col items-start gap-1">
-          <h2 className={cn('truncate text-[20px] font-bold leading-tight', INK)}>{name}</h2>
+          {/* 페이지의 유일한 h1 — 프로필(merged)·시안 1 모두 이 헤더 하나만 쓴다 */}
+          <h1 className={cn('truncate text-[20px] font-bold leading-tight', INK)}>{name}</h1>
           <Badge variant="secondary" className="text-[11px] font-semibold">
             {type}
           </Badge>

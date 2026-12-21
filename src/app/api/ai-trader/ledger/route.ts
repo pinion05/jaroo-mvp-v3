@@ -85,12 +85,25 @@ async function getJson(url: string, ms = 5000): Promise<unknown> {
   return body.data
 }
 
+type LedgerQuery = {
+  /** 한 트레이더만 — 개인 프로필 페이지. 없으면 전체 */
+  slug?: string | null
+  /** 트레이더별 판단 로그 상한(기본 30 — 목록 페이지는 8일만 보여준다). 프로필은 500(사이드카 최대)을 쓴다 */
+  journalLimit?: number
+}
+
+/** 사이드카 저널 상한 — 이보다 큰 limit 를 보내면 사이드카가 50건으로 폴백하므로 여기서 잘라 보낸다 */
+const JOURNAL_LIMIT_MAX = 500
+
 /** 원장 전체 — 사이드카 우선, 이 컨테이너에 계좌가 하나도 없으면 원격 스냅샷. */
-async function loadLedger(): Promise<NextResponse> {
+async function loadLedger(query: LedgerQuery = {}): Promise<NextResponse> {
+  const journalLimit = Math.min(JOURNAL_LIMIT_MAX, Math.max(1, Math.floor(query.journalLimit ?? 30)))
   let characters: Array<Record<string, unknown>> = []
   try {
     const data = (await getJson(`${AITRADER}/v1/characters`)) as { items?: Array<Record<string, unknown>> }
     characters = data.items ?? []
+    // 한 명만 요청하면 그 한 명의 로그·계좌·보유만 묻는다(전체 펼침 방지)
+    if (query.slug) characters = characters.filter((ch) => ch.slug === query.slug)
   } catch {
     return NextResponse.json(
       { ok: false, error: { code: 'ai_trader_unreachable', message: `ai-trader(${AITRADER})에 닿지 않습니다 — 서비스 기동 필요` } },
@@ -102,10 +115,13 @@ async function loadLedger(): Promise<NextResponse> {
     characters.map(async (ch): Promise<LedgerTrader> => {
       const slug = String(ch.slug ?? '')
       const accountId = ch.paperTradeAccountId ? String(ch.paperTradeAccountId) : null
-      const [journal, account, positions] = await Promise.all([
-        getJson(`${AITRADER}/v1/characters/${slug}/journal?limit=30`).catch(() => null),
+      // 개인 프로필(slug) 조회에서만 체결 원본(계좌의 전체 주문, 시간 오름차순)도 받는다 — 목록 전체 펼침에 쓰지 않는다.
+      // 응답은 { items: OrderRecord[] }; 실패하면 null(통계는 판단 로그로 폴백).
+      const [journal, account, positions, orders] = await Promise.all([
+        getJson(`${AITRADER}/v1/characters/${slug}/journal?limit=${journalLimit}`).catch(() => null),
         accountId ? getJson(`${PAPERTRADE}/v1/accounts/${accountId}`).catch(() => null) : null,
         accountId ? getJson(`${PAPERTRADE}/v1/accounts/${accountId}/positions`).catch(() => null) : null,
+        query.slug ? getJson(`${AITRADER}/v1/characters/${slug}/orders`).catch(() => null) : null,
       ])
       return {
         slug,
@@ -119,12 +135,28 @@ async function loadLedger(): Promise<NextResponse> {
         account,
         positions: (positions as { items?: unknown[] } | null)?.items ?? [],
         judgments: (journal as { items?: unknown[] } | null)?.items ?? [],
+        orders: query.slug ? ((orders as { items?: unknown[] } | null)?.items ?? null) : null,
+        // 이 트레이더의 로그를 몇 건까지 받았는가 — 창이 꽉 찼으면(logs ≥ limit) 통계가 '최근 N건 기준'이다. 스냅샷 트레이더에는 없다(null 취급)
+        journalLimit,
       }
     }),
   )
 
   // 사이드카에 계좌가 하나도 없으면(이 컨테이너에서 턴을 안 돌린 상태) 원격 스냅샷으로 대체.
   // 스냅샷도 없으면 로컬(빈 캐릭터 목록)을 그대로 돌려준다 — 기존 동작 유지.
+  // 한 트레이더만 요청(개인 프로필 페이지). 이 컨테이너의 사이드카에 그 계좌가 없으면(웹과 매매 머신이
+  // 다른 환경·첫 매매 전) 원격 스냅샷에서 그 한 명을 찾고, 그래도 없으면 계좌 없음 그대로 돌려준다(화면은 '시작 전').
+  if (query.slug) {
+    const only = traders.filter((trader) => trader.slug === query.slug)
+    if (!only.some((trader) => trader.accountId)) {
+      const remote = await loadRemoteSnapshot()
+      const remoteOnly = remote?.traders.filter((trader) => trader.slug === query.slug) ?? []
+      if (remoteOnly.length > 0) {
+        return NextResponse.json({ ok: true, data: { traders: remoteOnly, generatedAt: remote?.generatedAt, source: 'remote-snapshot' } })
+      }
+    }
+    return NextResponse.json({ ok: true, data: { traders: only, generatedAt: new Date().toISOString() } })
+  }
   if (!traders.some((trader) => trader.accountId)) {
     const remote = await loadRemoteSnapshot()
     if (remote) {
@@ -139,7 +171,12 @@ async function loadLedger(): Promise<NextResponse> {
 }
 
 export async function GET(request: Request) {
-  const response = await loadLedger()
+  const url = new URL(request.url)
+  const rawLimit = Number(url.searchParams.get('journalLimit'))
+  const response = await loadLedger({
+    slug: url.searchParams.get('slug'),
+    journalLimit: url.searchParams.get('journalLimit') == null ? 30 : Number.isFinite(rawLimit) ? rawLimit : 30,
+  })
   // 홈 보유 종목 배지는 포지션만 필요하다 — 거래 일지까지 실린 전체 응답(200KB+)를 홈이 받지 않게 가볍게 내보낸다.
   if (response.status !== 200 || new URL(request.url).searchParams.get('view') !== 'positions') return response
   const body = (await response.json()) as {

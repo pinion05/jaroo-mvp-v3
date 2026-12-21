@@ -18,7 +18,7 @@ import { Disclaimer, IdentityHeader, NewsReactionCards, PinnedTodayWord, ReportC
 import { ProfileTabs, type ProfileTab } from '@/components/ai-trader-profile/sns/tabs'
 import { personaInfoOf, traderProfilePath } from '@/lib/ai-trader/trader-profile-path'
 import { buildTraderProfile } from '@/lib/ai-trader/profile-stats'
-import { fetchLedgerTraders, fetchQuoteMap, kstDateString } from '@/lib/ai-trader/profile-loader'
+import { fetchLedgerTraders, fetchQuoteMap, fetchTraderWithJournal, kstDateString } from '@/lib/ai-trader/profile-loader'
 import type { LedgerTrader, TraderProfile } from '@/lib/ai-trader/profile-types'
 import { buildProfileView, startedLabelOf } from './profile-view'
 
@@ -40,6 +40,12 @@ type Props = {
 export function TraderProfileScreen({ slug, initialData, subtitle }: Props) {
   const info = personaInfoOf(slug)
   const [phase, setPhase] = useState<Phase>(() => (initialData ? { kind: 'ready', data: initialData } : { kind: 'loading' }))
+  // "다시 시도" — 토큰을 올려 같은 slug 로 fetch effect 를 다시 돌린다(initialData 가 있으면 effect 가 건너뛴다).
+  const [retryToken, setRetryToken] = useState(0)
+  const retry = () => {
+    setPhase({ kind: 'loading' })
+    setRetryToken((token) => token + 1)
+  }
 
   useEffect(() => {
     if (initialData) return
@@ -47,8 +53,12 @@ export function TraderProfileScreen({ slug, initialData, subtitle }: Props) {
     void (async () => {
       try {
         const ledger = await fetchLedgerTraders(controller.signal)
-        const trader = ledger.traders.find((t) => t.slug === slug)
-        if (!trader) {
+        // 이 트레이더의 판단 로그는 목록(30건)이 아니라 전체(300건)로 — 승패 재구성·성적표에 과거가 필요하다
+        const trader =
+          (await fetchTraderWithJournal(slug, 300, controller.signal).catch(() => null)) ??
+          ledger.traders.find((t) => t.slug === slug) ??
+          null
+        if (!trader || !trader.account) {
           setPhase({ kind: 'prestart' })
           return
         }
@@ -65,7 +75,7 @@ export function TraderProfileScreen({ slug, initialData, subtitle }: Props) {
       }
     })()
     return () => controller.abort()
-  }, [slug, initialData])
+  }, [slug, initialData, retryToken])
 
   if (!info) return null // 라우트가 인격 에이전트가 아닌 slug 는 목록으로 보낸다
   const title = `${info.name} 프로필`
@@ -74,10 +84,20 @@ export function TraderProfileScreen({ slug, initialData, subtitle }: Props) {
     <JarooShell title={title} subtitle={subtitle ?? '모의투자 · 매일 16:45 갱신'} backHref="/ai-trader/ledger">
       {phase.kind === 'loading' ? <ProfileSkeleton name={info.name} emoji={info.emoji} /> : null}
       {phase.kind === 'error' ? (
-        <section className="rounded-[14px] border border-[#E8EAEE] bg-white p-6 text-[14px] leading-6 text-[#5A6473]">
+        <section
+          title={phase.message}
+          className="rounded-[14px] border border-[#E8EAEE] bg-white p-6 text-[14px] leading-6 text-[#5A6473]"
+        >
           <p className="font-bold text-[#0F1419]">원장 서비스에 닿지 않습니다</p>
-          <p className="mt-1 [overflow-wrap:anywhere]">{phase.message}</p>
-          <p className="mt-2 text-[13px] text-[#6E7D91]">ai-trader 서비스가 돌아오면 자동으로 다시 보여요.</p>
+          {/* 원시 에러 메시지(Failed to fetch 등)는 화면에 내보내지 않고 섹션의 title 로만 남긴다 */}
+          <p className="mt-1">일시적인 오류일 수 있어요. 다시 시도해 주세요.</p>
+          <button
+            type="button"
+            onClick={retry}
+            className="mt-3 rounded-[10px] border border-[#E8EAEE] bg-white px-3.5 py-2 text-[13px] font-bold text-[#0F1419] transition-colors hover:bg-[#F7F9FC] active:bg-[#EFF1F4]"
+          >
+            다시 시도
+          </button>
         </section>
       ) : null}
       {phase.kind === 'prestart' ? (
@@ -133,7 +153,16 @@ function ReadyBody({ slug, data }: { slug: string; data: ProfileScreenData }) {
 
       {profile.todayWord ? <PinnedTodayWord label={view.todayWordLabel} text={profile.todayWord.text} /> : null}
 
-      <ReturnHero profile={profile} />
+      <div className="space-y-1.5">
+        <ReturnHero profile={profile} />
+        {/* 계산 근거 — 체결 원장이 아니라 판단 기록 기준이거나 기록 창을 넘었으면 독자에게 밝힌다 */}
+        {performance.basis === 'journal' || profile.reportCard.truncated ? (
+          <div className="space-y-0.5 text-[11.5px] leading-4 text-[#5A6473]">
+            {performance.basis === 'journal' ? <p>체결 원장 대신 최근 판단 기록으로 계산했어요</p> : null}
+            {profile.reportCard.truncated ? <p>기록 창을 넘어 일부 수치가 최근 기준이에요</p> : null}
+          </div>
+        ) : null}
+      </div>
       <PeriodPanel periods={buildPeriodViews(profile)} />
 
       <Highlights items={view.highlights} />

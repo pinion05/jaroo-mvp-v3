@@ -19,6 +19,8 @@ import {
 // 시안 4 — "11인 사전"(캐릭터 도감·인물 소개형). 모바일 390px 한 페이지.
 // Next 16 dynamic route: params 는 Promise 다 — 반드시 await 한다.
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  // 시안 페이지는 개발용 — 운영 빌드에서는 404(profile-preview 와 같은 방식)
+  if (process.env.NODE_ENV === 'production') notFound()
   const { slug } = await params
   const data = loadDraftProfile(slug)
   if (!data) notFound()

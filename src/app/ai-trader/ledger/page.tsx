@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { BookOpen, ChevronDown, CircleDollarSign, MessageCircle, RefreshCw } from 'lucide-react'
 
 import { JarooShell } from '@/components/jaroo-shell'
@@ -267,22 +268,26 @@ function OrderStatus({ decision, orderStatus, errorMessage }: { decision?: strin
 }
 
 export default function AiTraderLedgerPage() {
+  const router = useRouter()
   const [data, setData] = useState<LedgerPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   // 홈 보유 종목 배지의 딥링크(?trader=<slug>) — 그 트레이더의 거래 일지를 펼치고 섹션으로 스크롤한다.
   const focusedTraderRef = useRef<string | null>(null)
+  // 인격 에이전트(11인)는 이 목록에 섹션이 없다 — 원장 로드와 무관하게 첫 마운트에서 개인 페이지로 보낸다(#408).
+  // 데모 캐릭터(chart-cok 등)는 아래 effect 가 목록 안 섹션으로 처리한다.
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get('trader')
+    if (!slug || !isPersonaSlug(slug)) return
+    router.replace(traderProfilePath(slug))
+  }, [router])
   useEffect(() => {
     if (!data || focusedTraderRef.current) return
     const slug = new URLSearchParams(window.location.search).get('trader')
     if (!slug) return
-    // 인격 에이전트(11인)는 이 목록에 섹션이 없다 — 개인 페이지로 보낸다(#408)
-    if (isPersonaSlug(slug)) {
-      focusedTraderRef.current = slug
-      window.location.replace(traderProfilePath(slug))
-      return
-    }
+    // 인격 에이전트는 위 effect 가 개인 페이지로 보낸다 — 이 목록에는 펼칠 섹션이 없다
+    if (isPersonaSlug(slug)) return
     if (!data.traders.some((t) => t.slug === slug)) return
     focusedTraderRef.current = slug
     setExpanded((prev) => ({ ...prev, [slug]: true }))

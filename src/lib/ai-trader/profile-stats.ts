@@ -3,6 +3,9 @@
 // 입력 모양은 /api/ai-trader/ledger 의 traders[] 항목과 같고(src/app/ai-trader/ledger/page.tsx 와 같은 타입),
 // 판단 로그의 fact 스키마는 scripts/ai-trader/run-turn-live.mjs 의 `const fact = {` 조립과 discipline.mjs 의
 // rule 결과({ id, label, keep, draw, action })를 근거로 한다. 구형 로그에는 fact 가 없다 — 모든 접근은 null 허용.
+// 체결 재구성은 trader.orders(paper-trade 체결 원본, 라이브)가 있으면 그것을 쓰고(basis 'orders'), 없으면(운영 스냅샷)
+// 판단 로그로 종목별 이동평균을 추적한다(basis 'journal' — 로그 창 밖 진입은 null + truncated 로 표시한다).
+import { isKrTradingDay } from './kr-holidays.generated'
 import { PERSONA_AGENTS_INFO, RIVAL_PAIRS } from './persona-agents.generated'
 import type { PersonaAgentInfo, PersonaRuleParams } from './persona-agents.generated'
 import type {
@@ -10,6 +13,7 @@ import type {
   DeepscanMoment,
   HoldingView,
   LedgerJudgment,
+  LedgerOrder,
   LedgerPosition,
   LedgerTrader,
   NewsReaction,
@@ -100,17 +104,16 @@ function normalizeDate(s: string | null | undefined): string | null {
 }
 
 /**
- * from(제외) ~ to(포함) 사이의 평일 수. 공휴일 캘린더는 쓰지 않는다(토·일만 뺀다).
+ * from(제외) ~ to(포함) 사이의 거래일 수 — 토·일과 한국 공휴일(isKrTradingDay)을 뺀다.
  * 매수일→매도일이 같은 날이면 0. discipline.mjs 의 거래일 수 세기와 같은 관례다.
  */
-function weekdayCount(fromDate: string, toDate: string): number {
+function tradingDayCount(fromDate: string, toDate: string): number {
   const a = dayNumber(fromDate)
   const b = dayNumber(toDate)
   if (a === null || b === null || b <= a) return 0
   let n = 0
   for (let d = a + 1; d <= b; d += 1) {
-    const dow = new Date(d * DAY_MS).getUTCDay()
-    if (dow !== 0 && dow !== 6) n += 1
+    if (isKrTradingDay(new Date(d * DAY_MS).toISOString().slice(0, 10))) n += 1
   }
   return n
 }
@@ -128,9 +131,21 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
 }
 
-/** 판단 로그의 시각(ms) — at ?? loopAt. 없거나 파싱 불가면 null */
+/** 판단 로그의 시각 문자열 — at ?? loopAt ?? createdAt(라이브 저널은 loopAt·createdAt 만 싣는다). 없으면 '' */
+function atOf(j: LedgerJudgment): string {
+  const createdAt = (j as { createdAt?: unknown }).createdAt
+  return j.at ?? j.loopAt ?? (typeof createdAt === 'string' ? createdAt : null) ?? ''
+}
+
+/** 판단 로그의 시각(ms). 없거나 파싱 불가면 null */
 function msOf(j: LedgerJudgment): number | null {
-  return parseMs(j.at ?? j.loopAt)
+  return parseMs(atOf(j) || null)
+}
+
+/** 판단 로그가 가리키는 체결 id — orderId ?? order.orderId. 없으면 null */
+function orderIdOf(j: LedgerJudgment): string | null {
+  const id = j.orderId ?? j.order?.orderId
+  return typeof id === 'string' && id ? id : null
 }
 
 function orderStatusOf(j: LedgerJudgment): string | null {
@@ -173,118 +188,290 @@ function heroScoreOf(j: LedgerJudgment): number | null {
   return isRecord(j.fact) ? toNum(j.fact.heroScore) : null
 }
 
-// ───────────────────────────── 체결 복원(FIFO 로트 짝짓기)
+// ───────────────────────────── 체결 재구성(종목별 이동평균)
 
-type Lot = { quantity: number; priceKrw: number; date: string; rationale: string | null }
+/** 저널 모드 매도 실현손익에서 빼는 비용 — 수수료 0.015% + 매도세 0.15% 의 근사(매도 금액 기준) */
+const JOURNAL_SELL_COST_RATE = 0.00165
 
-/** 복원된 체결 한 행과, Trade 타입에 없는 집계용 부가 정보 */
+/** 물타기로 세는 규칙 id */
+const AVG_DOWN_RULES = new Set(['avgDown', 'overshoot'])
+
+type Timed = { j: LedgerJudgment; ms: number }
+
+/** 재구성한 체결 한 행과, Trade 타입에 없는 집계용 부가 정보 */
 type TradeRow = {
   trade: Trade
   ruleId: string | null
-  reasonCode: string | undefined
+  /** 보유 수량>0 상태의 추가 매수 */
+  addOn: boolean
+  /** 물타기 — rule id(avgDown·overshoot) 우선, 규칙 정보가 없는 로그는 직전 평단보다 싼 매수 */
+  avgDown: boolean
+}
+
+/** 체결 이벤트 — orders 모드는 주문 원본, 저널 모드는 filled 판단 로그에서 만든다 */
+type Fill = {
+  at: string
+  ms: number
+  symbol: string
+  name: string
+  side: 'buy' | 'sell'
+  quantity: number
+  priceKrw: number
+  /** 체결 id(orders 모드) — 진입 매수와 판단 로그를 잇는 열쇠 */
+  orderId: string | null
+  /** 연결된 판단 로그(저널 모드는 그 로그 자체, orders 모드는 orderId 가 같은 로그) — 없으면 null */
+  judgment: LedgerJudgment | null
+  /** 엔진이 낸 실현손익(orders 모드, 수수료·세 차감 후). null 이면 이동평균으로 계산(저널 모드) */
+  realizedKrw: number | null
+  /** 체결 직후 평단·수량 원본(orders 모드 positionAfter). 없으면 계산 */
+  avgAfterKrw: number | null
+  quantityAfter: number | null
+}
+
+/** 종목별 포지션 상태 — paper-trade 엔진(engine.ts)과 같은 이동평균 원본 */
+type PositionState = {
+  /** 창 안에서 추적한 보유 수량 */
+  quantity: number
+  /** 직전 평단(수량 0 이면 0) */
+  avgKrw: number
+  /** 현재 포지션의 첫 매수 체결 — 진입이 창 안에 없으면 null */
+  openedAt: string | null
+  entryReason: string | null
+  /** 창 안 첫 로그가 매수(결정)가 아니다 — 관망·매도가 먼저 있으면 창 이전부터 들고 있었는지 알 수 없다.
+   *  reasonCode(*_new/_existing) 는 LLM 이 쓰는 값이라 근거로 쓰지 않는다. 이 종목의 openedAt 은 끝까지 null */
+  openedUnknown: boolean
+  /** 기점을 모른다 — 창 안 매수를 넘는 매도(초과)가 있었다. 이 뒤 이 종목의 매도는 실현손익을 내지 않고(null) openedAt 도 없다 */
+  uncertain: boolean
 }
 
 type Reconstructed = {
   rows: TradeRow[]
-  /** 종목 → 마지막 전량매도 이후 첫 매수 체결일. 로그 창 이전 진입(매수 로그 없음)이면 비어 있다 */
+  /** 종목 → 현재 포지션의 첫 매수 체결일. 진입이 창 밖이거나 불확실하면 비어 있다(null) */
   openedAtBySymbol: Map<string, string>
+  /** 창 밖으로 진입이 밀려 어떤 수치가 null 이 됐는가(orders 모드는 항상 false) */
+  truncated: boolean
+}
+
+/** 종목 → 이름(보유 스냅샷. 수량 0 잔재 행도 이름 원본으로는 쓴다) */
+function positionNames(trader: LedgerTrader): Map<string, string> {
+  const names = new Map<string, string>()
+  for (const p of Array.isArray(trader?.positions) ? trader.positions : []) {
+    if (p && typeof p.symbol === 'string' && p.symbol && typeof p.name === 'string' && p.name) names.set(p.symbol, p.name)
+  }
+  return names
+}
+
+/** 판단 로그의 종목명 — symbolName(스냅샷만 부착) → 보유 스냅샷 name → 코드 */
+function nameOf(j: LedgerJudgment, names: Map<string, string>): string {
+  const symbol = j.symbol ?? ''
+  return j.symbolName ?? names.get(symbol) ?? symbol
+}
+
+/** orderId → 판단 로그. 같은 orderId 가 여러 번이면(재시도) filled 를, 그것도 같으면 먼저 찬 로그를 우선한다 */
+function judgmentsByOrderId(timed: Timed[]): Map<string, LedgerJudgment> {
+  const byId = new Map<string, LedgerJudgment>()
+  for (const { j } of timed) {
+    const id = orderIdOf(j)
+    if (!id) continue
+    const prev = byId.get(id)
+    if (!prev || (!isFilled(prev) && isFilled(j))) byId.set(id, j)
+  }
+  return byId
+}
+
+/** 주문 원본(계좌의 전체 주문, 시간 오름차순) → 체결 이벤트. 종목·수량·시각이 없는 행은 제외한다 */
+function ordersToFills(orders: LedgerOrder[], timed: Timed[], names: Map<string, string>): Fill[] {
+  const byId = judgmentsByOrderId(timed)
+  const rows: Array<{ order: LedgerOrder; ms: number; idx: number }> = []
+  orders.forEach((order, idx) => {
+    const ms = parseMs(order.at)
+    if (ms !== null) rows.push({ order, ms, idx })
+  })
+  rows.sort((a, b) => a.ms - b.ms || a.idx - b.idx)
+
+  const fills: Fill[] = []
+  for (const { order, ms } of rows) {
+    const symbol = typeof order.symbol === 'string' && order.symbol ? order.symbol : null
+    const quantity = toNum(order.quantity)
+    if (!symbol || quantity === null || quantity <= 0 || (order.side !== 'buy' && order.side !== 'sell')) continue
+    const judgment = order.orderId ? byId.get(order.orderId) ?? null : null
+    const priceKrw = toNum(order.executedPriceKrw) ?? 0
+    const centi = toNum(order.positionAfter?.avgPriceCenti)
+    fills.push({
+      at: order.at,
+      ms,
+      symbol,
+      name: order.name || (judgment ? nameOf(judgment, names) : names.get(symbol)) || symbol,
+      side: order.side,
+      quantity,
+      priceKrw,
+      orderId: order.orderId || null,
+      judgment,
+      realizedKrw: toNum(order.realizedPnlKrw),
+      avgAfterKrw: centi !== null && centi > 0 ? centi / 100 : null,
+      quantityAfter: toNum(order.positionAfter?.quantity),
+    })
+  }
+  return fills
 }
 
 /**
- * 판단 로그를 시간 오름차순으로 훑어 체결(filled)된 매수·매도로 종목별 FIFO 로트를 짝짓는다.
- * - 매도는 짝지은 로트의 평단으로 실현손익을 낸다. 짝이 없으면(로그 창 이전 진입) null.
- * - 로트 일부만 짝지어지면 짝지은 몫만으로 계산한다(원화 손익은 그 몫의 합).
- * - holdTradingDays·entryReason 은 가장 오래된(먼저 짝지은) 로트 기준.
- * - 시각·종목·수량이 없는 체결은 순서를 정할 수 없어 제외한다. 수수료는 무시.
+ * 판단 로그(filled) → 체결 이벤트 + '진입을 모르는' 종목.
+ * 그 종목의 창 안 첫 로그가 매수 결정이 아니면(관망·매도가 먼저) 창 이전부터 들고 있었는지 알 수 없다 —
+ * 스냅샷엔 보유 종목 신호(fact.signals)가 남지 않고 reasonCode 의 *_new/_existing 은 LLM 이 쓰는 값이라 구별 근거가 없다.
+ * 매수 결정이 첫 로그면(실패·스킵 포함 — 포지션을 만들 수 없다) 뒤의 매수 체결이 진입이다.
  */
-function reconstructTrades(sorted: LedgerJudgment[]): Reconstructed {
-  const lotsBySymbol = new Map<string, Lot[]>()
-  const openedAtBySymbol = new Map<string, string>()
-  const rows: TradeRow[] = []
-
-  for (const j of sorted) {
-    if (!isFilled(j)) continue
-    if (j.decision !== 'buy' && j.decision !== 'sell') continue
-    const symbol = typeof j.symbol === 'string' && j.symbol ? j.symbol : null
+function judgmentsToFills(timed: Timed[], names: Map<string, string>): { fills: Fill[]; openedUnknown: Set<string> } {
+  const openedUnknown = new Set<string>()
+  const seen = new Set<string>()
+  for (const { j } of timed) {
+    const symbol = j.symbol
+    if (!symbol || seen.has(symbol)) continue
+    seen.add(symbol)
+    if (j.decision !== 'buy') openedUnknown.add(symbol)
+  }
+  const fills: Fill[] = []
+  for (const { j, ms } of timed) {
+    if (!isFilled(j) || (j.decision !== 'buy' && j.decision !== 'sell')) continue
+    const symbol = j.symbol
     const quantity = toNum(j.quantity)
-    const ms = msOf(j)
-    if (!symbol || quantity === null || quantity <= 0 || ms === null) continue
-    const priceKrw = toNum(j.priceKrw) ?? 0
-    const date = kstDateOfMs(ms)
-    const rule = ruleOf(j)
-    const base = {
-      logId: j.logId ?? '',
-      at: j.at ?? j.loopAt ?? '',
-      date,
+    if (!symbol || quantity === null || quantity <= 0) continue
+    fills.push({
+      at: atOf(j),
+      ms,
       symbol,
-      name: j.symbolName ?? symbol,
+      name: nameOf(j, names),
+      side: j.decision,
       quantity,
-      priceKrw,
-      amountKrw: quantity * priceKrw,
-      reason: j.rationale ?? '',
+      priceKrw: toNum(j.priceKrw) ?? 0,
+      orderId: orderIdOf(j),
+      judgment: j,
+      realizedKrw: null,
+      avgAfterKrw: null,
+      quantityAfter: null,
+    })
+  }
+  return { fills, openedUnknown }
+}
+
+/**
+ * 체결 이벤트를 시간 순으로 훑어 종목별 포지션(수량·이동평균)을 추적하고 Trade 행을 만든다.
+ * - 매수: 직전 수량>0 이면 추가 매수(addOn). rule id 가 avgDown·overshoot 이거나, 규칙 정보가 없고 직전 평단보다 싸면 물타기.
+ * - 매도: 실현손익은 엔진 값(orders)을 그대로 쓰고, 없으면 (매도가 − 직전 평단) × 수량 − 매도 금액의 0.165%(수수료+세 근사).
+ *   기점을 모르는 종목이거나(uncertain) 창 안 매수 수량을 넘는 매도면 null 두고 truncated 로 표시한다 —
+ *   부분 로트 기준의 '틀린 숫자'보다 null 이 맞다(리뷰 P0).
+ * - holdTradingDays·entryReason 은 현재 포지션을 연 매수(가장 이른 매수 체결) 기준. 창 안 첫 로그가 매수가 아닌 종목은
+ *   진입이 창 밖일 수 있어 openedAt 을 내지 않는다(저널 모드만 — orders 는 전체 이력이다).
+ */
+function walkFills(fills: Fill[], openedUnknown: Set<string>, windowFull: boolean): Reconstructed {
+  const rows: TradeRow[] = []
+  const states = new Map<string, PositionState>()
+  const stateOf = (symbol: string): PositionState => {
+    let st = states.get(symbol)
+    if (!st) {
+      st = { quantity: 0, avgKrw: 0, openedAt: null, entryReason: null, openedUnknown: openedUnknown.has(symbol), uncertain: false }
+      states.set(symbol, st)
+    }
+    return st
+  }
+  let truncated = windowFull
+
+  for (const f of fills) {
+    const st = stateOf(f.symbol)
+    const rule = f.judgment ? ruleOf(f.judgment) : null
+    const rationale = f.judgment?.rationale?.trim() ? f.judgment.rationale : null
+    const date = kstDateOfMs(f.ms)
+    const base = {
+      logId: f.judgment?.logId ?? '',
+      at: f.at,
+      date,
+      symbol: f.symbol,
+      name: f.name,
+      quantity: f.quantity,
+      priceKrw: f.priceKrw,
+      amountKrw: f.quantity * f.priceKrw,
+      reason: rationale ?? '',
       forcedBy: rule ? (rule.draw ? `${rule.id}:${rule.draw}` : rule.id) : null,
     }
+    const ruleId = rule?.id ?? null
+    const prevQty = st.quantity
+    const prevAvg = st.avgKrw
+    const nextQty = f.quantityAfter ?? (f.side === 'buy' ? prevQty + f.quantity : prevQty - f.quantity)
 
-    if (j.decision === 'buy') {
-      const lots = lotsBySymbol.get(symbol)
-      if (!lots || lots.length === 0) openedAtBySymbol.set(symbol, date)
-      const lot: Lot = { quantity, priceKrw, date, rationale: j.rationale ?? null }
-      if (lots) lots.push(lot)
-      else lotsBySymbol.set(symbol, [lot])
+    if (f.side === 'buy') {
+      const addOn = prevQty > 0
+      const avgDown = rule ? AVG_DOWN_RULES.has(rule.id) : addOn && f.priceKrw < prevAvg
+      if (prevQty <= 0 && !st.uncertain && !st.openedUnknown) {
+        // 새 포지션 — 이 매수가 진입(entryReason·holdTradingDays 의 기준)
+        st.openedAt = date
+        st.entryReason = rationale
+      }
+      const computed = prevQty + f.quantity > 0 ? (prevAvg * prevQty + f.priceKrw * f.quantity) / (prevQty + f.quantity) : 0
+      st.quantity = Math.max(nextQty, 0)
+      st.avgKrw = st.quantity > 0 ? f.avgAfterKrw ?? computed : 0
       rows.push({
-        trade: {
-          ...base,
-          side: 'buy',
-          realizedPnlKrw: null,
-          realizedPnlPct: null,
-          holdTradingDays: null,
-          entryReason: j.rationale ?? null,
-        },
-        ruleId: rule?.id ?? null,
-        reasonCode: j.reasonCode,
+        trade: { ...base, side: 'buy', realizedPnlKrw: null, realizedPnlPct: null, holdTradingDays: null, entryReason: rationale },
+        ruleId,
+        addOn,
+        avgDown,
       })
       continue
     }
 
-    // 매도 — 종목별 FIFO 로트 짝짓기
-    const lots = lotsBySymbol.get(symbol) ?? []
-    let remaining = quantity
-    let cost = 0
-    let proceeds = 0
-    let oldest: Lot | null = null
-    while (remaining > 1e-9 && lots.length > 0) {
-      const lot = lots[0]
-      const take = Math.min(lot.quantity, remaining)
-      cost += take * lot.priceKrw
-      proceeds += take * priceKrw
-      if (!oldest) oldest = lot
-      lot.quantity -= take
-      remaining -= take
-      if (lot.quantity <= 1e-9) lots.shift()
-    }
-    const paired = oldest !== null
-    const realizedPnlKrw = paired ? proceeds - cost : null
-    const realizedPnlPct = paired && cost > 0 ? round1(((proceeds - cost) / cost) * 100) : null
+    // 매도 — 종목별 이동평균 기준
+    const matched = !st.uncertain && f.quantity <= prevQty + 1e-9
+    let realizedPnlKrw: number | null = null
+    if (f.realizedKrw !== null) realizedPnlKrw = f.realizedKrw
+    else if (matched) realizedPnlKrw = Math.round((f.priceKrw - prevAvg) * f.quantity - JOURNAL_SELL_COST_RATE * f.priceKrw * f.quantity)
+    else truncated = true
+    if (!matched) st.uncertain = true
     rows.push({
       trade: {
         ...base,
         side: 'sell',
         realizedPnlKrw,
-        realizedPnlPct,
-        holdTradingDays: oldest ? weekdayCount(oldest.date, date) : null,
-        entryReason: oldest?.rationale ?? null,
+        realizedPnlPct: realizedPnlKrw !== null && prevAvg > 0 ? round1((realizedPnlKrw / (prevAvg * f.quantity)) * 100) : null,
+        holdTradingDays: st.openedAt !== null ? tradingDayCount(st.openedAt, date) : null,
+        entryReason: st.entryReason,
       },
-      ruleId: rule?.id ?? null,
-      reasonCode: j.reasonCode,
+      ruleId,
+      addOn: false,
+      avgDown: false,
     })
-    if (lots.length === 0) {
-      // 전량 매도 — 다음 매수가 새 'openedAt'이 된다
-      lotsBySymbol.delete(symbol)
-      openedAtBySymbol.delete(symbol)
+    st.quantity = Math.max(nextQty, 0)
+    if (st.quantity <= 0) {
+      // 전량 매도 — 다음 매수가 새 'openedAt'이 된다(기점·진입을 모르는 종목은 끝까지 모른다)
+      st.quantity = 0
+      st.avgKrw = 0
+      if (!st.uncertain) {
+        st.openedAt = null
+        st.entryReason = null
+      }
     }
   }
 
-  return { rows, openedAtBySymbol }
+  const openedAtBySymbol = new Map<string, string>()
+  for (const [symbol, st] of states) {
+    if (st.quantity > 0 && st.openedAt !== null) openedAtBySymbol.set(symbol, st.openedAt)
+  }
+  return { rows, openedAtBySymbol, truncated }
+}
+
+/**
+ * 체결 재구성 — trader.orders(paper-trade 체결 원본)가 비어 있지 않으면 orders 모드(전체 이력이라 truncated 없음),
+ * 없으면 판단 로그로 재구성한다(저널 모드). 저널 모드에서는 로그 수가 journalLimit 에 닿으면(= 창 밖 기록 확정)
+ * truncated, 현재 보유 종목의 진입 매수를 창 안에서 못 찾으면(첫 로그가 매수가 아니다) openedAt 을 null 로 두고 truncated.
+ */
+function reconstructTrades(trader: LedgerTrader, timed: Timed[]): Reconstructed {
+  const names = positionNames(trader)
+  const orders = Array.isArray(trader.orders) ? trader.orders : null
+  if (orders && orders.length > 0) return walkFills(ordersToFills(orders, timed, names), new Set(), false)
+
+  const { fills, openedUnknown } = judgmentsToFills(timed, names)
+  const windowFull = trader.journalLimit !== null && trader.journalLimit !== undefined && timed.length >= trader.journalLimit
+  const result = walkFills(fills, openedUnknown, windowFull)
+  if (!result.truncated && livePositions(trader).some((p) => !result.openedAtBySymbol.has(p.symbol))) result.truncated = true
+  return result
 }
 
 // ───────────────────────────── 날짜 묶기(타임라인)
@@ -441,11 +628,13 @@ export function buildTraderProfile(trader: LedgerTrader, options: BuildProfileOp
     createdAtMs !== null
       ? trader.account?.createdAt ?? null
       : firstLog
-        ? firstLog.j.at ?? firstLog.j.loopAt ?? null
+        ? atOf(firstLog.j) || null
         : null
 
-  // 체결 복원(FIFO)
-  const { rows, openedAtBySymbol } = reconstructTrades(sorted)
+  // 체결 재구성 — 체결 원본(orders) 우선, 없으면 판단 로그(창 잘림 가능 → truncated)
+  const { rows, openedAtBySymbol, truncated } = reconstructTrades(trader, timed)
+  const basis = Array.isArray(trader.orders) && trader.orders.length > 0 ? 'orders' : 'journal'
+  const names = positionNames(trader)
   const trades = rows.map((r) => r.trade)
   const buyTrades = trades.filter((t) => t.side === 'buy')
   const sells = trades.filter((t) => t.side === 'sell')
@@ -467,7 +656,7 @@ export function buildTraderProfile(trader: LedgerTrader, options: BuildProfileOp
       pnlPct: current !== null && avg > 0 ? round1(((current - avg) / avg) * 100) : null,
       pnlKrw: current !== null ? (current - avg) * quantity : null,
       openedAt,
-      holdTradingDays: openedAt !== null && today !== null ? weekdayCount(openedAt, today) : null,
+      holdTradingDays: openedAt !== null && today !== null ? tradingDayCount(openedAt, today) : null,
     }
   })
 
@@ -491,12 +680,12 @@ export function buildTraderProfile(trader: LedgerTrader, options: BuildProfileOp
   const biggestLoss = losses.length > 0 ? losses.slice().sort(byPnlDesc)[losses.length - 1] : null
 
   // reportCard.rules — fact.rule 이 있는 로그를 id 별로 묶는다. forced 는 forced 에 세고 kept 에도 포함,
-  // 'sticky'(본전 재물림) 는 fired 에만 들어간다. fired 많은 순, 같으면 먼저 발화한 순.
+  // 'sticky'(주사위 안 돌린 본전 재물림 — 행동 없음)는 발화가 아니라 어디에도 세지 않는다. fired 많은 순, 같으면 먼저 발화한 순.
   type RuleAcc = { id: string; label: string | null; fired: number; kept: number; missed: number; forced: number; first: number }
   const accById = new Map<string, RuleAcc>()
   sorted.forEach((j, idx) => {
     const rule = ruleOf(j)
-    if (!rule) return
+    if (!rule || rule.draw === 'sticky') return
     let acc = accById.get(rule.id)
     if (!acc) {
       acc = { id: rule.id, label: null, fired: 0, kept: 0, missed: 0, forced: 0, first: idx }
@@ -523,15 +712,20 @@ export function buildTraderProfile(trader: LedgerTrader, options: BuildProfileOp
       declaredKeepPct: declaredKeepPctOf(agent, acc.id),
     }))
 
-  // reportCard.breakeven — arrivals(발화 수)·exited(kept 인 매도 체결)·stayed(wavered)
-  const breakevenLogs = sorted.filter((j) => ruleOf(j)?.id === 'breakeven')
+  // reportCard.breakeven — arrivals(발화 수, sticky 재물림 제외)·exited(kept 인 매도 체결)·stayed(wavered)
+  const breakevenLogs = sorted.filter((j) => {
+    const rule = ruleOf(j)
+    return rule?.id === 'breakeven' && rule.draw !== 'sticky'
+  })
   const exited = breakevenLogs.filter((j) => ruleOf(j)?.draw === 'kept' && j.decision === 'sell' && isFilled(j)).length
   const stayed = breakevenLogs.filter((j) => ruleOf(j)?.draw === 'wavered').length
   const declaredExit = toNum(agent.ruleParams.breakevenExitPct)
 
-  // reportCard.avgDown — 보유종목 추가매수(persona_buy_existing) 체결 수, 한도 초과(overshoot) 매수 체결 수
+  // reportCard.avgDown — 물타기 매수 체결 수(rule id avgDown·overshoot, 규칙 정보가 없으면 직전 평단보다 싼 추가 매수),
+  // 한도 초과(overshoot) 매수 체결 수, 불타기(직전 평단보다 비싼 추가 매수)는 addOns 로 따로
   const buyRows = rows.filter((r) => r.trade.side === 'buy')
-  const avgDownCount = buyRows.filter((r) => r.reasonCode === 'persona_buy_existing').length
+  const avgDownCount = buyRows.filter((r) => r.avgDown).length
+  const addOns = buyRows.filter((r) => r.addOn && !r.avgDown).length
   const overshoots = buyRows.filter((r) => r.ruleId === 'overshoot').length
 
   // reportCard.deepscan — 서로 다른 (symbol, KST 날짜) 수, 최근 30일, 순간 목록(날짜 내림차순)
@@ -544,10 +738,10 @@ export function buildTraderProfile(trader: LedgerTrader, options: BuildProfileOp
     const date = kstDateOfMs(ms)
     useKeys.add(`${date}|${symbol}`)
     momentRows.push({
-      at: j.at ?? j.loopAt ?? '',
+      at: atOf(j),
       date,
       symbol,
-      name: j.symbolName ?? symbol,
+      name: nameOf(j, names),
       heroScore: heroScoreOf(j),
       tier: ds.tier,
       jongsu: ds.jongsu,
@@ -603,7 +797,8 @@ export function buildTraderProfile(trader: LedgerTrader, options: BuildProfileOp
       unrealizedPnlKrw,
       unrealizedPct,
       valuationNote,
-      tradingDays: startDate !== null && today !== null ? weekdayCount(startDate, today) : 0,
+      basis,
+      tradingDays: startDate !== null && today !== null ? tradingDayCount(startDate, today) : 0,
     },
     record: {
       buys: buyTrades.length,
@@ -631,6 +826,7 @@ export function buildTraderProfile(trader: LedgerTrader, options: BuildProfileOp
         count: avgDownCount,
         declaredMax: toNum(agent.ruleParams.avgDownMax),
         overshoots,
+        addOns,
       },
       deepscan: {
         tier: agent.deepscanTier,
@@ -638,6 +834,7 @@ export function buildTraderProfile(trader: LedgerTrader, options: BuildProfileOp
         uses30d,
         moments,
       },
+      truncated,
     },
     trades,
     timeline: groupJudgmentsByDay(sorted),

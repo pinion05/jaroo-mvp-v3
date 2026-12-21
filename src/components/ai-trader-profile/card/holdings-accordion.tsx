@@ -39,18 +39,17 @@ export function HoldingsAccordion({ rows }: { rows: HoldingRow[] }) {
               </div>
               <ChevronDown aria-hidden="true" className={cn('size-4 shrink-0 text-[#6E7D91] transition-transform', on && 'rotate-180')} />
             </button>
-            {on ? (
-              <div id={panelId} className="border-t border-[#EFF1F4] bg-[#F7F9FC] px-4 py-3">
-                <p className="text-[11px] font-bold tracking-wide text-[#6E7D91]">산 이유 · {r.buyDateText}</p>
-                <p className="mt-1 text-[13px] leading-5 text-[#0F1419]">{r.buyReason ?? '남긴 이유가 없어요'}</p>
-                <p className="mt-2 text-[12px] text-[#5A6473]">
-                  평가손익{' '}
-                  <span className={cn('font-semibold tabular-nums', toneText[toneOf(r.pnlPct)])}>{r.pnlKrwText}</span>
-                  {' · 보유 '}
-                  {r.holdText}
-                </p>
-              </div>
-            ) : null}
+            {/* 패널은 항상 마운트하고 hidden 으로 토글한다 — 접힌 행의 aria-controls 대상도 DOM 에 있게 */}
+            <div id={panelId} hidden={!on} className="border-t border-[#EFF1F4] bg-[#F7F9FC] px-4 py-3">
+              <p className="text-[11px] font-bold tracking-wide text-[#6E7D91]">산 이유 · {r.buyDateText}</p>
+              <p className="mt-1 text-[13px] leading-5 text-[#0F1419]">{r.buyReason ?? '남긴 이유가 없어요'}</p>
+              <p className="mt-2 text-[12px] text-[#5A6473]">
+                평가손익{' '}
+                <span className={cn('font-semibold tabular-nums', toneText[toneOf(r.pnlPct)])}>{r.pnlKrwText}</span>
+                {' · 보유 '}
+                {r.holdText}
+              </p>
+            </div>
           </li>
         )
       })}

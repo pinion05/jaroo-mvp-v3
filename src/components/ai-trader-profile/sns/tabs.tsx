@@ -1,6 +1,7 @@
 'use client'
 
-// 5. sticky 탭 3개(한마디 · 일지 · 성적표). 활성 탭 상태만 여기서 다룬다.
+// 5. sticky 탭(한마디 · 일지 · 성적표 · 보유). 활성 탭 상태만 여기서 다룬다.
+// a11y: roving tabindex(활성 탭만 tabIndex 0, 방향키로 포커스도 옮긴다) · 패널은 모두 마운트 + hidden 토글.
 // 각 패널과 뒤따르는 섹션(children)은 서버 컴포넌트가 만들어 넘긴다.
 // 탭 바의 sticky 컨테이닝 블록이 이 컴포넌트 루트라서, 라이벌·뉴스까지 지나가는 동안 붙어 있는다.
 
@@ -16,7 +17,6 @@ const PANEL_ID = (key: ProfileTabKey) => `profile-d1-panel-${key}`
 
 export function ProfileTabs({ tabs, children }: { tabs: ProfileTab[]; children?: ReactNode }) {
   const [active, setActive] = useState<ProfileTabKey>('word')
-  const current = tabs.find((tab) => tab.key === active) ?? tabs[0]
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -46,6 +46,7 @@ export function ProfileTabs({ tabs, children }: { tabs: ProfileTab[]; children?:
               role="tab"
               aria-selected={on}
               aria-controls={PANEL_ID(tab.key)}
+              tabIndex={on ? 0 : -1}
               onClick={() => setActive(tab.key)}
               onKeyDown={onKeyDown}
               className={cn(
@@ -62,15 +63,21 @@ export function ProfileTabs({ tabs, children }: { tabs: ProfileTab[]; children?:
         })}
       </div>
 
-      <div
-        key={current?.key}
-        id={current ? PANEL_ID(current.key) : undefined}
-        role="tabpanel"
-        aria-labelledby={current ? TAB_ID(current.key) : undefined}
-        className="space-y-3"
-      >
-        {current?.panel}
-      </div>
+      {/* 패널은 모두 마운트하고 hidden 으로 토글한다 — 비활성 탭의 aria-controls 대상이 항상 DOM 에 있게.
+          tabIndex={0} 은 WAI-ARIA Tabs 관례(패널 안에 포커스able 요소가 없어도 키보드로 들어올 수 있게). */}
+      {tabs.map((tab) => (
+        <div
+          key={tab.key}
+          id={PANEL_ID(tab.key)}
+          role="tabpanel"
+          aria-labelledby={TAB_ID(tab.key)}
+          tabIndex={0}
+          hidden={tab.key !== active}
+          className="space-y-3"
+        >
+          {tab.panel}
+        </div>
+      ))}
 
       {children}
     </div>
