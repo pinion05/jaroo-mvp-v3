@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, ChevronDown, CircleDollarSign, MessageCircle, RefreshCw } from 'lucide-react'
 
 import { JarooShell } from '@/components/jaroo-shell'
+import { PersonaRoster } from '@/components/ai-trader-persona-roster'
+import { isPersonaSlug, traderProfilePath } from '@/lib/ai-trader/trader-profile-path'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
@@ -274,7 +276,14 @@ export default function AiTraderLedgerPage() {
   useEffect(() => {
     if (!data || focusedTraderRef.current) return
     const slug = new URLSearchParams(window.location.search).get('trader')
-    if (!slug || !data.traders.some((t) => t.slug === slug)) return
+    if (!slug) return
+    // 인격 에이전트(11인)는 이 목록에 섹션이 없다 — 개인 페이지로 보낸다(#408)
+    if (isPersonaSlug(slug)) {
+      focusedTraderRef.current = slug
+      window.location.replace(traderProfilePath(slug))
+      return
+    }
+    if (!data.traders.some((t) => t.slug === slug)) return
     focusedTraderRef.current = slug
     setExpanded((prev) => ({ ...prev, [slug]: true }))
     document.getElementById(`trader-${slug}`)?.scrollIntoView({ block: 'start' })
@@ -419,8 +428,11 @@ export default function AiTraderLedgerPage() {
           </div>
         ) : null}
 
+        {data ? <PersonaRoster traders={data.traders} quotes={quotes} valued={quotesReady || quotesFailed} /> : null}
+
+        {/* 데모 캐릭터(소스 1개 = 캐릭터 1개) 목록 — 인격 에이전트는 위 요약 카드에서 개인 페이지로(#408) */}
         <div className="space-y-5">
-          {(data?.traders ?? []).map((t) => {
+          {(data?.traders ?? []).filter((t) => !isPersonaSlug(t.slug)).map((t) => {
             const a = t.account
             const judgments = t.judgments ?? []
             const isExpanded = Boolean(expanded[t.slug])

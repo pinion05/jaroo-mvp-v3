@@ -55,6 +55,7 @@ import {
   resolveHoldingSymbol,
   type TraderHolder,
 } from '@/lib/ai-trader/trader-holdings'
+import { traderProfilePath } from '@/lib/ai-trader/trader-profile-path'
 import { loadTraderPositions } from '@/lib/ai-trader/trader-positions-loader'
 import type { JarooAuthMe } from '@/lib/supabase/types'
 import { toDeepScanTargetInput } from '@/lib/workflow-types'
@@ -590,7 +591,7 @@ function StockCard({
       </div>
     </article>
     {traderBadgeText && traderHolders ? (
-      <Link href={`${AI_TRADER_LEDGER_PATH}?trader=${encodeURIComponent(traderHolders[0].slug)}`} className={styles.traderBadge}>
+      <Link href={traderProfilePath(traderHolders[0].slug)} className={styles.traderBadge}>
         {traderBadgeText}
       </Link>
     ) : null}

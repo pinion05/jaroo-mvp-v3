@@ -4,9 +4,9 @@ import { ProfileDraftNav } from '@/components/ai-trader-profile-draft-nav'
 import { PERSONA_BY_SLUG, draftPath, loadDraftProfile } from '@/lib/ai-trader/profile-draft-data'
 import type { LedgerJudgment, RivalView, Trade } from '@/lib/ai-trader/profile-types'
 import { formatTraderKrw, formatTraderSignedKrw, formatTraderSignedPercent } from '@/lib/ai-trader/trader-holdings'
-import { FeedTab } from './feed'
-import { dayLabel, formatPlainPercent, kstParts } from './format'
-import { Highlights } from './highlights'
+import { FeedTab } from '@/components/ai-trader-profile/sns/feed'
+import { dayLabel, formatPlainPercent, kstParts } from '@/components/ai-trader-profile/sns/format'
+import { Highlights } from '@/components/ai-trader-profile/sns/highlights'
 import {
   Disclaimer,
   IdentityHeader,
@@ -19,10 +19,10 @@ import {
   type NewsCardItem,
   type RecordLine,
   type RuleRow,
-} from './sections'
-import { ProfileTabs, type ProfileTab } from './tabs'
-import { decisionLabel, toneOf } from './tags'
-import type { Decision, FeedDay, FeedItem, HighlightItem, LogDay, OrderStatusKind } from './types'
+} from '@/components/ai-trader-profile/sns/sections'
+import { ProfileTabs, type ProfileTab } from '@/components/ai-trader-profile/sns/tabs'
+import { decisionLabel, toneOf } from '@/components/ai-trader-profile/sns/tags'
+import type { Decision, FeedDay, FeedItem, HighlightItem, LogDay, OrderStatusKind } from '@/components/ai-trader-profile/sns/types'
 
 // AI 트레이더 프로필 시안 1 "트레이더 인스타"(SNS 타임라인형) — /ai-trader/profile-draft-1/[slug]
 // 서버 컴포넌트. 숫자·시각 문자열은 전부 여기서 KST 로 만들어 props 로 내리고,

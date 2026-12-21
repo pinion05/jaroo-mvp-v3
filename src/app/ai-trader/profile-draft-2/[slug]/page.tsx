@@ -5,12 +5,12 @@ import { notFound } from 'next/navigation'
 import { JarooShell } from '@/components/jaroo-shell'
 import { ProfileDraftNav } from '@/components/ai-trader-profile-draft-nav'
 import { loadDraftProfile } from '@/lib/ai-trader/profile-draft-data'
-import { buildHoldingRows, buildPeriodViews } from './card-utils'
-import { Disclaimer, MetricsGrid, OtherTraders, ProfileHeader, ReturnHero, RivalCompare, SectionLabel } from './card-sections'
-import { HoldingsAccordion } from './holdings-accordion'
-import { PeriodPanel } from './period-panel'
-import { ProfileTabs } from './profile-tabs'
-import { ReportCardPanel, TradesPanel, WordPanel } from './tab-panels'
+import { buildHoldingRows, buildPeriodViews } from '@/components/ai-trader-profile/card/card-utils'
+import { Disclaimer, MetricsGrid, OtherTraders, ProfileHeader, ReturnHero, RivalCompare, SectionLabel } from '@/components/ai-trader-profile/card/card-sections'
+import { HoldingsAccordion } from '@/components/ai-trader-profile/card/holdings-accordion'
+import { PeriodPanel } from '@/components/ai-trader-profile/card/period-panel'
+import { ProfileTabs } from '@/components/ai-trader-profile/card/profile-tabs'
+import { ReportCardPanel, TradesPanel, WordPanel } from '@/components/ai-trader-profile/card/tab-panels'
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params

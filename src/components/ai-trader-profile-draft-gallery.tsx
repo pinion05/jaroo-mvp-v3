@@ -33,6 +33,24 @@ export function ProfileDraftGallery({ initialSlug }: { initialSlug?: string }) {
       <p className="rounded-[12px] border border-[#E8EAEE] bg-[#F7F9FC] px-3 py-2.5 text-[12.5px] leading-5 text-[#5A6473]">
         샘플 데이터(목업 원장)입니다. 캐릭터 이름 대신 슬러그가 보이는 칩은 임시입니다.
       </p>
+      <section className="overflow-hidden rounded-[16px] border border-[#185FA5] bg-white">
+        <div className="flex items-start justify-between gap-3 px-4 py-3">
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-bold text-[#0F1419]">확정본 · 시안 1 + 2 합본</h2>
+            <p className="mt-0.5 text-[12.5px] leading-5 text-[#6E7D91]">
+              1번의 아이덴티티·오늘의 한마디·하이라이트·sticky 탭 + 2번의 수익률 카드·곡선·지표·보유 종목
+            </p>
+          </div>
+          <a href={`/ai-trader/profile-preview/${slug}`} className="shrink-0 rounded-full border border-[#D5D8DD] px-3 py-1.5 text-[12px] font-semibold text-[#0F1419]">
+            새로 열기
+          </a>
+        </div>
+        <iframe
+          title="확정본 프로필"
+          src={`/ai-trader/profile-preview/${slug}`}
+          className="block h-[760px] w-full border-t border-[#E8EAEE]"
+        />
+      </section>
       {PROFILE_DRAFTS.map((d) => (
         <section key={d.id} className="overflow-hidden rounded-[16px] border border-[#E8EAEE] bg-white">
           <div className="flex items-start justify-between gap-3 px-4 py-3">

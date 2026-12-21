@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { DRAFT_RIVAL_PAIRS, draftPath } from '@/lib/ai-trader/profile-draft-data'
+import { RIVAL_PAIRS } from '@/lib/ai-trader/persona-agents.generated'
 import type { TraderProfile } from '@/lib/ai-trader/profile-types'
 import { PERSONA_AGENTS_INFO } from '@/lib/ai-trader/persona-agents.generated'
+import { traderProfilePath } from '@/lib/ai-trader/trader-profile-path'
 import { formatTraderKrw } from '@/lib/ai-trader/trader-holdings'
 import {
   daysText,
@@ -153,11 +154,11 @@ export function RivalCompare({ profile }: { profile: TraderProfile }) {
   return (
     <ul className="space-y-2">
       {rivals.map((r) => {
-        const desc = DRAFT_RIVAL_PAIRS.find(([a, b]) => (a === agent.slug && b === r.slug) || (b === agent.slug && a === r.slug))?.[2]
+        const desc = RIVAL_PAIRS.find(([a, b]) => (a === agent.slug && b === r.slug) || (b === agent.slug && a === r.slug))?.[2]
         return (
           <li key={r.slug}>
             <Link
-              href={draftPath(2, r.slug)}
+              href={traderProfilePath(r.slug)}
               className="block rounded-[14px] border border-[#E8EAEE] bg-white px-3.5 py-3 transition-colors active:bg-[#F7F9FC]"
             >
               <div className="flex items-center justify-between gap-2">
@@ -212,7 +213,7 @@ export function OtherTraders({ slug }: { slug: string }) {
       {others.map((a) => (
         <Link
           key={a.slug}
-          href={draftPath(2, a.slug)}
+          href={traderProfilePath(a.slug)}
           className="flex w-[92px] shrink-0 flex-col items-center rounded-[14px] border border-[#E8EAEE] bg-white px-2 py-3 transition-colors active:bg-[#F7F9FC]"
         >
           <span aria-hidden="true" className="text-[24px] leading-none">{a.emoji}</span>

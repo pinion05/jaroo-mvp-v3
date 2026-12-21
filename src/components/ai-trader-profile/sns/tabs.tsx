@@ -8,7 +8,7 @@ import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { INK, MUTED } from './tags'
 
-export type ProfileTabKey = 'word' | 'log' | 'report'
+export type ProfileTabKey = 'word' | 'log' | 'report' | 'holdings'
 export type ProfileTab = { key: ProfileTabKey; label: string; panel: ReactNode }
 
 const TAB_ID = (key: ProfileTabKey) => `profile-d1-tab-${key}`
