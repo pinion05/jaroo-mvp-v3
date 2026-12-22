@@ -183,10 +183,17 @@ export function buildInterestDirective(sources) {
 - json 블록 밖에는 짧은 인사이트만 쓴다(종목 나열 중복 금지).`;
 }
 
-export async function runInterestTurn({ key, personaKey, dumpText, source, sources }) {
+/** ②⑤ 가 나눠 쓰는 system — 캐릭터와 무관한 바이트(systemPrefix)를 맨 앞에 둔다.
+ *  접두 캐시는 "처음부터 같은 길이"만 인정하므로, 공통 뉴스 블록을 카드 앞에 두면 뒤따르는 캐릭터들이 그만큼 hit을 받는다. */
+export function buildTurnSystem(personaKey, systemPrefix = null) {
+  const sys = buildSharedSystem(personaKey);
+  return systemPrefix ? `${systemPrefix}\n\n${sys}` : sys;
+}
+
+export async function runInterestTurn({ key, personaKey, dumpText, source, sources, systemPrefix = null }) {
   const keys = normalizeSourceKeys(sources ?? source);
   const messages = [
-    { role: "system", content: buildSharedSystem(personaKey) },
+    { role: "system", content: buildTurnSystem(personaKey, systemPrefix) },
     { role: "user", content: `${dumpText}\n${buildInterestDirective(keys)}` },
   ];
   const { content, usage, cost, cacheLine } = await chat(key, messages, { label: `②interest:${personaKey}` });
@@ -273,9 +280,9 @@ export function buildDecisionTail({ interest, advices, account, memory, scanCode
   return parts.join("\n\n");
 }
 
-export async function runDecisionTurn({ key, personaKey, dumpText, tail }) {
+export async function runDecisionTurn({ key, personaKey, dumpText, tail, systemPrefix = null }) {
   const messages = [
-    { role: "system", content: buildSharedSystem(personaKey) },
+    { role: "system", content: buildTurnSystem(personaKey, systemPrefix) },
     { role: "user", content: `${dumpText}\n\n${tail}` },
   ];
   const { content, usage, cost, cacheLine } = await chat(key, messages, { label: `⑤decide:${personaKey}` });

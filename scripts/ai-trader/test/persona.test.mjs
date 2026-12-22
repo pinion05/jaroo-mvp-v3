@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { PERSONA_AGENTS, PERSONA_SLUGS, personaSources, buildPersonaCard, RIVALS } from "../personas.mjs";
 import { SOURCE_KEYS, SOURCES, annotateNewsCodes, normalizeSourceKeys, extractNewsStocks, newsStockEvidence } from "../sources.mjs";
 import { buildEpisodes, positionSignals, evaluateRules, tradingDaysBetween, deepscanBudget, deepscanTriggerMet, renderRulesText, BREAKEVEN_ZONE } from "../discipline.mjs";
-import { applyDirectives, buildDecisionTail, buildSharedSystem, getPersonaSources } from "../turns.mjs";
+import { applyDirectives, buildDecisionTail, buildSharedSystem, buildTurnSystem, getPersonaSources } from "../turns.mjs";
 import { buildDump, serializeNewsStocksSection } from "../dump-builder.mjs";
 import { DEFAULT_CHARACTERS } from "../../../packages/ai-trader/src/characters.ts";
 
@@ -321,6 +321,21 @@ test("[뉴스 종목 — 내 소스로 확인] — 소스는 내 것만, 차트�
   // 오늘 가져오지 않은 소스는 줄 자체가 없다 · 종목이 없으면 제목만
   assert.equal(newsStockEvidence("finance", { code: "005930" }, {}), null);
   assert.equal(serializeNewsStocksSection([], ["chart", "news"], {}), "## 뉴스 종목 — 내 소스로 확인");
+});
+
+test("system 접두 — 공통 뉴스 블록을 카드 앞에 두면 캐릭터 간 접두가 같아진다, ②⑤ 는 같은 함수로 만든다", () => {
+  const a = buildTurnSystem("p-topsungi");
+  assert.equal(a, buildSharedSystem("p-topsungi"), "접두가 없으면 기존 system 그대로");
+  assert.equal(a.indexOf("너는 jaroo"), 0, "기존: 카드로 시작 → 캐릭터 간 공유 접두 0");
+  const P = "## 소스 — 뉴스 기사 [news]\n\n[1]\n기사…";
+  const pa = buildTurnSystem("p-topsungi", P), pb = buildTurnSystem("p-kalgachi", P);
+  assert.ok(pa.startsWith(`${P}\n\n`) && pb.startsWith(`${P}\n\n`), "공통 뉴스가 접두 → 카드가 달라도 그만큼은 같다");
+  assert.equal(pa.slice(P.length + 2), a, "카드·규칙은 기존 바이트 그대로 뒤에 붙는다");
+  // 뉴스를 뺀 user 덤프 — 소스가 하나여도 헤더를 단다(지시문이 "## 소스 —" 헤더를 찾는다)
+  const one = buildDump({ sources: ["drop"], sourceData: { dropRows: [{ no: 1, symbol: "032350", name: "롯데관광개발", market: "KOSDAQ", vr20: 6.83, vol_streak: 1, change_pct: -18.65, value_mn: 41400, close: 21250, trend_label: "하락", above_ma20: false, bullish_count: 0, patterns: 6, bearish_count: 1, top: null }] }, holdings: [], asOf: "2026-12-22", alwaysHeader: true });
+  assert.ok(one.text.startsWith("## 소스 — 급락 종목 [drop]\n\n[1] 롯데관광개발"));
+  const onePlain = buildDump({ sources: ["drop"], sourceData: one.meta ? {} : {}, holdings: [], asOf: "2026-12-22" });
+  assert.ok(!onePlain.text.startsWith("## 소스 —"), "옵션 없으면 기존 단일 소스 포맷(헤더 없음) 그대로");
 });
 
 test("소스 레지스트리 — 인격용 소스 3개는 레거시 label/slug 없음, 키 정규화 통과", () => {
