@@ -9,6 +9,29 @@ import { buildRecoveryForecastFromPriceSeries } from '../../../../../packages/de
 const NAVER_STOCK_API_BASE = 'https://m.stock.naver.com/api'
 const BRIEFING_SNAPSHOT_TIMEOUT_MS = 15_000
 const BRIEFING_SNAPSHOT_CACHE_TTL_MS = 15_000
+// 2026-12-22 보안 정리(#402): 라우트가 공개(딥스캔 로딩은 로그인 게이트 안이지만 ETF 화면 등 게스트 경로에서도
+// 호출될 수 있음)라 상류(네이버·크롤러)를 때리는 무인증 릴레이가 되지 않도록 IP별 슬라이딩 윈도를 건다.
+// etf/profile(30/5분)과 같은 방어. 15초 결과 캐시가 있어 정상 사용은 캐시로 흡수된다.
+export const BRIEFING_SNAPSHOT_RATE_LIMIT_MAX = 30
+export const BRIEFING_SNAPSHOT_RATE_LIMIT_WINDOW_MS = 5 * 60_000
+const briefingSnapshotRateBuckets = new Map<string, number[]>()
+
+export function isBriefingSnapshotRateLimited(key: string, now = Date.now()): boolean {
+  const windowStart = now - BRIEFING_SNAPSHOT_RATE_LIMIT_WINDOW_MS
+  const stamps = (briefingSnapshotRateBuckets.get(key) ?? []).filter((stamp) => stamp > windowStart)
+  if (stamps.length >= BRIEFING_SNAPSHOT_RATE_LIMIT_MAX) {
+    briefingSnapshotRateBuckets.set(key, stamps)
+    return true
+  }
+  stamps.push(now)
+  briefingSnapshotRateBuckets.set(key, stamps)
+  return false
+}
+
+export function resolveBriefingSnapshotClientKey(request: NextRequest): string {
+  const forwardedFor = request.headers.get('x-forwarded-for')
+  return forwardedFor?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown'
+}
 const DAILY_PRICE_PAGE_SIZE = 60
 
 type NaverPriceRow = {
@@ -556,6 +579,11 @@ function jsonSuccess(body: BriefingSnapshotSuccessBody, cacheTtlMs: number) {
 }
 
 export async function handleBriefingSnapshotRequest(request: NextRequest, options: BriefingSnapshotRequestOptions = {}) {
+  // 가드는 캐시 조회·상류 호출보다 먼저 — 과다 요청은 캐시로도 못 받는다.
+  if (isBriefingSnapshotRateLimited(resolveBriefingSnapshotClientKey(request), options.now?.() ?? Date.now())) {
+    return jsonError(429, 'rate-limited', 'too many requests')
+  }
+
   const code = normalizeKrCode(request.nextUrl.searchParams.get('code'))
   const ticker = normalizeUsTicker(request.nextUrl.searchParams.get('ticker'))
   const market = request.nextUrl.searchParams.get('market')

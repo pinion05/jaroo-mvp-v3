@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { resolveDeepScanSlimUpstreamPath, resolveKrDeepScanSlimVersion } from './route'
+import { resolveDeepScanSlimUpstreamPath, resolveKrDeepScanSlimVersion } from './shared'
 
 test('KR slim version resolver는 명시적 v1.2 요청만 canonical v1.2로 승격한다', () => {
   assert.equal(resolveKrDeepScanSlimVersion(null), 'v1.1')
