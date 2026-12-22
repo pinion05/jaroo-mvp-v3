@@ -100,9 +100,11 @@ node scripts/ai-trader/dump-builder.mjs --source chart --source news \
   2글자 이름은 잘 아는 종목만 · 언급 많은 40개), `serializeNewsStocksSection()`이 **이 트레이더의 소스로만** 확인한 줄을 싣는다.
   패턴 점수는 차트를 보는 트레이더(탑승이·돋보기·칼같이·그림이)의 블록에만 나온다. 소스 블록(상위 N개)은 그대로이고,
   fetch 가 함께 받는 조회용 전체 리스트(`chartLookup` · `financeLookup` 1000 · `disclosureLookup` 1000 · `dividendLookup` 전체)에서
-  코드를 찾는다 — 리스트 밖은 "1000위 밖"처럼 사실대로 적는다. 차트 조회용은 기본이 API 상한인 종합 순위 상위 500인데,
-  뉴스 상위 종목(대형주·증권사)은 패턴 순위가 대부분 그 밖이라 실질적으로 쓸 수 없다 — krchart 와 같은 호스트면
-  `KRCHART_SCREENER_SNAPSHOT=<krchart>/data/screener.json`(전종목 2,500여 행, 평일 16:10 스캔)으로 전종목을 읽는다.
+  코드를 찾는다 — 리스트 밖은 "1000위 밖"처럼 사실대로 적는다. 차트 조회용은 API 상한인 종합 순위 상위 500인데, 뉴스 상위 종목
+  (대형주·증권사)은 패턴 순위가 대부분 그 밖이다. 그래서 차트를 보는 트레이더는 블록을 만들기 전에 `completeChartLookup()`이
+  **상위 500 밖인 뉴스 종목을 실시간으로 분석**해 조회 리스트에 채운다(`live: true`) — `/api/analyze`를 스크리너 고정 파라미터
+  (`CHART_SCREENER_PARAMS`)로 부르고, 종합 점수는 `screenerRank()`(krchart 와 같은 식, 저장 행 500/500 일치), 거래량은
+  `/api/fchart` 일봉으로 `volumeStats()`(krchart 와 같은 정의) 계산. 종목당 약 0.1~1.5초, 4개 동시. 전체 순위는 모르니 "상위 500 밖".
   거래량·급락·급등은 자기 상위 목록에 없으면 차트 조회 리스트의 배율·등락으로 말한다(차트를 함께 받는 트레이더만).
   뽑은 종목 수는 출력 json 의 `newsStocks` 에 있다.
   ```

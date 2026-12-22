@@ -304,6 +304,13 @@ test("[뉴스 종목 — 내 소스로 확인] — 소스는 내 것만, 차트�
   assert.equal(l1, "[1] SK하이닉스(000660) · 기사 1,4(2건) · [거래량] 배율 1.20배 · 평균 초과 0일 · 전일 -1.50% · [차트] 패턴 종합 78.2점(전체 127위) · 하강 쐐기(상승·확정 81.0) · 상승 우위 85.8 · 상승 정배열 · MA20 위");
   assert.equal(l2, "[2] 삼성전자(005930) · 기사 2(1건) · [거래량] 거래량 상위 밖 · [차트] 패턴 종합 500위 밖");
 
+  // 실시간으로 채운 행(live)은 전체 순위 대신 "상위 500 밖" — 점수·패턴·거래량은 상위 목록 행과 같은 조건이다
+  const live = serializeNewsStocksSection([stocks[1]], ["volume", "chart", "news"], { ...sourceData, chartLookup: [
+    ...sourceData.chartLookup,
+    { live: true, symbol: "005930", rank: 26.2, no: null, top: { kind: "하강 쐐기", direction: "상승", status: "확정", score: 39.8, active: true }, bias: "중립", net: 51.6, trend_label: "혼조", above_ma20: true, vr20: 4.53, vol_streak: 2, change_pct: 15.41 },
+  ] }).split("\n");
+  assert.equal(live[2], "[1] 삼성전자(005930) · 기사 2(1건) · [거래량] 배율 4.53배 · 평균 초과 2일 · 전일 +15.41% · [차트] 패턴 종합 26.2점(상위 500 밖) · 하강 쐐기(상승·확정 39.8) · 중립 51.6 · 혼조 · MA20 위");
+
   // 차트를 보지 않는 트레이더(다람이: dividend·disclosure)의 블록엔 패턴 점수가 없다 — sourceData 에 chartLookup 이 있어도
   const darami = serializeNewsStocksSection(stocks, ["dividend", "disclosure", "news"], { ...sourceData, dividendRows: [], disclosureItems: [], disclosureLookup: [{ no: 3, code: "005930", score: -8, events: [{ report_nm: "주요사항보고서(유상증자)" }] }] });
   assert.equal(darami.includes("[차트]"), false);

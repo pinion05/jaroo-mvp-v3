@@ -25,7 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDump, withEvidence, serializeNewsStocksSection } from "./dump-builder.mjs";
 import { getKey } from "./llm.mjs";
-import { fetchSources, getSource, j, fetchHigh52w, extractNewsStocks } from "./sources.mjs";
+import { fetchSources, getSource, j, fetchHigh52w, extractNewsStocks, completeChartLookup } from "./sources.mjs";
 import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision, applyDirectives, getPersonaSources } from "./turns.mjs";
 import { PERSONA_AGENTS, personaSources } from "./personas.mjs";
 import { buildEpisodes, positionSignals, evaluateRules, deepscanBudget, deepscanTriggerMet, addTradingDays } from "./discipline.mjs";
@@ -165,6 +165,8 @@ if (agent) {
   for (const s of newsStocks.all) for (const n of s.names) if (!priorityNames.has(n)) priorityNames.set(n, s.code); // 표기는 뽑은 전부
 }
 if (agent && newsStocks.stocks.length) {
+  // 차트를 보는 트레이더만: 뉴스 종목 중 스크리너 상위 500 밖인 종목을 실시간으로 분석해 조회 리스트를 채운다
+  if (sourceKeys.includes("chart")) await completeChartLookup(sourceData, newsStocks.stocks.map((s) => s.code), { log });
   extraBlocks.push(serializeNewsStocksSection(newsStocks.stocks, sourceKeys, sourceData));
 }
 
