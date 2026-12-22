@@ -115,8 +115,11 @@ node scripts/ai-trader/dump-builder.mjs --source chart --source news \
 ---
 
 2026-11-19. 캐릭터 3인이 **각각 다른 데이터 소스만** 보고 종목을 발굴하고, 긍정 픽에
-딥스캔을 돌려 성향 게이트로 매수를 판정한다. 기존 뉴스 단일 소스(소심이/돌진이/배당콕)
-파이프라인은 그대로 두고, 새 세트가 나란히 돈다.
+딥스캔을 돌린다. **2026-11-21 스펙 v2부터 딥스캔은 '조언'이다 — 라이브 매매 경로(`run-turn-live.mjs`)
+에는 성향 게이트(45/50/55)가 없고**, 페르소나 LLM이 조언 블록(`turns.mjs` `renderAdviceBlock` —
+"이것은 조언이다. 최종 결정은 당신이다")을 받아 최종 결정한다. 아래 문턱 표는 레거시 draft5
+파이프라인(`run-pipeline.mjs`)의 **정보용 라벨**로만 남아 있다(#399 결정). 기존 뉴스 단일 소스
+(소심이/돌진이/배당콕) 파이프라인은 그대로 두고, 새 세트가 나란히 돈다.
 
 ```
 [뉴스콕]  네이버 메인뉴스 50건 (:13020)  ──┐
@@ -124,12 +127,13 @@ node scripts/ai-trader/dump-builder.mjs --source chart --source news \
 [재무콕]  재무 스코어 상위 (:8088)        ──┘         (인사이트 + json)        │
                                                                         딥스캔 (jaroo /api/deepscan)
                                                                                 │
-                                                            성향 게이트(문턱) → sizing → draft5-source-live.json
+                                   (라이브) 조언 블록 → 페르소나 LLM 결정
+                                   (레거시 draft5) 문턱 라벨 + sizing → draft5-source-live.json
 ```
 
 ## 캐릭터
 
-| 캐릭터 | 소스 | 성향 | 게이트 문턱(hero) |
+| 캐릭터 | 소스 | 성향 | 레거시 draft5 문턱(hero, 정보용) |
 |---|---|---|---|
 | 뉴스콕 | `news` — 네이버 메인뉴스 50건 | 속보 중독. 이슈·수급 모멘텀. 뉴스에 없으면 관심 밖 | 45 |
 | 차트콕 | `chart` — krchart 상승 25 + 하락 15 후보 | 패턴·추세만 믿음. 그림 지저분하면 상승 후보도 거름 | 50 |
@@ -158,7 +162,8 @@ node scripts/ai-trader/discovery.mjs
 node scripts/ai-trader/discovery.mjs --only chart            # 단독 실행
 node scripts/ai-trader/discovery.mjs --bullish 25 --bearish 15 --finance-top 30
 
-# 풀 파이프라인 (발굴 → 딥스캔 → 게이트 → AI 일기) — web(3002)+crawler(3040) 기동 후
+# 레거시 draft5 파이프라인 (발굴 → 딥스캔 → 문턱 라벨 → AI 일기) — web(3002)+crawler(3040) 기동 후
+# (라이브 매매는 run-turn-live.mjs — 게이트 없음, 딥스캔은 조언)
 PORT=3002 npm run dev                                        # 별도 터미널
 CHAR_SET=source node scripts/ai-trader/run-pipeline.mjs      # → public/ai-trader/draft5-source-live.json
 node scripts/ai-trader/run-pipeline.mjs                      # 기존 세트(소심이/돌진이/배당콕) — 그대로
@@ -166,7 +171,7 @@ node scripts/ai-trader/run-pipeline.mjs                      # 기존 세트(소
 
 산출물:
 - `scripts/ai-trader/output/discovery-source-{stamp}.{json,md}` — 발굴 결과(소스 원본 후보 + 3인 인사이트·픽)
-- `public/ai-trader/draft5-source-live.json` — 풀 결과(게이트 판정·딥스캔 리포트·일기). 상태는 `draft5-source-live.status.json`
+- `public/ai-trader/draft5-source-live.json` — 풀 결과(문턱 라벨·딥스캔 리포트·일기). 상태는 `draft5-source-live.status.json`
 
 ## 구현 메모
 
@@ -181,4 +186,6 @@ node scripts/ai-trader/run-pipeline.mjs                      # 기존 세트(소
 - `run-pipeline.mjs` — `CHAR_SET=source`로 소스 세트 활성화. 딥스캔 대상은 캐릭터 라운드로빈으로
   뽑아 상한(12) 잘림이 특정 캐릭터에 몰리지 않게 한다. 일기 프롬프트는 소스별 근거(뉴스 헤드라인 vs
   패턴/재무 숫자)를 인용하도록 분기한다.
-- 게이트/sizing 규칙은 기존과 동일(문턱 +25↑ 큰 비중, +10↑ 중간, 그 외 반 티켓).
+- 레거시 draft5의 문턱 라벨/sizing 규칙은 기존과 동일(문턱 +25↑ 큰 비중, +10↑ 중간, 그 외 반 티켓).
+  **라이브 매매(`run-turn-live.mjs`)에는 이 게이트가 없다** — 딥스캔 결과는 조언 블록으로만 들어가고
+  매수/보류는 페르소나 LLM이 정한다(스펙 v2 §0, #399). 문턱을 라이브에 다시 넣으려면 별도 이슈로.
