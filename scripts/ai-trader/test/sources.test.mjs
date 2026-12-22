@@ -12,7 +12,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource, normalizeSourceKeys, mergeSourceResults, fetchSources } from "../sources.mjs";
+import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource, normalizeSourceKeys, mergeSourceResults, fetchSources, completeChartLookup, screenerRank, volumeStats, CHART_SCREENER_PARAMS } from "../sources.mjs";
 import { PERSONAS, getPersonaSources } from "../turns.mjs";
 import { PERSONA_AGENTS, personaSources } from "../personas.mjs";
 import { buildDump, collectEvidence, serializeHoldingsSection, withEvidence } from "../dump-builder.mjs";
@@ -282,7 +282,8 @@ async function withFetch(routes, fn) {
     calls.push(String(url));
     const hit = Object.entries(routes).find(([re]) => new RegExp(re).test(String(url)));
     if (!hit) return new Response(JSON.stringify({ error: "no route" }), { status: 404 });
-    return new Response(JSON.stringify(typeof hit[1] === "function" ? hit[1](String(url)) : hit[1]), { status: 200, headers: { "content-type": "application/json" } });
+    const val = typeof hit[1] === "function" ? hit[1](String(url)) : hit[1];
+    return new Response(typeof val === "string" ? val : JSON.stringify(val), { status: 200, headers: { "content-type": typeof val === "string" ? "text/plain" : "application/json" } });
   };
   try { return { result: await fn(), calls }; } finally { globalThis.fetch = orig; }
 }
@@ -326,19 +327,66 @@ test("fetch 가드 — 구버전 krchart 가 파라미터를 무시하면 에러
   await assert.rejects(() => withFetch({ "/api/screener\\?": { error: "스캔 결과가 없습니다" } }, () => SOURCES.volume.fetch()), /results 없음/);
 });
 
-test("fetch 기존 소스 — 차트(상승 25+하락 15)·재무(list→financeItems) 모양 유지", async () => {
+test("fetch 기존 소스 — 차트(상승 25+하락 15)·재무(list→financeItems) 모양 유지, 조회용 전체 리스트는 소스 블록 밖", async () => {
   const chart = await withFetch({
     "direction=bullish": { results: [krchartRow({})], started_at: "2026-12-01 16:10:26" },
     "direction=bearish": { results: [krchartRow({ symbol: "006570", name: "대림통상", rank: 1 })] },
+    "top=500&sort=rank": { results: [krchartRow({ rank: 69.5 }), krchartRow({ symbol: "005930", name: "삼성전자", rank: 48.5 })] },
   }, () => SOURCES.chart.fetch());
   assert.deepEqual(chart.result.sourceData.chartRows.map((r) => r.side), ["상승", "하락"]);
-  assert.equal(chart.calls.length, 2);
-  assert.match(chart.result.log, /^차트 덤프: 상승 1 \+ 하락 1 \(2026-12-01 기준\)$/);
+  assert.equal(chart.calls.length, 3);
+  assert.match(chart.calls[2], /\/api\/screener\?top=500&sort=rank$/);
+  assert.deepEqual(chart.result.sourceData.chartLookup.map((r) => [r.no, r.symbol]), [[1, "115500"], [2, "005930"]]);
+  assert.equal(SOURCES.chart.count(chart.result.sourceData), 2, "조회 리스트는 소스 블록 개수에 안 센다");
+  assert.equal(chart.result.log, "차트 덤프: 상승 1 + 하락 1 (2026-12-01 기준)\n차트 조회용: 종합 순위 상위 2행");
 
-  const fin = await withFetch({ "/api/scores/rank": { basis: "2025/12", list: [{ stock_code: "093320", corp_name: "케이아이엔엑스", market: "KOSDAQ", total_score: 71.2, grade: "B+", basis: "2025/12", fscore: 7, categories: [{ name: "수익성", points: 24.5 }] }], generated_at: "2026-11-25T23:10:53Z" } }, () => SOURCES.finance.fetch());
+  // 뉴스 종목이 스크리너 상위 500 에 없으면 실시간 분석으로 채운다 — 고정 파라미터(스크리너와 같은 조건)·같은 rank 식·활성 패턴 우선
+  const bars = Array.from({ length: 25 }, (_, i) => ({ date: `202611${String(i + 1).padStart(2, "0")}`, volume: 100 }));
+  bars[24] = { date: "20261221", volume: 453 };
+  const xml = `<result>${bars.map((b) => `  <item data="${b.date}|100|110|90|100|${b.volume}"/>`).join("\n")}</result>`;
+  const logs = [];
+  const live = await withFetch({
+    "/api/analyze\\?symbol=005380": {
+      symbol: "005380", name: "현대차", market: "KOSPI", last_close: 322500, change_pct: 15.41, last_date: "2026-12-21",
+      signal: { net: 85.8, trend: 1.0, bullish_score: 76.0, bearish_score: 0.0, bullish_count: 1, bearish_count: 0, bias: "상승 우위", trend_label: "상승 정배열", ma20: 294000 },
+      patterns: [
+        { code: "double_top", kind: "이중천장", direction: "하락", status: "확정", score: 90, active: false },
+        { code: "falling_wedge", kind: "하강 쐐기", direction: "상승", status: "확정", score: 81, active: true, start: "2026-09-16", end: "2026-11-23", target: 3862, stop: 1970 },
+      ],
+    },
+    "/api/analyze\\?symbol=000000": { error: "no such stock" },
+    "/api/fchart\\?symbol=005380": xml,
+    "/api/fchart\\?symbol=000000": xml,
+  }, async () => {
+    const sd = { chartLookup: [{ symbol: "115500", rank: 69.5, no: 1 }] };
+    const n = await completeChartLookup(sd, ["005380", "115500", "000000", "abc"], { log: (l) => logs.push(l) });
+    return { n, sd };
+  });
+  assert.equal(live.result.n, 1, "상위 500 에 이미 있는 종목·6자리 아닌 코드는 건너뛴다");
+  assert.deepEqual(live.calls.filter((u) => u.includes("/api/analyze")).map((u) => u.replace(/^.*\?/, "")), [
+    `symbol=005380&pivot_k=${CHART_SCREENER_PARAMS.pivot_k}&tol_pct=${CHART_SCREENER_PARAMS.tol_pct}&min_span=${CHART_SCREENER_PARAMS.min_span}`,
+    "symbol=000000&pivot_k=4&tol_pct=2.5&min_span=15",
+  ]);
+  const row = live.result.sd.chartLookup.at(-1);
+  assert.equal(row.live, true);
+  assert.equal(row.symbol, "005380");
+  assert.equal(row.rank, 69.5, "스크리너와 같은 rank 식(상위 500 저장 행 500/500 일치)");
+  assert.equal(row.above_ma20, true);
+  assert.deepEqual([row.top.code, row.top.kind, row.top.score, row.top_score], ["falling_wedge", "하강 쐐기", 81, 81], "활성 패턴이 비활성 고득점(90)보다 우선");
+  assert.deepEqual([row.vr20, row.vol_streak], [4.53, 1], "krchart volume_stats 와 같은 정의(직전 20봉 평균)");
+  assert.equal(live.result.sd.chartLookup.length, 2, "실패한 종목은 넣지 않는다");
+  assert.equal(logs.length, 2);
+  assert.match(logs[0], /^차트 실시간 분석 실패 000000: /);
+  assert.equal(logs[1], "차트 실시간 분석: 1종목 (실패 1) — 스크리너 상위 500 밖인 뉴스 종목");
+  assert.equal(await completeChartLookup({}, ["005380"]), 0, "차트를 받지 않았으면 아무것도 안 한다");
+
+  const fin = await withFetch({ "/api/scores/rank": { basis: "2025/12", generated_at: "2026-11-25T23:10:53Z", list: [{ stock_code: "093320", corp_name: "케이아이엔엑스", market: "KOSDAQ", total_score: 71.2, grade: "B+", basis: "2025/12", fscore: 7, categories: [{ name: "수익성", points: 24.5 }] }, { rank: 887, stock_code: "005930", corp_name: "삼성전자", market: "KOSPI", total_score: 41.25, grade: "B" }] } }, () => SOURCES.finance.fetch());
+  assert.match(fin.calls[0], /\/api\/scores\/rank\?top=1000$/);
+  assert.deepEqual(fin.result.sourceData.financeItems.map((x) => [x.no, x.code]), [[1, "093320"], [2, "005930"]]);
+  assert.deepEqual(fin.result.sourceData.financeLookup.map((x) => [x.no, x.code, x.score]), [[1, "093320", 71.2], [887, "005930", 41.25]], "조회용은 API 순위·소스 블록은 앞 30");
   assert.equal(fin.result.sourceData.financeItems[0].cats["수익성"], 24.5);
   assert.equal(fin.result.nameToCode.get("케이아이엔엑스"), "093320");
-  assert.match(fin.result.log, /^재무 덤프: 1종목 \(2026-11-25T23:10:53Z 생성, 2025\/12\)$/);
+  assert.match(fin.result.log, /^재무 덤프: 2종목 \(2026-11-25T23:10:53Z 생성, 2025\/12\)$/);
   await assert.rejects(() => withFetch({ "/api/scores/rank": { error: "x" } }, () => SOURCES.finance.fetch()), /list 없음/);
 });
 
@@ -366,13 +414,26 @@ test("fetch 공시 — dart-disclosure-crawler 호재 25 + 악재 10 병합·중
     },
   }, () => SOURCES.disclosure.fetch());
   assert.equal(calls.length, 2);
-  assert.match(calls[0], /\/api\/scores\/rank\?top=25&days=10&min_score=1&include_zero=0$/);
-  assert.match(calls[1], /\/api\/scores\/rank\?top=10&days=10&max_score=-1&sort=asc&include_zero=0$/);
+  assert.match(calls[0], /\/api\/scores\/rank\?top=1000&days=10&min_score=1&include_zero=0$/);
+  assert.match(calls[1], /\/api\/scores\/rank\?top=1000&days=10&max_score=-1&sort=asc&include_zero=0$/);
   assert.deepEqual(result.sourceData.disclosureItems.map((x) => [x.no, x.side, x.code]), [
     [1, "호재", "123410"],
     [2, "악재", "276040"],
   ]);
+  assert.deepEqual(result.sourceData.disclosureLookup.map((x) => [x.no, x.code, x.score]), [[1, "123410", 10], [2, "276040", -24]], "조회용은 점수 내림차순 전체");
   assert.equal(result.nameToCode.get("코리아에프티"), "123410");
   assert.equal(result.log, "공시 덤프: 호재 1 + 악재 1 (20261130~20261211, 10거래일 기준)");
   await assert.rejects(() => withFetch({ "/api/scores/rank": { error: "down" } }, () => SOURCES.disclosure.fetch()), /list 없음/);
+});
+
+
+test("스크리너 종합 점수·거래량 통계 식 — krchart 와 같다(저장 행 실측값)", () => {
+  // 모비스(250060) 2026-12-21 저장 행: net 85.8 · bullish_score 76.0 · trend 1.0 → rank 69.5
+  assert.equal(screenerRank({ net: 85.8, trend: 1.0, bullish_score: 76.0, bearish_score: 0.0 }), 69.5);
+  // 하락 우위는 bearish_score · 추세정합은 (1 − trend): 67.4 × (0.55 + 0.30·0.434 + 0.15·0.75) = 53.4
+  assert.equal(screenerRank({ net: 28.3, trend: 0.25, bullish_score: 0.0, bearish_score: 67.4 }), 53.4);
+  assert.deepEqual(volumeStats([]), [0, 0]);
+  assert.deepEqual(volumeStats(Array.from({ length: 21 }, () => ({ volume: 100 }))), [1, 0], "평균과 같으면 초과 아님");
+  // 22봉 100 → 3봉 150: 마지막 봉 기준 직전 20봉 평균 105 → 1.43배, 최근 3봉이 각각 자기 직전 20봉 평균(105·107.5·100)을 넘는다
+  assert.deepEqual(volumeStats([...Array.from({ length: 22 }, () => ({ volume: 100 })), ...Array.from({ length: 3 }, () => ({ volume: 150 }))]), [1.43, 3]);
 });

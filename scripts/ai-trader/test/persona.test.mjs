@@ -9,10 +9,10 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { PERSONA_AGENTS, PERSONA_SLUGS, personaSources, buildPersonaCard, RIVALS } from "../personas.mjs";
-import { SOURCE_KEYS, SOURCES, annotateNewsCodes, normalizeSourceKeys } from "../sources.mjs";
+import { SOURCE_KEYS, SOURCES, annotateNewsCodes, normalizeSourceKeys, extractNewsStocks, newsStockEvidence } from "../sources.mjs";
 import { buildEpisodes, positionSignals, evaluateRules, tradingDaysBetween, deepscanBudget, deepscanTriggerMet, renderRulesText, BREAKEVEN_ZONE } from "../discipline.mjs";
 import { applyDirectives, buildDecisionTail, buildSharedSystem, getPersonaSources } from "../turns.mjs";
-import { buildDump } from "../dump-builder.mjs";
+import { buildDump, serializeNewsStocksSection } from "../dump-builder.mjs";
 import { DEFAULT_CHARACTERS } from "../../../packages/ai-trader/src/characters.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -251,6 +251,76 @@ test("뉴스 코드 표기 — 다른 소스 종목만, 조사는 허용, 라틴
   assert.equal(annotateNewsCodes(articles, null), articles);
   const dump = buildDump({ sources: ["volume", "news"], sourceData: { volumeRows: [], articles }, holdings: [], asOf: "2026-12-18", annotate: names });
   assert.match(dump.text, /삼성전자\(005930\)가/);
+});
+
+// ---------------------------------------------------------------- 뉴스 종목 — 내 소스로 확인
+
+test("뉴스 종목 뽑기 — 유니버스 전체 이름, 경계 규칙, 2글자는 잘 아는 종목만, 기사당 1회, 언급 많은 순", () => {
+  const names = new Map([
+    ["삼성전자", "005930"], ["현대차", "005380"], ["현대자동차", "005380"], ["SK하이닉스", "000660"], ["SK", "034730"],
+    ["기아", "000270"], ["남성", "004270"], ["대상", "001680"], ["증권", "001510"], ["AI", "357880"],
+  ]);
+  const articles = [
+    { text: "삼성전자가 HBM4 양산. 현대차도 좋다. 남성 의류 매출이 늘었다. 증권사들이 목표가 올렸다. AI 시대." },
+    { text: "삼성전자우가 급등, 기아가 발표했다. 대상은 하락." },
+    { text: "SK하이닉스와 SK·삼성전자가 함께 간다. 삼성전자, 삼성전자." },
+    { text: "관련 없는 기사" },
+  ];
+  const { stocks, matched, all } = extractNewsStocks(articles, names);
+  assert.equal(matched, 5);
+  assert.deepEqual(stocks.map((x) => [x.code, x.name, x.articleNos]), [
+    ["005930", "삼성전자", [1, 3]],
+    ["000270", "기아", [2]],
+    ["000660", "SK하이닉스", [3]],
+    ["005380", "현대차", [1]],
+    ["034730", "SK", [3]],
+  ]);
+  // 라틴 이름 뒤에 한글이 붙으면 다른 이름으로 본다(표기 규칙과 동일) — "SK가" 는 뽑지 않는다
+  assert.equal(extractNewsStocks([{ text: "SK가 발표했다. LG전자도 함께." }], names).matched, 0);
+  // 일반어와 겹치는 2글자(남성)·블랙리스트(대상)·2글자 별칭(증권·AI)는 뽑지 않고, 더 긴 이름 안쪽(SK→SK하이닉스)도 아니다
+  assert.equal(stocks.some((x) => ["004270", "001680", "001510", "357880"].includes(x.code)), false);
+  assert.equal(extractNewsStocks(articles, names, { max: 2 }).stocks.length, 2);
+  assert.equal(all.length, 5, "all 은 전체(기사 본문 코드 표기용)");
+  assert.equal(extractNewsStocks(articles, names, { max: 2 }).matched, 5, "max 는 블록에 싣는 수만 자른다");
+  assert.equal(extractNewsStocks(articles, names, { max: 2 }).all.length, 5);
+  assert.deepEqual(extractNewsStocks([], names), { stocks: [], matched: 0, all: [] });
+  assert.deepEqual(extractNewsStocks(articles, null), { stocks: [], matched: 0, all: [] });
+});
+
+test("[뉴스 종목 — 내 소스로 확인] — 소스는 내 것만, 차트는 당일 전체 순위에서, 리스트 밖은 'N위 밖'", () => {
+  const stocks = [
+    { code: "000660", name: "SK하이닉스", names: ["SK하이닉스"], articleNos: [1, 4] },
+    { code: "005930", name: "삼성전자", names: ["삼성전자"], articleNos: [2] },
+  ];
+  const sourceData = {
+    volumeRows: [],
+    chartRows: [],
+    chartLookup: [{ no: 127, symbol: "000660", rank: 78.2, top: { kind: "하강 쐐기", direction: "상승", status: "확정", score: 81 }, bias: "상승 우위", net: 85.8, trend_label: "상승 정배열", above_ma20: true, vr20: 1.2, vol_streak: 0, change_pct: -1.5 }],
+    financeLookup: [{ no: 887, code: "005930", score: 41.25, grade: "B" }],
+  };
+  const [head, intro, l1, l2] = serializeNewsStocksSection(stocks, ["volume", "chart", "news"], sourceData).split("\n");
+  assert.equal(head, "## 뉴스 종목 — 내 소스로 확인");
+  assert.match(intro, /네 소스\(\[거래량\] \[차트\]\)/, "뉴스는 기사 번호로 이미 있어 제외");
+  assert.equal(l1, "[1] SK하이닉스(000660) · 기사 1,4(2건) · [거래량] 배율 1.20배 · 평균 초과 0일 · 전일 -1.50% · [차트] 패턴 종합 78.2점(전체 127위) · 하강 쐐기(상승·확정 81.0) · 상승 우위 85.8 · 상승 정배열 · MA20 위");
+  assert.equal(l2, "[2] 삼성전자(005930) · 기사 2(1건) · [거래량] 거래량 상위 밖 · [차트] 패턴 종합 500위 밖");
+
+  // 실시간으로 채운 행(live)은 전체 순위 대신 "상위 500 밖" — 점수·패턴·거래량은 상위 목록 행과 같은 조건이다
+  const live = serializeNewsStocksSection([stocks[1]], ["volume", "chart", "news"], { ...sourceData, chartLookup: [
+    ...sourceData.chartLookup,
+    { live: true, symbol: "005930", rank: 26.2, no: null, top: { kind: "하강 쐐기", direction: "상승", status: "확정", score: 39.8, active: true }, bias: "중립", net: 51.6, trend_label: "혼조", above_ma20: true, vr20: 4.53, vol_streak: 2, change_pct: 15.41 },
+  ] }).split("\n");
+  assert.equal(live[2], "[1] 삼성전자(005930) · 기사 2(1건) · [거래량] 배율 4.53배 · 평균 초과 2일 · 전일 +15.41% · [차트] 패턴 종합 26.2점(상위 500 밖) · 하강 쐐기(상승·확정 39.8) · 중립 51.6 · 혼조 · MA20 위");
+
+  // 차트를 보지 않는 트레이더(다람이: dividend·disclosure)의 블록엔 패턴 점수가 없다 — sourceData 에 chartLookup 이 있어도
+  const darami = serializeNewsStocksSection(stocks, ["dividend", "disclosure", "news"], { ...sourceData, dividendRows: [], disclosureItems: [], disclosureLookup: [{ no: 3, code: "005930", score: -8, events: [{ report_nm: "주요사항보고서(유상증자)" }] }] });
+  assert.equal(darami.includes("[차트]"), false);
+  assert.equal(darami.includes("[거래량]"), false);
+  assert.match(darami, /^\[1\] SK하이닉스\(000660\) · 기사 1,4\(2건\) · \[배당\] 배당 공시 없음\(10거래일\) · \[공시\] 공시 점수 없음\(10거래일\)$/m);
+  assert.match(darami, /^\[2\] 삼성전자\(005930\) · 기사 2\(1건\) · \[배당\] 배당 공시 없음\(10거래일\) · \[공시\] 공시 -8 · 전체 3위 · 유상증자$/m);
+
+  // 오늘 가져오지 않은 소스는 줄 자체가 없다 · 종목이 없으면 제목만
+  assert.equal(newsStockEvidence("finance", { code: "005930" }, {}), null);
+  assert.equal(serializeNewsStocksSection([], ["chart", "news"], {}), "## 뉴스 종목 — 내 소스로 확인");
 });
 
 test("소스 레지스트리 — 인격용 소스 3개는 레거시 label/slug 없음, 키 정규화 통과", () => {

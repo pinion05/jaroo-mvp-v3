@@ -23,9 +23,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildDump, withEvidence } from "./dump-builder.mjs";
+import { buildDump, withEvidence, serializeNewsStocksSection } from "./dump-builder.mjs";
 import { getKey } from "./llm.mjs";
-import { fetchSources, getSource, j, fetchHigh52w } from "./sources.mjs";
+import { fetchSources, getSource, j, fetchHigh52w, extractNewsStocks, completeChartLookup } from "./sources.mjs";
 import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision, applyDirectives, getPersonaSources } from "./turns.mjs";
 import { PERSONA_AGENTS, personaSources } from "./personas.mjs";
 import { buildEpisodes, positionSignals, evaluateRules, deepscanBudget, deepscanTriggerMet, addTradingDays } from "./discipline.mjs";
@@ -152,13 +152,22 @@ if (agent?.candidates === "previouslyStopped") {
   log(`손절 이력 후보: ${rows.length}종목`);
 }
 
-// 뉴스 종목코드 표기 — 다른 소스에 오늘 등장한 종목만(발견→확인을 이어 읽게 한다)
+// 뉴스 종목 — 공통 후보 풀에서 오늘 언급된 종목을 뽑아(유니버스 전체 이름표) 이 트레이더의 소스로 확인한 블록을 싣는다.
+// 패턴 점수는 차트를 보는 트레이더의 블록에만 나온다(소스는 "네 것"만). 기사 본문의 코드 표기도 뽑은 이름으로 넓힌다.
+const newsStocks = agent ? extractNewsStocks(sourceData.articles ?? [], namesBySource.news ?? new Map()) : { stocks: [], matched: 0, all: [] };
+if (agent) log(`뉴스 종목: ${newsStocks.matched}개${newsStocks.matched > newsStocks.stocks.length ? ` → 언급 많은 ${newsStocks.stocks.length}개만` : ""}`);
 const priorityNames = new Map();
 if (agent) {
   for (const [k, m] of Object.entries(namesBySource)) {
     if (k === "news") continue;
     for (const [n, c] of m) if (!priorityNames.has(n)) priorityNames.set(n, c);
   }
+  for (const s of newsStocks.all) for (const n of s.names) if (!priorityNames.has(n)) priorityNames.set(n, s.code); // 표기는 뽑은 전부
+}
+if (agent && newsStocks.stocks.length) {
+  // 차트를 보는 트레이더만: 뉴스 종목 중 스크리너 상위 500 밖인 종목을 실시간으로 분석해 조회 리스트를 채운다
+  if (sourceKeys.includes("chart")) await completeChartLookup(sourceData, newsStocks.stocks.map((s) => s.code), { log });
+  extraBlocks.push(serializeNewsStocksSection(newsStocks.stocks, sourceKeys, sourceData));
 }
 
 const dump = buildDump({
@@ -380,6 +389,7 @@ await fs.mkdir(path.dirname(outPath), { recursive: true });
 await fs.writeFile(outPath, JSON.stringify({
   asOf, slug, persona: PERSONA, mode, dryRun: DRY_RUN, source: dump.meta.source, sources: sourceKeys, accountId, dumpHash: dump.hash,
   interest: interest.parsed, advices, directives, notes, ruleResults, decisions, fills,
+  newsStocks: newsStocks.stocks.map((s) => ({ code: s.code, name: s.name, articles: s.articleNos })),
   account: acct1, positions: pos1, journal: journal1,
 }, null, 2));
 
