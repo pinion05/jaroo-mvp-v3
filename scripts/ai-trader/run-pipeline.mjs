@@ -358,7 +358,8 @@ async function runDeepscan(live, resolveCode) {
   live.deepscans = deepscans;
   live.deepscanFetchedAt = nowKST();
 
-  // 게이트 판정 — 캐릭터 문턱 대비 통과/미달 + sizing
+  // 레거시 draft5 문턱 라벨 — 캐릭터 문턱 대비 통과/미달 + sizing (정보용).
+  // 라이브 매매(run-turn-live.mjs)에는 게이트가 없다: 딥스캔은 조언이고 페르소나 LLM이 결정한다(스펙 v2 §0, #399).
   const byStock = new Map(deepscans.map((d) => [d.name, d]));
   for (const ch of live.characters) {
     const th = ACTIVE_THRESHOLDS[ch.name];
