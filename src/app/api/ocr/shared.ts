@@ -101,13 +101,17 @@ OCR guidance:
 // 벤치마크(2026-09-07, 잔고 스크린샷 9종) 기준 8192에서 reasoning 모델도 finish=stop 완성.
 // reasoning 없는 모델은 필요한 만큼만 쓰고 조기 종료하므로 cap 상양은 비용에 영향이 없다.
 const OCR_MAX_COMPLETION_TOKENS = 8192
-// 벤치마크(2026-09-07, 잔고 스크린샷 9종 30행) 기준 gemma-4-31b가 26b-a4b와 동일 장당 비용에 필드 정확도 +9pp.
-// gemini-2.0-flash-lite-001은 OpenRouter에서 단종(No endpoints found)되어 기본값으로 부적합.
-export const DEFAULT_OCR_MODEL = 'google/gemma-4-31b-it'
+// 벤치마크(2026-12-23, adversarial-v1 — 억지 어려운 합성 MTS 100장·1,142행, 22개 저가 VLM 실측) 기준:
+//   행 전체 정확도 1위 meta/muse-ember-1.1 98.2%(완전 정답 80/100, 거래량 미끼·부호 반전 0건, 100장당 $0.10)
+//   가성비 2순위 deepseek/deepseek-v4.1-flash-1214 95.0%($0.053) · muse-glimmer-1.5 96.0%(오류 0) · gpt-6-luna 94.4%(오류 0)
+//   기존 기본값 gemma-4-31b-it은 69.4%(색상-only 부호 반전 137·행 누락 111), gemma-4-26b는 60.7%로 하위권.
+// 리포트: benchmarks/ocr/docs/adversarial-v1-report-2026-12-23.md
+export const DEFAULT_OCR_MODEL = 'meta/muse-ember-1.1'
 const DEFAULT_OCR_FALLBACK_MODELS = [
-  'qwen/qwen3-vl-8b-instruct',
-  'google/gemma-4-26b-a4b-it',
-  'qwen/qwen3.5-9b',
+  'deepseek/deepseek-v4.1-flash-1214',
+  'meta/muse-glimmer-1.5',
+  'openai/gpt-6-luna',
+  'qwen/qwen3.8-flash',
 ] as const
 
 
