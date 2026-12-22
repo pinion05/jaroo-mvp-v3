@@ -7,7 +7,9 @@ import { hardenSessionCookieOptions } from './session-cookie'
 // 홈/스크린샷/OCR/병합/ETF/쉐어카드는 게스트 체험 funnel(둘러보기 → 스크린샷 맛보기)로 개방.
 // 마이페이지(계정·크레딧·구독)와 딥스캔(유료 가치 동작),
 // 결제 결과 페이지(/payments/* — 주문은 로그인 사용자만 만들 수 있으므로)만 로그인 게이트.
-const PROTECTED_APP_PATHS = ['/mypage', '/deepscan', '/payments']
+// /debug/*(briefing·deepscan·recovery-card 하네스)는 2026-12-22 보안 정리(#402)로 추가 —
+// 유료 크롤러 데이터를 그대로 보여주는 내부 확인 화면이라 게스트에 열 뚫어둘 이유가 없다.
+const PROTECTED_APP_PATHS = ['/mypage', '/deepscan', '/payments', '/debug']
 
 function isProtectedAppPath(pathname: string): boolean {
   return PROTECTED_APP_PATHS.some(

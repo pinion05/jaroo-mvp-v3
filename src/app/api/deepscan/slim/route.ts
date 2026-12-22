@@ -1,36 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { buildCrawlerUrl, getCrawlerBaseUrl } from '@/lib/crawler-api'
+import { NO_STORE_PRIVATE_HEADERS, resolveApiUserId } from '@/lib/supabase/api-auth'
 
-const KR_SUMMARY_SLIM_VERSION = 'v1.1'
-const KR_CANONICAL_SLIM_VERSION = 'v1.2'
+import { isDeepScanSlimRateLimited, resolveDeepScanSlimUpstreamPath } from './shared'
 
-export function resolveKrDeepScanSlimVersion(version: string | null | undefined) {
-  const normalizedVersion = version?.trim().toLowerCase()
-  return normalizedVersion === KR_CANONICAL_SLIM_VERSION || normalizedVersion === '1.2'
-    ? KR_CANONICAL_SLIM_VERSION
-    : KR_SUMMARY_SLIM_VERSION
-}
-
-export function resolveDeepScanSlimUpstreamPath(searchParams: URLSearchParams) {
-  const market = searchParams.get('market')?.trim().toUpperCase()
-  const code = searchParams.get('code')?.trim()
-  const ticker = searchParams.get('ticker')?.trim().toUpperCase()
-  const version = searchParams.get('version')?.trim().toLowerCase()
-
-  if (market === 'KR' && code) {
-    const krVersion = resolveKrDeepScanSlimVersion(version)
-    return `/api/major/wisereport-fnguide/kr/companies/${encodeURIComponent(code)}/slim/${krVersion}`
-  }
-
-  if (market === 'US' && ticker) {
-    return `/api/major/wisereport-global/us/companies/${encodeURIComponent(ticker)}/slim/v1.1`
-  }
-
-  throw new Error('invalid deepscan slim query')
-}
+export { resolveDeepScanSlimUpstreamPath, resolveKrDeepScanSlimVersion } from './shared'
 
 export async function GET(request: NextRequest) {
+  // 가드 순서: 세션(401/503) → 유저별 레이트리밋(429) → 상류 중계. 전부 크롤러 호출 앞에서 실행된다.
+  const auth = await resolveApiUserId('deepscan-slim')
+  if (auth.status === 'unavailable') {
+    return NextResponse.json(
+      { ok: false, data: null, count: 0, error: { message: '로그인 상태를 확인할 수 없어요. 잠시 후 다시 시도해주세요.' } },
+      { status: 503, headers: NO_STORE_PRIVATE_HEADERS },
+    )
+  }
+  if (auth.status === 'unauthorized') {
+    return NextResponse.json(
+      { ok: false, data: null, count: 0, error: { message: '로그인 후 종목 요약을 볼 수 있어요.' } },
+      { status: 401, headers: NO_STORE_PRIVATE_HEADERS },
+    )
+  }
+  if (isDeepScanSlimRateLimited(auth.userId)) {
+    return NextResponse.json(
+      { ok: false, data: null, count: 0, error: { message: '요청이 잠시 많아요. 몇 분 뒤에 다시 시도해주세요.' } },
+      { status: 429, headers: NO_STORE_PRIVATE_HEADERS },
+    )
+  }
+
   try {
     const upstreamPath = resolveDeepScanSlimUpstreamPath(request.nextUrl.searchParams)
     const upstreamUrl = buildCrawlerUrl(getCrawlerBaseUrl(), upstreamPath)
@@ -41,6 +39,8 @@ export async function GET(request: NextRequest) {
       status: response.status,
       headers: {
         'content-type': response.headers.get('content-type') ?? 'application/json; charset=utf-8',
+        // 로그인 사용자 전용 유료 데이터 — 공유 캐시에 남기지 않는다.
+        'cache-control': 'no-store, private',
       },
     })
   } catch (error) {
