@@ -24,7 +24,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { EVIDENCE_ALWAYS, EVIDENCE_LINE_ORDER, SOURCE_KEYS, getSource, normalizeSourceKeys, SOURCES, annotateNewsCodes } from "./sources.mjs";
+import { EVIDENCE_ALWAYS, EVIDENCE_LINE_ORDER, SOURCE_KEYS, getSource, normalizeSourceKeys, SOURCES, annotateNewsCodes, newsStockEvidence } from "./sources.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -80,6 +80,34 @@ export function serializeHoldingsSection(holdings, asOf) {
       ].join("\n");
     });
   return [head, ...cards].join("\n\n");
+}
+
+/**
+ * [뉴스 종목 — 내 소스로 확인] (인격 에이전트) — 뉴스(공통 후보 풀)에서 뽑은 종목을 이 트레이더의 소스로 확인한 줄.
+ * stocks — extractNewsStocks 결과. sources — 이 트레이더의 소스(뉴스는 기사 번호로 이미 있어 제외).
+ * 소스는 "네 것"만 나온다 — 패턴 점수는 차트를 보는 트레이더의 블록에만 있다.
+ */
+export function serializeNewsStocksSection(stocks, sources, sourceData = {}) {
+  const head = "## 뉴스 종목 — 내 소스로 확인";
+  if (!stocks?.length) return head;
+  const keys = normalizeSourceKeys(sources).filter((k) => k !== "news");
+  const lines = stocks.map((s, i) => {
+    const stock = { code: s.code, name: s.name };
+    const ev = keys
+      .map((k) => {
+        const v = newsStockEvidence(k, stock, sourceData);
+        return v == null ? null : `${SOURCES[k].evidenceLabel} ${v}`;
+      })
+      .filter(Boolean);
+    return `[${i + 1}] ${s.name}(${s.code}) · 기사 ${s.articleNos.join(",")}(${s.articleNos.length}건)${ev.length ? ` · ${ev.join(" · ")}` : ""}`;
+  });
+  return [
+    head,
+    keys.length
+      ? `오늘 뉴스에서 뽑은 종목을 네 소스(${keys.map((k) => SOURCES[k].evidenceLabel).join(" ")})로 확인한 줄이다. 기사 번호는 뉴스 블록 기준. 확인 결과는 사실이고 사고 파는 건 네가 정한다.`
+      : "오늘 뉴스에서 뽑은 종목이다. 기사 번호는 뉴스 블록 기준.",
+    ...lines,
+  ].join("\n");
 }
 
 // ---------------------------------------------------------------- 덤프 조립

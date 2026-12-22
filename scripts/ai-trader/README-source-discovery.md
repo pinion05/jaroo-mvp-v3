@@ -95,6 +95,20 @@ node scripts/ai-trader/dump-builder.mjs --source chart --source news \
 - holdings.json: paper-trade 장부 스냅샷(code/name/quantity/avgPriceKrw/currentPriceKrw/openedAt/thesis.entryReasons)
 - 보유종목 오늘 증거는 `withEvidence()`가 이미 수집한 소스 데이터에서 뽑는다(추가 호출 없음):
   [차트] 상위 후보 등장/이탈 · [재무] 랭크/권외 · [뉴스] 언급 N건/언급 없음
+- **뉴스 종목 — 내 소스로 확인**(인격 에이전트만, `run-turn-live.mjs`): 뉴스는 모두가 공통으로 보는 후보 풀이다.
+  `extractNewsStocks()`가 오늘 50건에서 종목을 뽑고(유니버스 전체 이름표 · 경계 규칙은 코드 표기와 같음 ·
+  2글자 이름은 잘 아는 종목만 · 언급 많은 40개), `serializeNewsStocksSection()`이 **이 트레이더의 소스로만** 확인한 줄을 싣는다.
+  패턴 점수는 차트를 보는 트레이더(탑승이·돋보기·칼같이·그림이)의 블록에만 나온다. 소스 블록(상위 N개)은 그대로이고,
+  fetch 가 함께 받는 조회용 전체 리스트(`chartLookup` · `financeLookup` 1000 · `disclosureLookup` 1000 · `dividendLookup` 전체)에서
+  코드를 찾는다 — 리스트 밖은 "1000위 밖"처럼 사실대로 적는다. 차트 조회용은 기본이 API 상한인 종합 순위 상위 500인데,
+  뉴스 상위 종목(대형주·증권사)은 패턴 순위가 대부분 그 밖이라 실질적으로 쓸 수 없다 — krchart 와 같은 호스트면
+  `KRCHART_SCREENER_SNAPSHOT=<krchart>/data/screener.json`(전종목 2,500여 행, 평일 16:10 스캔)으로 전종목을 읽는다.
+  거래량·급락·급등은 자기 상위 목록에 없으면 차트 조회 리스트의 배율·등락으로 말한다(차트를 함께 받는 트레이더만).
+  뽑은 종목 수는 출력 json 의 `newsStocks` 에 있다.
+  ```
+  ## 뉴스 종목 — 내 소스로 확인
+  [1] SK하이닉스(000660) · 기사 1,4,9(3건) · [거래량] 배율 1.20배 · 평균 초과 0일 · 전일 -1.50% · [차트] 패턴 종합 78.2점(전체 127위) · 하강 쐐기(상승·확정 81.0) · 상승 우위 85.8 · 상승 정배열 · MA20 위
+  ```
 
 ---
 

@@ -9,6 +9,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -326,19 +327,52 @@ test("fetch 가드 — 구버전 krchart 가 파라미터를 무시하면 에러
   await assert.rejects(() => withFetch({ "/api/screener\\?": { error: "스캔 결과가 없습니다" } }, () => SOURCES.volume.fetch()), /results 없음/);
 });
 
-test("fetch 기존 소스 — 차트(상승 25+하락 15)·재무(list→financeItems) 모양 유지", async () => {
+test("fetch 기존 소스 — 차트(상승 25+하락 15)·재무(list→financeItems) 모양 유지, 조회용 전체 리스트는 소스 블록 밖", async () => {
   const chart = await withFetch({
     "direction=bullish": { results: [krchartRow({})], started_at: "2026-12-01 16:10:26" },
     "direction=bearish": { results: [krchartRow({ symbol: "006570", name: "대림통상", rank: 1 })] },
+    "top=500&sort=rank": { results: [krchartRow({ rank: 69.5 }), krchartRow({ symbol: "005930", name: "삼성전자", rank: 48.5 })] },
   }, () => SOURCES.chart.fetch());
   assert.deepEqual(chart.result.sourceData.chartRows.map((r) => r.side), ["상승", "하락"]);
-  assert.equal(chart.calls.length, 2);
-  assert.match(chart.result.log, /^차트 덤프: 상승 1 \+ 하락 1 \(2026-12-01 기준\)$/);
+  assert.equal(chart.calls.length, 3);
+  assert.match(chart.calls[2], /\/api\/screener\?top=500&sort=rank$/);
+  assert.deepEqual(chart.result.sourceData.chartLookup.map((r) => [r.no, r.symbol]), [[1, "115500"], [2, "005930"]]);
+  assert.equal(SOURCES.chart.count(chart.result.sourceData), 2, "조회 리스트는 소스 블록 개수에 안 센다");
+  assert.equal(chart.result.log, "차트 덤프: 상승 1 + 하락 1 (2026-12-01 기준)\n차트 조회용: 종합 순위 상위 2행");
 
-  const fin = await withFetch({ "/api/scores/rank": { basis: "2025/12", list: [{ stock_code: "093320", corp_name: "케이아이엔엑스", market: "KOSDAQ", total_score: 71.2, grade: "B+", basis: "2025/12", fscore: 7, categories: [{ name: "수익성", points: 24.5 }] }], generated_at: "2026-11-25T23:10:53Z" } }, () => SOURCES.finance.fetch());
+  // KRCHART_SCREENER_SNAPSHOT — 같은 호스트의 전종목 스냅샷 파일을 조회용으로 쓴다(API 3번째 호출 없음, rank 내림차순)
+  const snapFile = path.join(os.tmpdir(), `screener-${process.pid}.json`);
+  await fs.writeFile(snapFile, JSON.stringify({ started_at: "2026-12-21 16:10:08", rows: [
+    { ...krchartRow({ symbol: "000660", name: "SK하이닉스", rank: 34.6 }), top: { code: "falling_wedge", kind: "하강 쐐기", direction: "상승", status: "확정", score: 45.4, active: true } },
+    { ...krchartRow({ rank: 69.5 }), top: null },
+  ] }));
+  const prev = process.env.KRCHART_SCREENER_SNAPSHOT;
+  process.env.KRCHART_SCREENER_SNAPSHOT = snapFile;
+  try {
+    const snap = await withFetch({
+      "direction=bullish": { results: [krchartRow({})], started_at: "2026-12-01 16:10:26" },
+      "direction=bearish": { results: [krchartRow({ symbol: "006570", name: "대림통상", rank: 1 })] },
+    }, () => SOURCES.chart.fetch());
+    assert.equal(snap.calls.length, 2, "스냅샷을 쓰면 API 조회용 호출을 하지 않는다");
+    assert.deepEqual(snap.result.sourceData.chartLookup.map((r) => [r.no, r.symbol, r.rank]), [[1, "115500", 69.5], [2, "000660", 34.6]]);
+    assert.equal(snap.result.log, "차트 덤프: 상승 1 + 하락 1 (2026-12-01 기준)\n차트 조회용: 전종목 스냅샷 2행(2026-12-21 16:10:08 스캔)");
+    await fs.writeFile(snapFile, JSON.stringify({ rows: [] }));
+    await assert.rejects(() => withFetch({
+      "direction=bullish": { results: [krchartRow({})] },
+      "direction=bearish": { results: [krchartRow({})] },
+    }, () => SOURCES.chart.fetch()), /스캔 스냅샷 모양이 다름/);
+  } finally {
+    if (prev == null) delete process.env.KRCHART_SCREENER_SNAPSHOT; else process.env.KRCHART_SCREENER_SNAPSHOT = prev;
+    await fs.rm(snapFile, { force: true });
+  }
+
+  const fin = await withFetch({ "/api/scores/rank": { basis: "2025/12", generated_at: "2026-11-25T23:10:53Z", list: [{ stock_code: "093320", corp_name: "케이아이엔엑스", market: "KOSDAQ", total_score: 71.2, grade: "B+", basis: "2025/12", fscore: 7, categories: [{ name: "수익성", points: 24.5 }] }, { rank: 887, stock_code: "005930", corp_name: "삼성전자", market: "KOSPI", total_score: 41.25, grade: "B" }] } }, () => SOURCES.finance.fetch());
+  assert.match(fin.calls[0], /\/api\/scores\/rank\?top=1000$/);
+  assert.deepEqual(fin.result.sourceData.financeItems.map((x) => [x.no, x.code]), [[1, "093320"], [2, "005930"]]);
+  assert.deepEqual(fin.result.sourceData.financeLookup.map((x) => [x.no, x.code, x.score]), [[1, "093320", 71.2], [887, "005930", 41.25]], "조회용은 API 순위·소스 블록은 앞 30");
   assert.equal(fin.result.sourceData.financeItems[0].cats["수익성"], 24.5);
   assert.equal(fin.result.nameToCode.get("케이아이엔엑스"), "093320");
-  assert.match(fin.result.log, /^재무 덤프: 1종목 \(2026-11-25T23:10:53Z 생성, 2025\/12\)$/);
+  assert.match(fin.result.log, /^재무 덤프: 2종목 \(2026-11-25T23:10:53Z 생성, 2025\/12\)$/);
   await assert.rejects(() => withFetch({ "/api/scores/rank": { error: "x" } }, () => SOURCES.finance.fetch()), /list 없음/);
 });
 
@@ -366,12 +400,13 @@ test("fetch 공시 — dart-disclosure-crawler 호재 25 + 악재 10 병합·중
     },
   }, () => SOURCES.disclosure.fetch());
   assert.equal(calls.length, 2);
-  assert.match(calls[0], /\/api\/scores\/rank\?top=25&days=10&min_score=1&include_zero=0$/);
-  assert.match(calls[1], /\/api\/scores\/rank\?top=10&days=10&max_score=-1&sort=asc&include_zero=0$/);
+  assert.match(calls[0], /\/api\/scores\/rank\?top=1000&days=10&min_score=1&include_zero=0$/);
+  assert.match(calls[1], /\/api\/scores\/rank\?top=1000&days=10&max_score=-1&sort=asc&include_zero=0$/);
   assert.deepEqual(result.sourceData.disclosureItems.map((x) => [x.no, x.side, x.code]), [
     [1, "호재", "123410"],
     [2, "악재", "276040"],
   ]);
+  assert.deepEqual(result.sourceData.disclosureLookup.map((x) => [x.no, x.code, x.score]), [[1, "123410", 10], [2, "276040", -24]], "조회용은 점수 내림차순 전체");
   assert.equal(result.nameToCode.get("코리아에프티"), "123410");
   assert.equal(result.log, "공시 덤프: 호재 1 + 악재 1 (20261130~20261211, 10거래일 기준)");
   await assert.rejects(() => withFetch({ "/api/scores/rank": { error: "down" } }, () => SOURCES.disclosure.fetch()), /list 없음/);

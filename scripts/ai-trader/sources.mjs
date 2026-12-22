@@ -177,6 +177,63 @@ const evidenceRanked = (label, render) => (h, rows) => {
   return row ? `${label} ${row.no}위 · ${render(row)}` : `${label} 밖`;
 };
 
+// ---------------------------------------------------------------- 뉴스 종목 확인 ([뉴스 종목 — 내 소스로 확인] 블록)
+//
+// 뉴스는 모든 트레이더가 공통으로 보는 후보 풀이다. 거기서 뽑은 종목을 각 트레이더가
+// 자기 소스로 "돌려본다" — 패턴 점수는 차트를 보는 트레이더만, 배당은 다람이만.
+// 소스 블록(상위 N개)은 그대로 두고, fetch 가 함께 받은 조회용 전체 리스트(lookup)에서 코드를 찾는다.
+// 리스트 밖이면 "N위 밖" 로 사실대로 적는다 — 상위 목록에 없다고 "권외" 라고 말하지 않게.
+
+const lookupRow = (rows, code, key = "symbol") => (rows ?? []).find((r) => String(r[key]) === String(code)) ?? null;
+const score1 = (v) => (Number.isFinite(Number(v)) ? Number(v).toFixed(1) : "?");
+const num = (v) => Math.round(Number(v)).toLocaleString("en-US");
+
+/** 차트 패턴 — 스크리너와 같은 고정 파라미터로 스캔한 당일 순위에서 찾는다(점수가 상위 목록과 비교 가능).
+ *  조회용 리스트가 전종목 스냅샷(2,000행 이상)이면 순위를 그대로 적고, API 상위 500 이면 밖일 때 "500위 밖"이다. */
+const newsEvidenceChart = (h, d) => {
+  const rows = d.chartLookup ?? [];
+  const row = lookupRow(rows, h.code);
+  if (!row) return rows.length >= 2000 ? "오늘 전종목 스캔에 없음" : `패턴 종합 ${CHART_LOOKUP_TOP}위 밖`;
+  const p = row.top ?? {};
+  const pat = p.kind && p.active !== false ? `${p.kind}(${p.direction ?? "?"}·${p.status ?? "?"} ${score1(p.score)})` : "활성 패턴 없음";
+  const pos = rows.length >= 2000 ? `전체 ${num(row.no)}/${num(rows.length)}종` : `전체 ${row.no}위`;
+  return `패턴 종합 ${score1(row.rank)}점(${pos}) · ${pat} · ${row.bias ?? "?"} ${row.net ?? "?"} · ${row.trend_label ?? "?"} · MA20 ${row.above_ma20 ? "위" : "아래"}`;
+};
+const newsEvidenceFinance = (h, d) => {
+  const row = lookupRow(d.financeLookup, h.code, "code");
+  return row ? `재무 ${score1(row.score)}점${row.grade ? `(${row.grade})` : ""} · 전체 ${row.no}위` : `재무 ${FINANCE_LOOKUP_TOP}위 밖`;
+};
+const newsEvidenceDisclosure = (h, d) => {
+  const row = lookupRow(d.disclosureLookup, h.code, "code");
+  if (!row) return `공시 점수 없음(${DISCLOSURE_PARAMS.days}거래일)`;
+  const top = row.events?.[0];
+  return `공시 ${Number(row.score) >= 0 ? "+" : ""}${row.score} · 전체 ${row.no}위${top ? ` · ${shortDisclosureTitle(top.report_nm)}` : ""}`;
+};
+const newsEvidenceDividend = (h, d) => {
+  const row = lookupRow(d.dividendLookup, h.code, "code");
+  return row?.notices?.length ? `배당 공시 ${row.notices.length}건 · 최근 [${mmddCompact(row.notices[0].date)}] ${shortDisclosureTitle(row.notices[0].reportNm)}` : `배당 공시 없음(${DIVIDEND_PARAMS.days}거래일)`;
+};
+/** 거래량·등락 — 자기 상위 목록에 없으면 차트 조회 리스트(같은 당일 스캔)의 배율·등락으로 말한다 */
+const newsEvidenceVolume = (h, d) => {
+  const r = evidenceRanked("거래량 상위", (x) => `${numField(x.vr20)?.toFixed(2) ?? "?"}배`)(h, d.volumeRows ?? []);
+  if (!r.endsWith("밖")) return r;
+  const row = lookupRow(d.chartLookup, h.code);
+  return row ? `배율 ${numField(row.vr20)?.toFixed(2) ?? "?"}배 · 평균 초과 ${row.vol_streak ?? "?"}일 · 전일 ${signed(row.change_pct)}%` : r;
+};
+const newsEvidenceChange = (label, rowsKey) => (h, d) => {
+  const r = evidenceRanked(label, (x) => `${signed(x.change_pct)}%`)(h, d[rowsKey] ?? []);
+  if (!r.endsWith("밖")) return r;
+  const row = lookupRow(d.chartLookup, h.code);
+  return row ? `전일 ${signed(row.change_pct)}%` : r;
+};
+
+/** 코드 하나를 소스 하나로 확인한 한 줄 — 소스마다 newsEvidence 훅, 없으면 보유 종목 증거와 같은 evidence */
+export function newsStockEvidence(key, stock, sourceData = {}) {
+  const src = getSource(key);
+  if (src.dataKey != null && sourceData[src.dataKey] == null) return null; // 오늘 가져오지 않은 소스
+  return src.newsEvidence?.(stock, sourceData) ?? src.evidence?.(stock, sourceData) ?? null;
+}
+
 // ---------------------------------------------------------------- 라이브 어댑터 공용
 
 const trimSlash = (u) => u.replace(/\/+$/, "");
@@ -233,6 +290,11 @@ const VOLUME_PARAMS = { top: 30, minVr: 5, minValueMn: 300 };
 const DROP_PARAMS = { top: 30, maxChangePct: -5, minValueMn: 300 };
 /** 공시 점수 — 최근 10거래일 호재 상위 25 + 악재 하위 10 (pinion05/dart-disclosure-crawler) */
 const DISCLOSURE_PARAMS = { days: 10, posTop: 25, negTop: 10 };
+/** 조회용 전체 리스트 상한 — 뉴스 종목 확인([뉴스 종목 — 내 소스로 확인])용. 소스 블록은 위 상위 N개 그대로다.
+ *  차트 500 은 krchart /api/screener 의 top 상한, 재무·공시 1000 은 랭크 API 가 주는 최대 개수(2026-12-22 실측)다. */
+const CHART_LOOKUP_TOP = 500;
+const FINANCE_LOOKUP_TOP = 1000;
+const DISCLOSURE_LOOKUP_TOP = 1000;
 /** 급등(전일 대비) — +5% 이상·거래대금 3억 이상 (메뚜기 테마 대장주 후보) */
 const SURGE_PARAMS = { top: 30, minChangePct: 5, minValueMn: 300 };
 /** 대형주 — 코스피 시가총액 상위 (소심이) */
@@ -246,6 +308,19 @@ const numKo = (v) => Number(String(v ?? "").replace(/,/g, ""));
 /** 시가총액(백만원) → "1,068조" / "87,749억" */
 const capText = (mn) => (mn == null ? "?" : mn >= 1_000_000 ? `${Math.round(mn / 1_000_000).toLocaleString("en-US")}조` : `${Math.round(mn / 100).toLocaleString("en-US")}억`);
 const corpMarket = (cls) => ({ Y: "KOSPI", K: "KOSDAQ", N: "KOSDAQ", E: "기타" })[String(cls ?? "").toUpperCase()] ?? "?";
+
+/** krchart 가 스캔 직후 저장하는 전종목 스냅샷(data/screener.json). API 는 top 500 까지라 임의 종목 조회에는 파일이 필요하다.
+ *  모양이 다르면 throw — 조용한 폴백(= 어제 스캔을 오늘 것처럼 쓰는 일)은 없다. */
+async function readScreenerSnapshot(file) {
+  let d;
+  try { d = JSON.parse(await fs.readFile(file, "utf8")); }
+  catch (e) { throw new Error(`krchart 스캔 스냅샷 읽기 실패(${file}): ${String(e).slice(0, 120)}`); }
+  const rows = Array.isArray(d?.rows) ? d.rows : null;
+  if (!rows || rows.length === 0 || rows.some((r) => typeof r?.rank !== "number" || !r?.symbol)) {
+    throw new Error(`krchart 스캔 스냅샷 모양이 다름(${file}): rows=${rows ? rows.length : "?"} started_at=${d?.started_at ?? "?"}`);
+  }
+  return { started_at: d.started_at ?? null, rows };
+}
 
 async function fetchScreener(params, query, check, why) {
   const d = await j(`${krchartBase()}/api/screener?top=${params.top}&${query}`, null, 150000);
@@ -268,24 +343,36 @@ export const SOURCES = {
     serialize: (d) => serializeChartBlock(d.chartRows ?? []),
     count: (d) => (d.chartRows ?? []).length,
     evidence: (h, d) => evidenceChart(h, d.chartRows ?? []),
-    /** 차트 패턴 점수 상위 — 상승 25 + 하락 15 (krchart /api/screener) */
+    newsEvidence: newsEvidenceChart,
+    /** 차트 패턴 점수 상위 — 상승 25 + 하락 15 (krchart /api/screener). 함께 받는 chartLookup 은 소스 블록에 싣지 않는다 —
+     *  뉴스 종목 확인처럼 임의 종목의 점수·순위를 같은 스캔에서 찾는 용도다. KRCHART_SCREENER_SNAPSHOT(같은 호스트의
+     *  krchart data/screener.json 경로)이 있으면 전종목(2,500여 종)을, 없으면 API 상한인 종합 순위 상위 500 을 쓴다. */
     async fetch() {
       const base = krchartBase();
-      const [bull, bear] = await Promise.all([
+      const snapshotPath = process.env.KRCHART_SCREENER_SNAPSHOT;
+      const [bull, bear, all, snapshot] = await Promise.all([
         j(`${base}/api/screener?top=25&direction=bullish&sort=rank`, null, 150000),
         j(`${base}/api/screener?top=15&direction=bearish&sort=rank`, null, 150000),
+        snapshotPath ? null : j(`${base}/api/screener?top=${CHART_LOOKUP_TOP}&sort=rank`, null, 150000),
+        snapshotPath ? readScreenerSnapshot(snapshotPath) : null,
       ]);
       requireResults(bull);
       requireResults(bear);
+      if (!snapshot) requireResults(all);
       const chartRows = [
         ...(bull.results ?? []).map((r) => ({ ...r, side: "상승" })),
         ...(bear.results ?? []).map((r) => ({ ...r, side: "하락" })),
       ];
+      const lookupRows = (snapshot?.rows ?? all.results ?? []).slice().sort((a, b) => Number(b.rank) - Number(a.rank));
+      const chartLookup = lookupRows.map((r, i) => ({ ...r, no: i + 1 }));
+      const lookupLog = snapshot
+        ? `차트 조회용: 전종목 스냅샷 ${num(chartLookup.length)}행(${snapshot.started_at ?? "?"} 스캔)`
+        : `차트 조회용: 종합 순위 상위 ${chartLookup.length}행`;
       return {
-        sourceData: { chartRows },
+        sourceData: { chartRows, chartLookup },
         nameToCode: namesFrom(chartRows, (r) => r.symbol),
         priceOf: screenerPrice(chartRows),
-        log: `차트 덤프: 상승 ${bull.results.length} + 하락 ${bear.results.length} (${basisOf(bull)} 기준)`,
+        log: `차트 덤프: 상승 ${bull.results.length} + 하락 ${bear.results.length} (${basisOf(bull)} 기준)\n${lookupLog}`,
       };
     },
   },
@@ -339,17 +426,20 @@ export const SOURCES = {
     serialize: (d) => serializeFinanceBlock(d.financeItems ?? []),
     count: (d) => (d.financeItems ?? []).length,
     evidence: (h, d) => evidenceFinance(h, d.financeItems ?? []),
-    /** 재무 스코어 상위 30 (dart-fs-crawler /api/scores/rank) */
+    newsEvidence: newsEvidenceFinance,
+    /** 재무 스코어 상위 30 (dart-fs-crawler /api/scores/rank). 랭크 API 는 total_score desc 정렬이므로
+     *  한 번에 상위 1000 을 받아 앞 30 은 소스 블록(financeItems), 전체는 뉴스 종목 확인용(financeLookup)으로 쓴다. */
     async fetch() {
-      const d = await j(`${financeBase()}/api/scores/rank?top=30`, null, 120000);
+      const d = await j(`${financeBase()}/api/scores/rank?top=${FINANCE_LOOKUP_TOP}`, null, 120000);
       if (!Array.isArray(d?.list)) throw new Error(`재무 스코어 응답에 list 없음: ${JSON.stringify(d).slice(0, 200)}`);
-      const financeItems = d.list.map((r, i) => ({
+      const financeItems = d.list.slice(0, 30).map((r, i) => ({
         no: i + 1, code: r.stock_code, name: r.corp_name, market: r.market,
         score: r.total_score, grade: r.grade ?? "", basis: r.basis ?? "", fscore: r.fscore ?? null,
         cats: Array.isArray(r.categories) ? Object.fromEntries(r.categories.map((c) => [c.name, c.points])) : null,
       }));
+      const financeLookup = d.list.map((r, i) => ({ no: r.rank ?? i + 1, code: r.stock_code, name: r.corp_name, score: r.total_score, grade: r.grade ?? "" }));
       return {
-        sourceData: { financeItems },
+        sourceData: { financeItems, financeLookup },
         nameToCode: namesFrom(financeItems, (r) => r.code),
         priceOf: quoteClose,
         log: `재무 덤프: ${financeItems.length}종목 (${d.generated_at ?? "?"} 생성, ${d.basis ?? d.filter?.sort ?? ""})`,
@@ -367,6 +457,7 @@ export const SOURCES = {
     serialize: (d) => serializeScreenerBlock(d.volumeRows ?? [], (_r, no) => `[거래량 상위 ${no}위]`),
     count: (d) => (d.volumeRows ?? []).length,
     evidence: (h, d) => evidenceRanked("거래량 상위", (r) => `${numField(r.vr20)?.toFixed(2) ?? "?"}배`)(h, d.volumeRows ?? []),
+    newsEvidence: newsEvidenceVolume,
     /** 평소(20일 평균) 거래량의 배율 순 — krchart sort=volume (pinion05/krchart#1) */
     async fetch() {
       const p = VOLUME_PARAMS;
@@ -395,6 +486,7 @@ export const SOURCES = {
     serialize: (d) => serializeScreenerBlock(d.dropRows ?? [], (_r, no) => `[급락 상위 ${no}위]`),
     count: (d) => (d.dropRows ?? []).length,
     evidence: (h, d) => evidenceRanked("급락 상위", (r) => `${signed(r.change_pct)}%`)(h, d.dropRows ?? []),
+    newsEvidence: newsEvidenceChange("급락 상위", "dropRows"),
     /** 전일 대비 급락폭 순 — krchart sort=change_asc&max_change (pinion05/krchart#1) */
     async fetch() {
       const p = DROP_PARAMS;
@@ -423,13 +515,15 @@ export const SOURCES = {
     serialize: (d) => serializeDisclosureBlock(d.disclosureItems ?? []),
     count: (d) => (d.disclosureItems ?? []).length,
     evidence: (h, d) => evidenceDisclosure(h, d.disclosureItems ?? []),
-    /** 공시 점수 상위 호재 25 + 하위 악재 10 (dart-disclosure-crawler /api/scores/rank) */
+    newsEvidence: newsEvidenceDisclosure,
+    /** 공시 점수 상위 호재 25 + 하위 악재 10 (dart-disclosure-crawler /api/scores/rank).
+     *  각각 상위 1000 까지 받아 앞 25·10 은 소스 블록, 전체(점수 내림차순)는 뉴스 종목 확인용 disclosureLookup 으로 쓴다. */
     async fetch() {
       const base = disclosureBase();
       const p = DISCLOSURE_PARAMS;
       const [pos, neg] = await Promise.all([
-        j(`${base}/api/scores/rank?top=${p.posTop}&days=${p.days}&min_score=1&include_zero=0`, null, 60000),
-        j(`${base}/api/scores/rank?top=${p.negTop}&days=${p.days}&max_score=-1&sort=asc&include_zero=0`, null, 60000),
+        j(`${base}/api/scores/rank?top=${DISCLOSURE_LOOKUP_TOP}&days=${p.days}&min_score=1&include_zero=0`, null, 60000),
+        j(`${base}/api/scores/rank?top=${DISCLOSURE_LOOKUP_TOP}&days=${p.days}&max_score=-1&sort=asc&include_zero=0`, null, 60000),
       ]);
       if (!Array.isArray(pos?.list)) throw new Error(`공시 스코어(호재) 응답에 list 없음: ${JSON.stringify(pos).slice(0, 200)}`);
       if (!Array.isArray(neg?.list)) throw new Error(`공시 스코어(악재) 응답에 list 없음: ${JSON.stringify(neg).slice(0, 200)}`);
@@ -445,20 +539,33 @@ export const SOURCES = {
         events: Array.isArray(r.events) ? r.events : [],
       });
       const seen = new Set();
+      const onlyOnce = (it) => {
+        if (!it.code || seen.has(it.code)) return false;
+        seen.add(it.code);
+        return true;
+      };
       const disclosureItems = [
+        ...pos.list.slice(0, p.posTop).map(mapRow("호재")),
+        ...neg.list.slice(0, p.negTop).map(mapRow("악재")),
+      ]
+        .filter(onlyOnce)
+        .map((it, i) => ({ ...it, no: i + 1 }));
+      const seenAll = new Set();
+      const disclosureLookup = [
         ...pos.list.map(mapRow("호재")),
         ...neg.list.map(mapRow("악재")),
       ]
         .filter((it) => {
-          if (!it.code || seen.has(it.code)) return false;
-          seen.add(it.code);
+          if (!it.code || seenAll.has(it.code)) return false;
+          seenAll.add(it.code);
           return true;
         })
+        .sort((a, b) => Number(b.score) - Number(a.score))
         .map((it, i) => ({ ...it, no: i + 1 }));
       const win = pos.window ?? neg.window;
       const winStr = win?.from && win?.to ? `${win.from}~${win.to}, ${win.trading_days ?? p.days}거래일` : `${p.days}거래일`;
       return {
-        sourceData: { disclosureItems },
+        sourceData: { disclosureItems, disclosureLookup },
         nameToCode: namesFrom(disclosureItems, (r) => r.code),
         priceOf: quoteClose,
         log: `공시 덤프: 호재 ${pos.list.length} + 악재 ${neg.list.length} (${winStr} 기준)`,
@@ -475,6 +582,7 @@ export const SOURCES = {
     serialize: (d) => serializeScreenerBlock(d.surgeRows ?? [], (_r, no) => `[급등 상위 ${no}위]`),
     count: (d) => (d.surgeRows ?? []).length,
     evidence: (h, d) => evidenceRanked("급등 상위", (r) => `${signed(r.change_pct)}%`)(h, d.surgeRows ?? []),
+    newsEvidence: newsEvidenceChange("급등 상위", "surgeRows"),
     /** 전일 대비 급등폭 순 — krchart sort=change (메뚜기: 테마 대장주 급등 → 관련주) */
     async fetch() {
       const p = SURGE_PARAMS;
@@ -548,6 +656,7 @@ export const SOURCES = {
       const row = (d.dividendRows ?? []).find((r) => String(r.code) === String(h.code));
       return row ? `배당 공시 ${row.notices.length}건 · 최근 [${mmddCompact(row.notices[0].date)}] ${shortDisclosureTitle(row.notices[0].reportNm)}` : null;
     },
+    newsEvidence: newsEvidenceDividend,
     /** 최근 수집 10거래일의 '배당' 보고명 공시 — dart-disclosure-crawler /api/days + /api/notices?q=배당 (다람이)
      *  배당금액·배당락일은 이 경로에 없다(공시 사실만) — 배당수익률 순위는 후속 과제. */
     async fetch() {
@@ -564,13 +673,13 @@ export const SOURCES = {
           byCode.get(code).notices.push({ date: String(n.rcept_dt ?? ""), reportNm: String(n.report_nm ?? "") });
         }
       }
-      const dividendRows = [...byCode.values()]
+      // 전체(dividendLookup)는 뉴스 종목 확인용 — 소스 블록(dividendRows)은 공시 많은 상위 25 그대로다
+      const dividendLookup = [...byCode.values()]
         .map((r) => ({ ...r, notices: r.notices.sort((a, b) => b.date.localeCompare(a.date)) }))
-        .sort((a, b) => b.notices.length - a.notices.length || b.notices[0].date.localeCompare(a.notices[0].date))
-        .slice(0, DIVIDEND_PARAMS.top)
-        .map((r, i) => ({ ...r, no: i + 1 }));
+        .sort((a, b) => b.notices.length - a.notices.length || b.notices[0].date.localeCompare(a.notices[0].date));
+      const dividendRows = dividendLookup.slice(0, DIVIDEND_PARAMS.top).map((r, i) => ({ ...r, no: i + 1 }));
       return {
-        sourceData: { dividendRows },
+        sourceData: { dividendRows, dividendLookup },
         nameToCode: namesFrom(dividendRows, (r) => r.code),
         priceOf: quoteClose,
         log: `배당 공시 덤프: ${dividendRows.length}종목 · 최근 수집 ${dates.length}일(${dates[0] ?? "?"} 기준) · 배당금액·배당락일 미포함`,
@@ -697,7 +806,60 @@ function acceptableAfter(text, end, latin) {
   const rest = text.slice(end + particle.length);
   return rest.length === 0 || !isHangulChar(rest[0]);
 }
-const NEWS_NEEDLE_BLOCKLIST = ["대상"]; // 일반 명사와 겹쳐 오탐이 확인된 사명(stock-comm-crawler 실측 승계)
+const NEWS_NEEDLE_BLOCKLIST = ["대상", "보통주"]; // 일반 명사와 겹쳐 오탐이 확인된 사명("대상"은 stock-comm-crawler 실측, "보통주"는 2026-12-22 뉴스 실측)
+
+/** 뉴스 종목 뽑기 — 2글자 이름은 일반어와 겹치는 것이 많아(남성·대교·도움·주일·성우·진영·신화·태양·수성·대우·한화·리드·나노…)
+ *  잘 아는 대형주만 허용한다. 그 밖의 2글자 이름·별칭(SK증권의 '증권', SKAI의 'AI', SOOP의 '숲')은 뽑지 않는다. */
+const NEWS_SHORT_NAME_ALLOWLIST = new Set(["기아", "두산", "농심", "한화", "SK", "LG", "GS", "LS", "CJ", "E1", "NC"]);
+/** [뉴스 종목 — 내 소스로 확인] 블록에 싣는 종목 수 상한 — 언급 기사 수 내림차순으로 자른다 */
+export const NEWS_STOCKS_MAX = 40;
+
+const isNewsNeedle = (name) => {
+  if (!name || name.length < 2 || NEWS_NEEDLE_BLOCKLIST.includes(name)) return false;
+  return name.length >= 3 || NEWS_SHORT_NAME_ALLOWLIST.has(name);
+};
+
+/**
+ * 오늘 뉴스에서 종목을 뽑는다 — nameToCode(종목명·별칭 → 코드, 뉴스 소스가 유니버스에서 만든 전체표)로 기사 본문을 훑는다.
+ * 경계 규칙은 annotateNewsCodes 와 같다(앞이 다른 글자면 안 됨 · 뒤에 조사만 허용 · 더 긴 이름 안쪽은 건너뜀).
+ * 기사 하나에서 한 종목은 한 번만 센다. 반환 { stocks, matched, all } — all 은 언급 기사 수 내림차순 전체, stocks 는 그 앞 max 개
+ *   (블록에 싣는 수). 기사 본문 코드 표기는 all 로 한다.
+ *   stock = { code, name(가장 긴 표기), names(오늘 발견된 표기 전부), articleNos(1-based 기사 번호) }
+ */
+export function extractNewsStocks(articles, nameToCode, { max = NEWS_STOCKS_MAX } = {}) {
+  const names = [...(nameToCode?.keys() ?? [])].filter(isNewsNeedle).sort((a, b) => b.length - a.length);
+  const byCode = new Map();
+  (Array.isArray(articles) ? articles : []).forEach((a, idx) => {
+    const text = String(a?.text ?? "");
+    const spans = [];
+    const seen = new Set();
+    for (const name of names) {
+      const latin = /^[A-Za-z0-9]+$/.test(name);
+      let from = 0;
+      for (;;) {
+        const i = text.indexOf(name, from);
+        if (i < 0) break;
+        const end = i + name.length;
+        from = end;
+        if (spans.some(([s0, e0]) => i < e0 && end > s0)) continue;
+        if (/[가-힣A-Za-z0-9]/.test(text[i - 1] ?? "")) continue;
+        if (!acceptableAfter(text, end, latin)) continue;
+        spans.push([i, end]);
+        const code = String(nameToCode.get(name));
+        if (seen.has(code)) continue;
+        seen.add(code);
+        let s = byCode.get(code);
+        if (!s) byCode.set(code, (s = { code, names: [], articleNos: [] }));
+        if (!s.names.includes(name)) s.names.push(name);
+        s.articleNos.push(idx + 1);
+      }
+    }
+  });
+  const all = [...byCode.values()]
+    .map((s) => ({ ...s, name: [...s.names].sort((a, b) => b.length - a.length)[0] }))
+    .sort((a, b) => b.articleNos.length - a.articleNos.length || a.code.localeCompare(b.code));
+  return { stocks: all.slice(0, max), matched: all.length, all };
+}
 
 /** 일봉 고가 리셋 — krchart /api/fchart (네이버 일봉 프록시, EUC-KR XML) */
 const high52Cache = new Map();
