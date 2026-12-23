@@ -1016,7 +1016,8 @@ test('홈 카드 파이프라인은 ETN 보유에 전용 의견 문구를 내리
 })
 
 test('유니버스 ETN 454종 이름 전부가 kind etn으로 분류된다(스모크)', async () => {
-  const { default: universe } = await import('./data/instrument-universe.json')
+  const { loadInstrumentUniverse } = await import('./instrument-universe-data')
+  const universe = loadInstrumentUniverse()
   const etnNames = (universe as Array<{ name: string; market: string; kind: string }>)
     .filter((row) => row.market === 'ETN')
     .map((row) => row.name)
