@@ -30,8 +30,12 @@ test('이미 확정된 해석이 있으면 화면 코드보다 우선한다', ()
 })
 
 test('한 글자라도 틀린 코드는 근사 매칭하지 않는다 — 이름으로만 해석', () => {
-  assert.equal(resolveOcrRowInstrument(row({ name: 'HT로보틱스', code: '396301' })), null)
+  // 이름으로도 못 찾고 코드도 한 글자 틀리면 해석하지 않는다(근사 매칭 금지)
+  assert.equal(resolveOcrRowInstrument(row({ name: '존재하지않는종목명', code: '396301' })), null)
+  // 이름이 유니버스에 있으면(BITX 같은 ETF 포함) 잘못 읽은 코드 때문에 엉뚱하게 해석되지 않고 이름대로 간다
   assert.equal(resolveOcrRowInstrument(row({ name: '삼성전자', code: '005931' }))?.code, '005930')
+  assert.equal(resolveOcrRowInstrument(row({ name: 'HT로보틱스', code: '396301' }))?.code, '396300')
+  assert.equal(resolveOcrRowInstrument(row({ name: 'HT로보틱스', code: '396300' }))?.code, '396300')
 })
 
 test('미국 티커도 정확 일치일 때만 쓴다', () => {

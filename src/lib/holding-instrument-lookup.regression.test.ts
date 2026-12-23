@@ -18,8 +18,8 @@ test('자연어 multi-token query 안의 단일 문자 embedded ticker 는 조�
 })
 
 test('pure ticker exact miss 는 더 짧은 ticker prefix/contains fuzzy 로 붙지 않는다', () => {
-  const resolved = resolveHoldingInstrument('BITX')
-  const candidates = searchHoldingInstrumentCandidates('BITX', 3)
+  const resolved = resolveHoldingInstrument('XYZZY')
+  const candidates = searchHoldingInstrumentCandidates('XYZZY', 3)
 
   assert.equal(resolved, null)
   assert.equal(candidates.length, 0)
@@ -44,14 +44,16 @@ test('대표적인 한국 종목 별칭은 종목코드까지 안정적으로 �
     { query: 'soop', expectedName: 'SOOP', expectedCode: '067160' },
     { query: '숲', expectedName: 'SOOP', expectedCode: '067160' },
     { query: '아프리카TV', expectedName: 'SOOP', expectedCode: '067160' },
-    { query: '삼영', expectedName: '삼영화학공업', expectedCode: '003720' },
+    { query: '삼영', expectedName: '삼영', expectedCode: '003720' },
+    { query: '삼영화학공업', expectedName: '삼영', expectedCode: '003720' },
     { query: 'LST에너지', expectedName: 'SNT에너지', expectedCode: '100840' },
     { query: 'LST 에너지', expectedName: 'SNT에너지', expectedCode: '100840' },
     { query: 'SNT에너지', expectedName: 'SNT에너지', expectedCode: '100840' },
     { query: 'SNT 에너지', expectedName: 'SNT에너지', expectedCode: '100840' },
     { query: '현대차', expectedName: '현대자동차', expectedCode: '005380' },
-    { query: '포스코홀딩스', expectedName: '포스코', expectedCode: '005490' },
-    { query: 'POSCO홀딩스', expectedName: '포스코', expectedCode: '005490' },
+    { query: '포스코홀딩스', expectedName: 'POSCO홀딩스', expectedCode: '005490' },
+    { query: '포스코', expectedName: 'POSCO홀딩스', expectedCode: '005490' },
+    { query: 'POSCO홀딩스', expectedName: 'POSCO홀딩스', expectedCode: '005490' },
     { query: 'LG에너지솔루션', expectedName: 'LG에너지솔루션', expectedCode: '373220' },
     { query: '엘지에너지솔루션', expectedName: 'LG에너지솔루션', expectedCode: '373220' },
     { query: '카카오뱅크', expectedName: '카카오뱅크', expectedCode: '323410' },
@@ -101,8 +103,7 @@ test('대표적인 한국 ETN 이름도 코드까지 매핑한다', () => {
 
     assert.equal(resolved?.name, expectedName, query)
     assert.equal(resolved?.code, expectedCode, query)
-    // 유니버스 교정(2026-10-15) — market 'ETN' 389행의 kind가 'etf'에서 'etn'으로
-    // 정정됐다. 검색 거동(이름→코드 매핑)은 무변화.
+    // ETN 은 market 'ETN'·kind 'etn' 을 유지한다(유니버스 2026-12-23 갱신: 362종).
     assert.equal(resolved?.kind, 'etn', query)
     assert.equal(resolved?.market, 'ETN', query)
     assert.equal(resolved?.locale, 'KR', query)
