@@ -1,20 +1,11 @@
-import instrumentUniverse from './data/instrument-universe.json'
+import {
+  loadInstrumentUniverse,
+  type InstrumentKind,
+  type InstrumentLocale,
+  type InstrumentMarketTone,
+  type InstrumentUniverseEntry,
+} from './instrument-universe-data'
 import { sanitizeOcrRows, type OcrRow } from './screenshot-ocr'
-
-type InstrumentKind = 'stock' | 'etf' | 'etn'
-type InstrumentMarketTone = 'kospi' | 'kosdaq' | 'nasdaq' | 'etf'
-type InstrumentLocale = 'KR' | 'US'
-
-type InstrumentUniverseEntry = {
-  name: string
-  code?: string
-  ticker?: string
-  market: string
-  marketTone: InstrumentMarketTone
-  kind: InstrumentKind
-  locale: InstrumentLocale
-  aliases?: string[]
-}
 
 type SearchTermSource = 'name' | 'alias' | 'code' | 'ticker'
 
@@ -208,7 +199,7 @@ function toIndexedSearchTerm(candidate: string, source: SearchTermSource): Index
   }
 }
 
-const rawUniverse = instrumentUniverse as InstrumentUniverseEntry[]
+const rawUniverse: InstrumentUniverseEntry[] = loadInstrumentUniverse()
 
 const indexedUniverse: IndexedInstrument[] = rawUniverse.map((entry) => {
   const searchTerms = [

@@ -50,6 +50,7 @@ COPY --from=builder --chown=pwuser:pwuser /app/next.config.ts ./next.config.ts
 COPY --from=builder --chown=pwuser:pwuser /app/public ./public
 COPY --from=builder --chown=pwuser:pwuser /app/scripts ./scripts
 COPY --from=builder --chown=pwuser:pwuser /app/packages ./packages
+COPY --from=builder --chown=pwuser:pwuser /app/src/lib/data ./src/lib/data
 COPY --from=builder --chown=pwuser:pwuser /app/node_modules ./node_modules
 COPY --from=builder --chown=pwuser:pwuser /app/.next ./.next
 

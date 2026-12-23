@@ -1,20 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import universe from './data/instrument-universe.json'
+import { loadInstrumentUniverse, type InstrumentUniverseEntry } from './instrument-universe-data'
 
-type UniverseEntry = {
-  name: string
-  code?: string
-  ticker?: string
-  market: string
-  marketTone: string
-  kind: string
-  locale: string
-  aliases?: string[]
-}
+type UniverseEntry = InstrumentUniverseEntry
 
-const entries = universe as UniverseEntry[]
+const entries = loadInstrumentUniverse() as UniverseEntry[]
 const byCode = new Map(entries.filter((e) => e.locale === 'KR' && e.code).map((e) => [String(e.code).toUpperCase(), e]))
 const byTicker = new Map(entries.filter((e) => e.locale === 'US' && e.ticker).map((e) => [String(e.ticker).toUpperCase(), e]))
 const normalizeTicker = (value: string) => value.trim().toUpperCase().replace(/[.\s]/g, '-')
