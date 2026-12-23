@@ -940,7 +940,7 @@ test('home market score has loading, missing, and error fallback states', () => 
   assert.match(errorScore.description, /시장지표를 불러오지 못해/)
 })
 
-// ── kind 'etn' 전파(유니버스 389종 교정의 웹 측 앵커) ──
+// ── kind 'etn' 전파(유니버스 ETN 전종의 웹 측 앵커) ──
 
 test('inferHoldingKind는 ETN 이름을 etf보다 먼저 etn으로 분류한다 — sol 오분류 방어', () => {
   const items = buildPortfolioItemsFromAppliedHomePortfolioRows([
@@ -1015,13 +1015,13 @@ test('홈 카드 파이프라인은 ETN 보유에 전용 의견 문구를 내리
   assert.equal(holding?.actionLabel, '딥스캔 분석')
 })
 
-test('유니버스 ETN 389종 이름 전부가 kind etn으로 분류된다(스모크)', async () => {
+test('유니버스 ETN 454종 이름 전부가 kind etn으로 분류된다(스모크)', async () => {
   const { default: universe } = await import('./data/instrument-universe.json')
   const etnNames = (universe as Array<{ name: string; market: string; kind: string }>)
     .filter((row) => row.market === 'ETN')
     .map((row) => row.name)
 
-  assert.equal(etnNames.length, 389)
+  assert.equal(etnNames.length, 454)
 
   const items = buildPortfolioItemsFromAppliedHomePortfolioRows(
     etnNames.map((name) => ({ name, quantity: '1주', profitRate: '+1.0%', evaluationAmount: '1,000원', averagePrice: '1,000원' })),
