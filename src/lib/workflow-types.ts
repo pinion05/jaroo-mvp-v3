@@ -206,12 +206,16 @@ function inferAveragePriceCurrency(row: OcrReviewRow) {
 }
 
 export function toConfirmedHolding(row: OcrReviewRow): ConfirmedHolding {
+  const resolvedInstrument = Boolean(row.resolvedName?.trim() || row.resolvedTicker?.trim() || row.resolvedCode?.trim())
   const averagePriceCurrency = inferAveragePriceCurrency(row)
 
   return {
     displayName: row.resolvedName?.trim() || row.name.trim(),
-    ticker: row.resolvedTicker?.trim() || row.ticker?.trim() || undefined,
-    code: row.resolvedCode?.trim() || row.code?.trim() || undefined,
+    // 종목이 해석된 행은 해석 결과의 식별자만 쓴다 — OCR 이 코드/티커 칸에 넣은 쓰레기값(예: ticker:"KOSDAQ", code:"005930")이
+    // 종목이 해석된 행은 해석 결과의 식별자만 쓴다 — OCR 이 코드/티커 칸에 넣은 값(ticker:"KOSDAQ", code:"005930" 같은 오독)이
+    // 해석된 종목에 섞여 "한국 코드 + 미국 티커" 혼합 행으로 저장되는 것을 막는다. 미해석 행은 종전대로 원본 값을 보존한다.
+    ticker: (resolvedInstrument ? row.resolvedTicker?.trim() : row.resolvedTicker?.trim() || row.ticker?.trim()) || undefined,
+    code: (resolvedInstrument ? row.resolvedCode?.trim() : row.resolvedCode?.trim() || row.code?.trim()) || undefined,
     market: row.resolvedMarket?.trim() || undefined,
     marketTone: row.resolvedMarketTone,
     kind: row.resolvedKind,

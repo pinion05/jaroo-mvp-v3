@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { resolveHoldingInstrument, searchHoldingInstrumentCandidates, type ResolvedInstrument } from '@/lib/holding-instrument-lookup'
+import { hasVisibleKrCodeWithoutTicker, resolveHoldingInstrument, resolveOcrRowInstrument, searchHoldingInstrumentCandidates, type ResolvedInstrument } from '@/lib/holding-instrument-lookup'
 import {
   sanitizeOcrRows,
   type OcrInstrumentCandidate,
@@ -72,10 +72,8 @@ function resolveVisibleInstrumentByName(name: string) {
 
 export function enrichResolveRowsWithVisibleInstrumentInfo(rows: OcrRow[]): OcrRow[] {
   return sanitizeOcrRows(rows).map((row) => {
-    const resolved =
-      resolveHoldingInstrument(row.resolvedCode ?? '') ??
-      resolveHoldingInstrument(row.resolvedTicker ?? '') ??
-      resolveVisibleInstrumentByName(row.name)
+    // 이름이 가시 후보 기준(0.65)에 못 미쳐도 화면의 종목코드/티커가 유니버스와 정확 일치하면 그 종목으로 확정한다.
+    const resolved = resolveOcrRowInstrument(row, { minNameScore: MIN_VISIBLE_CANDIDATE_SCORE })
 
     if (!resolved) {
       return row
@@ -100,11 +98,7 @@ function dedupeCandidates(candidates: OcrInstrumentCandidate[]) {
 }
 
 function getCurrentResolvedInstrument(row: OcrRow) {
-  return (
-    resolveHoldingInstrument(row.resolvedCode ?? '') ??
-    resolveHoldingInstrument(row.resolvedTicker ?? '') ??
-    resolveHoldingInstrument(row.name)
-  )
+  return resolveOcrRowInstrument(row)
 }
 
 function buildLocalCandidates(row: OcrRow) {
@@ -125,6 +119,10 @@ async function buildTickerMapCandidates(row: OcrRow) {
   const currentResolvedInstrument = getCurrentResolvedInstrument(row)
 
   if (currentResolvedInstrument?.locale === 'KR') {
+    return []
+  }
+  // 한국식 종목코드가 보이는 행에는 미국 퍼지 티커 후보를 내보내지 않는다(하이브리드 행 방지).
+  if (hasVisibleKrCodeWithoutTicker(row)) {
     return []
   }
 
