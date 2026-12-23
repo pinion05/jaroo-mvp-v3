@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { resolveHoldingInstrument } from '@/lib/holding-instrument-lookup'
+import { hasVisibleKrCodeWithoutTicker, resolveHoldingInstrument, resolveOcrRowInstrument } from '@/lib/holding-instrument-lookup'
 import type { OcrRow } from '@/lib/screenshot-ocr'
 
 export type TickerMapSearchCandidate = {
@@ -231,12 +231,14 @@ export function resetTickerMapResolverCacheForTests() {
 }
 
 export async function resolveTickerMapRow(row: OcrRow): Promise<Partial<OcrRow> | null> {
-  const locallyResolvedInstrument =
-    resolveHoldingInstrument(row.resolvedCode ?? '') ??
-    resolveHoldingInstrument(row.resolvedTicker ?? '') ??
-    resolveHoldingInstrument(row.name)
+  const locallyResolvedInstrument = resolveOcrRowInstrument(row)
 
   if (locallyResolvedInstrument?.locale === 'KR') {
+    return null
+  }
+  // 화면에 한국식 종목코드가 있는 행(유니버스 미수록·SPAC 등)은 미국 퍼지 티커로 넘기지 않는다 —
+  // 한국 코드+미국 티커가 한 행에 섞여 저장되는 사고를 막는다(수동 확인으로 보낸다).
+  if (hasVisibleKrCodeWithoutTicker(row)) {
     return null
   }
 

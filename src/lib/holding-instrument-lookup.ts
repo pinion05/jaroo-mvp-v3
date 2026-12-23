@@ -497,6 +497,73 @@ export function resolveHoldingInstrument(identifier: string): ResolvedInstrument
   return searchHoldingInstrumentCandidates(identifier, 1, MIN_CONFIDENCE)[0] ?? null
 }
 
+type OcrInstrumentIdentifiers = Pick<OcrRow, 'name' | 'code' | 'ticker' | 'resolvedCode' | 'resolvedTicker'>
+
+function isSameInstrument(left: Pick<ResolvedInstrument, 'code' | 'ticker'>, right: Pick<ResolvedInstrument, 'code' | 'ticker'>) {
+  return Boolean(
+    (left.code && left.code === right.code)
+    || (left.ticker && left.ticker === right.ticker),
+  )
+}
+
+/**
+ * OCR 행의 식별자로 종목을 찾는다.
+ *  ① 이미 확정된 해석(resolvedCode/resolvedTicker)
+ *  ② 종목명
+ *  ③ 화면에서 읽은 종목코드/티커 — 이름으로 못 찾았을 때만, 그리고 **정확 일치**일 때만 쓴다(숫자 오독의 근사 매칭 방지).
+ * 이름이别的 종목으로 붙어도(동명이인·개명 전 이름) 화면 코드가 그 이름의 후보 안에 있으면 코드 쪽을 우선한다.
+ */
+/** 화면에 한국식 종목코드가 있고 티커는 없는 행 — 미국 퍼지 티커 후보를 붙이면 안 된다(한국 코드+미국 티커 하이브리드 방지). */
+export function hasVisibleKrCodeWithoutTicker(row: Pick<OcrRow, 'code' | 'ticker'>): boolean {
+  return Boolean(row.code?.trim()) && !Boolean(row.ticker?.trim())
+}
+
+export function resolveOcrRowInstrument(
+  row: OcrInstrumentIdentifiers,
+  options: { minNameScore?: number } = {},
+): ResolvedInstrument | null {
+  const confirmed = resolveHoldingInstrument(row.resolvedCode ?? '') ?? resolveHoldingInstrument(row.resolvedTicker ?? '')
+  if (confirmed) {
+    return confirmed
+  }
+
+  const byName = typeof options.minNameScore === 'number'
+    ? searchHoldingInstrumentCandidates(row.name, 1, options.minNameScore)[0] ?? null
+    : resolveHoldingInstrument(row.name)
+  if (byName) {
+    const visibleIdentifier = (row.code ?? '').trim() || (row.ticker ?? '').trim()
+    const visibleMatch = visibleIdentifier ? resolveHoldingInstrument(visibleIdentifier) : null
+    const byVisible = visibleMatch && isSameInstrument(
+      { code: visibleIdentifier.toUpperCase(), ticker: visibleIdentifier.toUpperCase() },
+      visibleMatch,
+    )
+      ? visibleMatch
+      : null
+
+    // 이름이 다른 종목으로 붙었어도(동명이인) 화면 코드가 그 이름의 후보 안에 있으면 코드 쪽을 우선한다.
+    if (byVisible && !isSameInstrument(byVisible, byName)) {
+      const nameCandidates = searchHoldingInstrumentCandidates(row.name, 5, options.minNameScore ?? MIN_CONFIDENCE)
+      if (nameCandidates.some((candidate) => isSameInstrument(candidate, byVisible))) {
+        return byVisible
+      }
+    }
+    return byName
+  }
+
+  // 이름으로 못 찾았을 때만 화면의 종목코드/티커를 쓴다 — 정확 일치일 때만(숫자 오독의 근사 매칭 방지).
+  const visibleIdentifier = (row.code ?? '').trim() || (row.ticker ?? '').trim()
+  const visibleMatch = visibleIdentifier ? resolveHoldingInstrument(visibleIdentifier) : null
+  if (!visibleMatch) {
+    return null
+  }
+  return isSameInstrument(
+    { code: visibleIdentifier.toUpperCase(), ticker: visibleIdentifier.toUpperCase() },
+    visibleMatch,
+  )
+    ? visibleMatch
+    : null
+}
+
 export function enrichOcrRowsWithInstrumentInfo(rows: OcrRow[]): OcrRow[] {
   return sanitizeOcrRows(rows).map((row) => {
     const resolved =
