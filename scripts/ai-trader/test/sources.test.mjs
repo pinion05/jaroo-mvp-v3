@@ -9,6 +9,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -446,4 +447,47 @@ test("스크리너 종합 점수·거래량 통계 식 — krchart 와 같다(�
   assert.deepEqual(volumeStats(Array.from({ length: 21 }, () => ({ volume: 100 }))), [1, 0], "평균과 같으면 초과 아님");
   // 22봉 100 → 3봉 150: 마지막 봉 기준 직전 20봉 평균 105 → 1.43배, 최근 3봉이 각각 자기 직전 20봉 평균(105·107.5·100)을 넘는다
   assert.deepEqual(volumeStats([...Array.from({ length: 22 }, () => ({ volume: 100 })), ...Array.from({ length: 3 }, () => ({ volume: 150 }))]), [1.43, 3]);
+});
+
+test("뉴스 공통 스냅샷 — 하루 한 번 받아 11인이 같은 바이트를 재사용, live 는 dry-run 파일을 덮어쓴다, 표기는 유니버스로만", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "news-snap-"));
+  const env = { AI_TRADER_NEWS_SNAPSHOT_DIR: process.env.AI_TRADER_NEWS_SNAPSHOT_DIR, AI_TRADER_NEWS_SNAPSHOT: process.env.AI_TRADER_NEWS_SNAPSHOT };
+  process.env.AI_TRADER_NEWS_SNAPSHOT_DIR = dir;
+  delete process.env.AI_TRADER_NEWS_SNAPSHOT;
+  const fresh = () => [{ url: "u1", text: "삼성전자가 HBM4 양산. 남성 의류는 안 잡힌다." }, { url: "u2", text: "관련 없는 기사" }];
+  try {
+    const a = await withFetch({ "/api/news": () => ({ articles: fresh() }) }, () => SOURCES.news.fetch({ dryRun: true }));
+    assert.equal(a.calls.length, 3, "20건씩 3페이지");
+    const snapA = a.result.extra.newsSnapshot;
+    assert.equal(snapA.reused, false);
+    assert.equal(snapA.writtenBy, "dry-run");
+    assert.equal(snapA.matched, 1);
+    assert.equal(snapA.annotated[0].text, "삼성전자(005930)가 HBM4 양산. 남성 의류는 안 잡힌다.", "유니버스 이름표로 뽑은 종목만 표기 — 캐릭터 소스와 무관");
+    assert.equal(a.result.sourceData.articles[0].text, fresh()[0].text, "원문은 그대로(데모 덤프 불변)");
+    assert.match(a.result.log, /뉴스 공통 스냅샷 작성\(dry-run, \d\d:\d\d 받음\) · 뉴스 종목 1개$/);
+    assert.ok((await fs.readdir(dir))[0].endsWith(`news-${snapA.asOf}.json`));
+    // 같은 날 드라이런 → 재사용, 네트워크 호출 0 (뉴스가 바뀌었어도 같은 바이트)
+    const b = await withFetch({ "/api/news": () => ({ articles: [{ url: "x", text: "바뀐 뉴스" }] }) }, () => SOURCES.news.fetch({ dryRun: true }));
+    assert.equal(b.calls.length, 0);
+    assert.equal(b.result.extra.newsSnapshot.reused, true);
+    assert.deepEqual(b.result.sourceData.articles, a.result.sourceData.articles);
+    assert.equal(b.result.nameToCode.get("삼성전자"), "005930", "재사용 때도 이름표는 채운다");
+    // live 는 dry-run 파일을 믿지 않는다 → 다시 받아 덮어쓴다, 그 뒤 live 는 재사용
+    const c = await withFetch({ "/api/news": () => ({ articles: fresh() }) }, () => SOURCES.news.fetch({ dryRun: false }));
+    assert.equal(c.calls.length, 3);
+    assert.equal(c.result.extra.newsSnapshot.writtenBy, "live");
+    const d = await withFetch({ "/api/news": () => ({ articles: [] }) }, () => SOURCES.news.fetch({ dryRun: false }));
+    assert.equal(d.calls.length, 0);
+    assert.equal(d.result.extra.newsSnapshot.reused, true);
+    // 꺼두면 기존 경로 — 캐릭터마다 받고 extra 없음
+    process.env.AI_TRADER_NEWS_SNAPSHOT = "0";
+    const e = await withFetch({ "/api/news": () => ({ articles: fresh() }) }, () => SOURCES.news.fetch({ dryRun: false }));
+    assert.equal(e.calls.length, 3);
+    assert.equal(e.result.extra, undefined);
+    assert.equal(e.result.log, `뉴스 덤프: 2건(3페이지 병합) · 유니버스 매칭표 ${e.result.nameToCode.size}항목`);
+  } finally {
+    if (env.AI_TRADER_NEWS_SNAPSHOT == null) delete process.env.AI_TRADER_NEWS_SNAPSHOT; else process.env.AI_TRADER_NEWS_SNAPSHOT = env.AI_TRADER_NEWS_SNAPSHOT;
+    if (env.AI_TRADER_NEWS_SNAPSHOT_DIR == null) delete process.env.AI_TRADER_NEWS_SNAPSHOT_DIR; else process.env.AI_TRADER_NEWS_SNAPSHOT_DIR = env.AI_TRADER_NEWS_SNAPSHOT_DIR;
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 });

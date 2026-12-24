@@ -313,6 +313,79 @@ const numKo = (v) => Number(String(v ?? "").replace(/,/g, ""));
 const capText = (mn) => (mn == null ? "?" : mn >= 1_000_000 ? `${Math.round(mn / 1_000_000).toLocaleString("en-US")}조` : `${Math.round(mn / 100).toLocaleString("en-US")}억`);
 const corpMarket = (cls) => ({ Y: "KOSPI", K: "KOSDAQ", N: "KOSDAQ", E: "기타" })[String(cls ?? "").toUpperCase()] ?? "?";
 
+// ---------------------------------------------------------------- 뉴스 공통 스냅샷 (캐릭터 간 접두 캐시)
+//
+// 뉴스 50건은 덤프의 80%(약 6만 토큰)이고 11인 전원이 읽는 공통 자료다. 캐릭터마다 따로 받으면 받는 시각과
+// 코드 표기가 달라져 바이트가 하나도 같지 않아, 캐릭터 간 접두 캐시가 전부 무너진다(2026-12-22 실측: ② hit 11~14%).
+// 하루 한 번(KST 기준일) 받아 뽑은 종목·코드 표기까지 묶어 저장하고 11인이 같은 파일을 읽게 한다.
+// 표기는 유니버스 이름표로 뽑은 종목만 쓴다 — 캐릭터 소스와 무관하게 같아야 하므로.
+//   live 실행 : 같은 날 live 가 쓴 파일만 재사용. 없으면(아침 드라이런이 쓴 파일 포함) 다시 받아 덮어쓴다.
+//   드라이런  : 같은 날 파일이 있으면 재사용, 없으면 받아 쓴다(writtenBy: dry-run).
+// AI_TRADER_NEWS_SNAPSHOT=0 이면 끈다(기존 경로 — 캐릭터마다 받는다).
+
+const kstDateOf = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+const newsSnapshotDir = () => process.env.AI_TRADER_NEWS_SNAPSHOT_DIR ?? path.resolve(__dirname, "output", "common");
+
+async function fetchNewsArticles() {
+  const base = newsBase();
+  const pages = await Promise.all([1, 2, 3].map((p) => j(`${base}/api/news?fresh=1&limit=20&page=${p}`, null, 60000)));
+  const seen = new Set();
+  return pages
+    .flatMap((d) => d.articles ?? [])
+    .filter((a) => {
+      if (seen.has(a.url)) return false;
+      seen.add(a.url);
+      return true;
+    })
+    .slice(0, 50);
+}
+
+async function newsUniverse() {
+  const universe = JSON.parse(await fs.readFile(UNIVERSE_PATH, "utf8"));
+  const nameToCode = new Map();
+  for (const it of universe) {
+    if (it.locale !== "KR" || it.kind !== "stock") continue;
+    if (!nameToCode.has(it.name)) nameToCode.set(it.name, it.code);
+    for (const alias of it.aliases ?? []) if (!nameToCode.has(alias)) nameToCode.set(alias, it.code);
+  }
+  return nameToCode;
+}
+
+async function withNewsSnapshot({ dryRun = false } = {}) {
+  const nameToCode = await newsUniverse();
+  const baseLog = (n) => `뉴스 덤프: ${n}건(3페이지 병합) · 유니버스 매칭표 ${nameToCode.size}항목`;
+  if ((process.env.AI_TRADER_NEWS_SNAPSHOT ?? "1") === "0") {
+    const articles = await fetchNewsArticles();
+    return { sourceData: { articles }, nameToCode, priceOf: quoteClose, log: baseLog(articles.length) };
+  }
+  const dir = newsSnapshotDir();
+  const asOf = kstDateOf();
+  const file = path.join(dir, `news-${asOf}.json`);
+  const prev = await fs.readFile(file, "utf8").then((t) => JSON.parse(t)).catch(() => null);
+  const reusable = prev?.asOf === asOf && Array.isArray(prev.articles) && Array.isArray(prev.annotated) && (dryRun || prev.writtenBy === "live");
+  let snap = reusable ? prev : null;
+  if (!snap) {
+    const articles = await fetchNewsArticles();
+    const { stocks, matched, all } = extractNewsStocks(articles, nameToCode);
+    const annotateNames = new Map();
+    for (const s of all) for (const n of s.names) if (!annotateNames.has(n)) annotateNames.set(n, s.code);
+    snap = {
+      asOf, fetchedAt: new Date().toISOString(), writtenBy: dryRun ? "dry-run" : "live",
+      articles, annotated: annotateNewsCodes(articles, annotateNames), stocks, matched, all,
+    };
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(file, JSON.stringify(snap));
+  }
+  const kst = new Date(snap.fetchedAt).toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return {
+    sourceData: { articles: snap.articles },
+    nameToCode,
+    priceOf: quoteClose,
+    log: `${baseLog(snap.articles.length)}\n뉴스 공통 스냅샷 ${reusable ? "재사용" : "작성"}(${snap.writtenBy}, ${kst} 받음) · 뉴스 종목 ${snap.matched}개`,
+    extra: { newsSnapshot: { ...snap, file, reused: reusable } },
+  };
+}
+
 async function fetchScreener(params, query, check, why) {
   const d = await j(`${krchartBase()}/api/screener?top=${params.top}&${query}`, null, 150000);
   guardScreener(d, check, why);
@@ -372,32 +445,10 @@ export const SOURCES = {
     serialize: (d) => serializeNewsBlock(d.articles ?? []),
     count: (d) => (d.articles ?? []).length,
     evidence: (h, d) => evidenceNews(h, d.articles ?? []),
-    /** 네이버 메인뉴스 50건 — 업스트림이 pageSize>20 을 400 으로 거부(2026-11-20 실측)해 20씩 3페이지로 조립 */
-    async fetch() {
-      const base = newsBase();
-      const pages = await Promise.all([1, 2, 3].map((p) => j(`${base}/api/news?fresh=1&limit=20&page=${p}`, null, 60000)));
-      const seen = new Set();
-      const articles = pages
-        .flatMap((d) => d.articles ?? [])
-        .filter((a) => {
-          if (seen.has(a.url)) return false;
-          seen.add(a.url);
-          return true;
-        })
-        .slice(0, 50);
-      const universe = JSON.parse(await fs.readFile(UNIVERSE_PATH, "utf8"));
-      const nameToCode = new Map();
-      for (const it of universe) {
-        if (it.locale !== "KR" || it.kind !== "stock") continue;
-        if (!nameToCode.has(it.name)) nameToCode.set(it.name, it.code);
-        for (const alias of it.aliases ?? []) if (!nameToCode.has(alias)) nameToCode.set(alias, it.code);
-      }
-      return {
-        sourceData: { articles },
-        nameToCode,
-        priceOf: quoteClose,
-        log: `뉴스 덤프: ${articles.length}건(${pages.length}페이지 병합) · 유니버스 매칭표 ${nameToCode.size}항목`,
-      };
+    /** 네이버 메인뉴스 50건 — 업스트림이 pageSize>20 을 400 으로 거부(2026-11-20 실측)해 20씩 3페이지로 조립.
+     *  하루 한 번 받아 11인이 같은 바이트를 읽게 한다(withNewsSnapshot) — 캐릭터 간 접두 캐시의 재료. */
+    async fetch(opts) {
+      return withNewsSnapshot(opts);
     },
   },
   finance: {
@@ -714,6 +765,7 @@ export function mergeSourceResults(keys, results) {
   const sourceData = {};
   const nameToCode = new Map();
   const namesBySource = {};
+  const extras = {};
   const priceFns = [];
   const logs = [];
   for (let i = 0; i < normalized.length; i++) {
@@ -723,6 +775,7 @@ export function mergeSourceResults(keys, results) {
       sourceData[k] = v;
     }
     namesBySource[normalized[i]] = r.nameToCode ?? new Map();
+    if (r.extra) extras[normalized[i]] = r.extra;
     for (const [name, code] of r.nameToCode ?? []) if (!nameToCode.has(name)) nameToCode.set(name, code);
     if (typeof r.priceOf === "function") priceFns.push(r.priceOf);
     if (r.log) logs.push(r.log);
@@ -738,7 +791,7 @@ export function mergeSourceResults(keys, results) {
     priceCache.set(code, price);
     return price;
   };
-  return { sourceData, nameToCode, namesBySource, priceOf, logs, log: logs.join("\n") };
+  return { sourceData, nameToCode, namesBySource, extras, priceOf, logs, log: logs.join("\n") };
 }
 
 /** 인격 에이전트 공통 규칙 "뉴스는 모두가 본다" — 모든 인격 에이전트 덤프의 마지막 공통 블록 */
@@ -959,9 +1012,9 @@ export async function completeChartLookup(sourceData, codes, { log = () => {}, c
 }
 
 /** 소스 조합을 병렬로 fetch 후 병합한다. 각 fetch() 의 실패는 그대로 throw. */
-export async function fetchSources(sources) {
+export async function fetchSources(sources, opts = {}) {
   const keys = normalizeSourceKeys(sources);
-  const results = await Promise.all(keys.map((key) => getSource(key).fetch()));
+  const results = await Promise.all(keys.map((key) => getSource(key).fetch(opts)));
   return mergeSourceResults(keys, results);
 }
 

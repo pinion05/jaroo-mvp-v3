@@ -119,9 +119,10 @@ export function serializeNewsStocksSection(stocks, sources, sourceData = {}) {
  * 단일 소스는 기존 바이트 그대로(블록 헤더 없음), 다중 소스는 `## 소스 — title [key]` 헤더로 구분한다.
  * extraBlocks — 소스 블록 뒤·보유 섹션 앞에 두는 계좌 파생 블록(예: 내가 손절한 종목).
  * annotate — 종목명→코드 Map. 주면 뉴스 기사의 해당 종목명 뒤에 (코드) 를 표기한다(인격 에이전트 공통 규칙).
+ * alwaysHeader — 소스가 하나여도 "## 소스 —" 헤더를 단다(뉴스를 system 으로 뺀 인격 에이전트 — 지시문이 헤더를 찾는다).
  * 모르는 키는 getSource 가 후보를 나열하며 throw 한다.
  */
-export function buildDump({ source, sources, sourceData = {}, holdings = [], asOf, extraBlocks = [], annotate = null }) {
+export function buildDump({ source, sources, sourceData = {}, holdings = [], asOf, extraBlocks = [], annotate = null, alwaysHeader = false }) {
   const keys = normalizeSourceKeys(sources ?? source);
   if (!asOf) throw new Error("asOf(YYYY-MM-DD) 필수 — 직렬화 결정성 요건");
   if (annotate && keys.includes("news") && Array.isArray(sourceData.articles)) {
@@ -132,7 +133,7 @@ export function buildDump({ source, sources, sourceData = {}, holdings = [], asO
     const src = getSource(key);
     sourceCounts[key] = src.count(sourceData);
     const block = src.serialize(sourceData);
-    return keys.length === 1 && extraBlocks.length === 0 ? block : `## 소스 — ${src.title} [${key}]\n\n${block}`;
+    return keys.length === 1 && extraBlocks.length === 0 && !alwaysHeader ? block : `## 소스 — ${src.title} [${key}]\n\n${block}`;
   });
   const sourceText = [...blocks, ...extraBlocks].join("\n\n");
   const holdingsText = serializeHoldingsSection(holdings, asOf);

@@ -25,7 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDump, withEvidence, serializeNewsStocksSection } from "./dump-builder.mjs";
 import { getKey } from "./llm.mjs";
-import { fetchSources, getSource, j, fetchHigh52w, extractNewsStocks, completeChartLookup } from "./sources.mjs";
+import { fetchSources, getSource, j, fetchHigh52w, extractNewsStocks, completeChartLookup, serializeNewsBlock, SOURCES } from "./sources.mjs";
 import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision, applyDirectives, getPersonaSources } from "./turns.mjs";
 import { PERSONA_AGENTS, personaSources } from "./personas.mjs";
 import { buildEpisodes, positionSignals, evaluateRules, deepscanBudget, deepscanTriggerMet, addTradingDays } from "./discipline.mjs";
@@ -95,7 +95,7 @@ log(`계좌 ${accountId.slice(0, 8)}… 현금 ${won(acct0.cashKrw)}원 · 보�
 // 소스 가져오기는 sources.mjs fetchSources 가 조합(병렬 fetch → 병합)한다 — 여기엔 소스 분기가 없다.
 // priceOf 는 코드 → 실행 시세(체결가), nameToCode 는 종목명 → 6자리 코드(②픽 해석용).
 
-const { sourceData, nameToCode, namesBySource, priceOf, logs: sourceLogs } = await fetchSources(sourceKeys);
+const { sourceData, nameToCode, namesBySource, priceOf, logs: sourceLogs, extras } = await fetchSources(sourceKeys, { dryRun: DRY_RUN });
 for (const line of sourceLogs) log(line);
 
 // 인격 에이전트: 원장 주문 → 종목별 에피소드(진입일·물타기 횟수·손절 이력), 판단 로그 → 재물림·존버 기록
@@ -153,16 +153,24 @@ if (agent?.candidates === "previouslyStopped") {
 }
 
 // 뉴스 종목 — 공통 후보 풀에서 오늘 언급된 종목을 뽑아(유니버스 전체 이름표) 이 트레이더의 소스로 확인한 블록을 싣는다.
-// 패턴 점수는 차트를 보는 트레이더의 블록에만 나온다(소스는 "네 것"만). 기사 본문의 코드 표기도 뽑은 이름으로 넓힌다.
-const newsStocks = agent ? extractNewsStocks(sourceData.articles ?? [], namesBySource.news ?? new Map()) : { stocks: [], matched: 0, all: [] };
+// 패턴 점수는 차트를 보는 트레이더의 블록에만 나온다(소스는 "네 것"만).
+// 뉴스 공통 스냅샷(하루 한 번 받아 11인이 같은 바이트를 읽는다)이 있으면 뽑은 종목·코드 표기를 그대로 쓰고,
+// 뉴스 블록은 캐릭터와 무관하니 system 맨 앞에 둔다 → 뒤따르는 캐릭터의 ② 가 뉴스 접두(약 80%)만큼 캐시 hit.
+const snap = agent ? extras.news?.newsSnapshot ?? null : null;
+const newsStocks = agent
+  ? snap
+    ? { stocks: snap.stocks, matched: snap.matched, all: snap.all }
+    : extractNewsStocks(sourceData.articles ?? [], namesBySource.news ?? new Map())
+  : { stocks: [], matched: 0, all: [] };
 if (agent) log(`뉴스 종목: ${newsStocks.matched}개${newsStocks.matched > newsStocks.stocks.length ? ` → 언급 많은 ${newsStocks.stocks.length}개만` : ""}`);
-const priorityNames = new Map();
-if (agent) {
+const sharedNews = agent && snap ? snap : null;
+const annotate = new Map();
+if (agent && !sharedNews) {
   for (const [k, m] of Object.entries(namesBySource)) {
     if (k === "news") continue;
-    for (const [n, c] of m) if (!priorityNames.has(n)) priorityNames.set(n, c);
+    for (const [n, c] of m) if (!annotate.has(n)) annotate.set(n, c);
   }
-  for (const s of newsStocks.all) for (const n of s.names) if (!priorityNames.has(n)) priorityNames.set(n, s.code); // 표기는 뽑은 전부
+  for (const s of newsStocks.all) for (const n of s.names) if (!annotate.has(n)) annotate.set(n, s.code); // 표기는 뽑은 전부
 }
 if (agent && newsStocks.stocks.length) {
   // 차트를 보는 트레이더만: 뉴스 종목 중 스크리너 상위 500 밖인 종목을 실시간으로 분석해 조회 리스트를 채운다
@@ -171,15 +179,22 @@ if (agent && newsStocks.stocks.length) {
 }
 
 const dump = buildDump({
-  sources: sourceKeys, sourceData, holdings: withEvidence(holdings, sourceData), asOf,
-  extraBlocks, annotate: agent ? priorityNames : null,
+  sources: sharedNews ? sourceKeys.filter((k) => k !== "news") : sourceKeys,   // 뉴스는 system 으로
+  sourceData: sharedNews ? { ...sourceData, articles: sharedNews.annotated } : sourceData,
+  holdings: withEvidence(holdings, sourceData), asOf, extraBlocks,
+  annotate: agent && !sharedNews ? annotate : null, alwaysHeader: Boolean(sharedNews),
 });
+// 뉴스 블록 본문 — 스냅샷을 쓰면 system 접두(캐릭터 간 공유), 아니면 덤프 안(기존 경로)
+const systemPrefix = sharedNews
+  ? `## 소스 — ${SOURCES.news.title} [news]\n\n${serializeNewsBlock(sharedNews.annotated)}`
+  : null;
+if (sharedNews) log(`뉴스 블록 → system 접두 (${sharedNews.reused ? "스냅샷 재사용" : "스냅샷 작성"} · 캐릭터 간 접두 캐시)`);
 log(`덤프 ${sourceKeys.join("+")} hash=${dump.hash.slice(0, 12)} bytes=${dump.meta.bytes} 보유=${holdings.length}`);
 
 // ---------------------------------------------------------------- 2. ② 흥미 선정 턴
 
 const key = await getKey();
-const interest = await runInterestTurn({ key, personaKey: PERSONA, dumpText: dump.text, sources: sourceKeys });
+const interest = await runInterestTurn({ key, personaKey: PERSONA, dumpText: dump.text, sources: sourceKeys, systemPrefix });
 const iv = validateInterest(interest, holdings);
 const i = interest.parsed ?? {};
 log(`② ok=${iv.ok} 신규=${(i["신규"] ?? []).length} 재확인=${(i["재확인"] ?? []).length} 소멸=${(i["소멸"] ?? []).length}`);
@@ -291,7 +306,7 @@ const account = { cashKrw: acct0.cashKrw, valuationPct: null, lossStreak: null }
 const tail = buildDecisionTail({ interest, advices, account, memory: { lines: [] }, scanCodes: scanSet.map((s) => s.code), holdings, prices: priceRows, directives, notes });
 // 스캔 집합이 비었으면(보유 0 + 신규 픽 0) 결정할 게 없다 — ⑤ 호출을 건너뛴다(비용·스캔 외 종목 hold 로그 방지).
 const decision = scanSet.length
-  ? await runDecisionTurn({ key, personaKey: PERSONA, dumpText: dump.text, tail })
+  ? await runDecisionTurn({ key, personaKey: PERSONA, dumpText: dump.text, tail, systemPrefix })
   : { parsed: null };
 if (!scanSet.length) log("⑤ 스킵 — 스캔 집합이 비어 있다(보유 0 · 신규 픽 0)");
 let decisions = (decision.parsed?.decisions ?? []).map((d) => {
@@ -390,6 +405,7 @@ await fs.writeFile(outPath, JSON.stringify({
   asOf, slug, persona: PERSONA, mode, dryRun: DRY_RUN, source: dump.meta.source, sources: sourceKeys, accountId, dumpHash: dump.hash,
   interest: interest.parsed, advices, directives, notes, ruleResults, decisions, fills,
   newsStocks: newsStocks.stocks.map((s) => ({ code: s.code, name: s.name, articles: s.articleNos })),
+  newsSnapshot: sharedNews ? { file: sharedNews.file, reused: sharedNews.reused, writtenBy: sharedNews.writtenBy } : null,
   account: acct1, positions: pos1, journal: journal1,
 }, null, 2));
 
