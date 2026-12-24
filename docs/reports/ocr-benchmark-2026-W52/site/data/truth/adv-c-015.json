@@ -1,0 +1,91 @@
+{
+ "id": "adv-c-015",
+ "broker": "samsung",
+ "rows": [
+  {
+   "name": "LF",
+   "quantity": "16",
+   "profitRate": "-17.66",
+   "code": "093050",
+   "averagePrice": "40915",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,943,834",
+     "33,690"
+    ],
+    "averagePrice": [
+     "33,690"
+    ]
+   }
+  },
+  {
+   "name": "삼진식품",
+   "quantity": "13",
+   "profitRate": "-16.07",
+   "code": "0013V0",
+   "averagePrice": "8517",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "365,478",
+     "7,150"
+    ],
+    "averagePrice": [
+     "7,150"
+    ]
+   }
+  },
+  {
+   "name": "임광토건",
+   "quantity": "23",
+   "profitRate": "+73.21",
+   "code": "001850",
+   "averagePrice": "57582",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,480,747",
+     "99,740"
+    ],
+    "averagePrice": [
+     "99,740"
+    ]
+   }
+  },
+  {
+   "name": "휴맥스",
+   "quantity": "23",
+   "profitRate": "-14.45",
+   "code": "115160",
+   "averagePrice": "18449",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,536,272",
+     "15,780"
+    ],
+    "averagePrice": [
+     "15,780"
+    ]
+   }
+  },
+  {
+   "name": "국영지앤엠",
+   "quantity": "3",
+   "profitRate": "+17.29",
+   "code": "006050",
+   "averagePrice": "6493",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,127,125",
+     "7,620"
+    ],
+    "averagePrice": [
+     "7,620"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "id": "adv-d-002",
+ "broker": "samsung",
+ "app": "삼성증권",
+ "screen": "보유종목",
+ "image": "adv-d-002.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 inline / 1170x2532 / 9행 / 수익률 형식 paren(2자리) / 한국주식+ETF 혼합 / 라벨: 평단",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-paren",
+  "inline",
+  "rows-9",
+  "1170x2532",
+  "etf-etn",
+  "inline-label"
+ ],
+ "rows": [
+  {
+   "name": "KODEX 200선물인버스2X",
+   "quantity": "7",
+   "profitRate": "-3.18",
+   "code": "252670",
+   "averagePrice": "4678",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,767,764"
+    ]
+   }
+  },
+  {
+   "name": "엘비세미콘",
+   "quantity": "17",
+   "profitRate": "+12.40",
+   "code": "061970",
+   "averagePrice": "4527",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,894,474"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 미국필라델피아반도체나스닥",
+   "quantity": "1",
+   "profitRate": "-26.39",
+   "code": "381180",
+   "averagePrice": "10076",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,799,899"
+    ]
+   }
+  },
+  {
+   "name": "넥스트바이오메디컬",
+   "quantity": "4",
+   "profitRate": "+53.80",
+   "code": "389650",
+   "averagePrice": "4249",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,963,856"
+    ]
+   }
+  },
+  {
+   "name": "메카로",
+   "quantity": "204",
+   "profitRate": "+18.91",
+   "code": "241770",
+   "averagePrice": "14467",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "368,899"
+    ]
+   }
+  },
+  {
+   "name": "NEW",
+   "quantity": "267",
+   "profitRate": "+47.95",
+   "code": "160550",
+   "averagePrice": "6165",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,587,515"
+    ]
+   }
+  },
+  {
+   "name": "동서증권",
+   "quantity": "67",
+   "profitRate": "+83.74",
+   "code": "001090",
+   "averagePrice": "2348",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,918,309"
+    ]
+   }
+  },
+  {
+   "name": "에이치엘비생명과학",
+   "quantity": "5",
+   "profitRate": "-21.24",
+   "code": "067630",
+   "averagePrice": "26433",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,490,635"
+    ]
+   }
+  },
+  {
+   "name": "모다",
+   "quantity": "171",
+   "profitRate": "+69.04",
+   "code": "149940",
+   "averagePrice": "107687",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,736,379"
+    ]
+   }
+  }
+ ]
+}

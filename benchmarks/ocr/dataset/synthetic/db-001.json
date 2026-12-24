@@ -1,0 +1,81 @@
+{
+ "id": "db-001",
+ "broker": "db",
+ "app": "DB모바일증권",
+ "screen": "투자현황",
+ "image": "db-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 two_line: {\"row_h\": 118, \"name_size\": 34, \"rate_size\": 34, \"meta_size\": 25, \"qty_labels\": [\"{q}주\"], \"avg_labels\": [\"평단 {a}원\"], \"random_labels\": false, \"show_code\": false, \"show_avg\": true, \"signed\": false, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "two_line"
+ ],
+ "rows": [
+  {
+   "name": "케이디 네이쳐 엔 바이오",
+   "quantity": "3",
+   "profitRate": "+31.47",
+   "code": "072520",
+   "averagePrice": "52641",
+   "codeVisible": false
+  },
+  {
+   "name": "뉴젠비아이티",
+   "quantity": "3",
+   "profitRate": "+45.69",
+   "code": "054650",
+   "averagePrice": "2771",
+   "codeVisible": false
+  },
+  {
+   "name": "삼진엘앤디",
+   "quantity": "482",
+   "profitRate": "+34.00",
+   "code": "054090",
+   "averagePrice": "38937",
+   "codeVisible": false
+  },
+  {
+   "name": "사라콤",
+   "quantity": "2",
+   "profitRate": "+59.23",
+   "code": "040020",
+   "averagePrice": "31496",
+   "codeVisible": false
+  },
+  {
+   "name": "삼성수산",
+   "quantity": "133",
+   "profitRate": "-33.31",
+   "code": "052560",
+   "averagePrice": "27980",
+   "codeVisible": false
+  },
+  {
+   "name": "엔젯",
+   "quantity": "1",
+   "profitRate": "+16.08",
+   "code": "419080",
+   "averagePrice": "4202",
+   "codeVisible": false
+  },
+  {
+   "name": "트루엔",
+   "quantity": "75",
+   "profitRate": "-28.76",
+   "code": "417790",
+   "averagePrice": "23993",
+   "codeVisible": false
+  },
+  {
+   "name": "한솔제지",
+   "quantity": "25",
+   "profitRate": "+0.24",
+   "code": "213500",
+   "averagePrice": "4569",
+   "codeVisible": false
+  }
+ ]
+}

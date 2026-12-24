@@ -1,0 +1,162 @@
+{
+ "id": "adv-c-004",
+ "broker": "nh",
+ "app": "NH투자증권 나무",
+ "screen": "보유종목",
+ "image": "adv-c-004.jpg",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "2열 카드 그리드 8장; 리본 2·배지 2; 거래량 큰 숫자 5장; 다크 테마; 라벨 pixel11/본문 bold·숫자 serifbold; 세미그레이 광택+대각선 글레어; 워터마크 'NH투자증권 나무'; JPEG q50+블러 0.45; 수익률 표기 color·소수 2자리; 자동맞춤 배율 1.18",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "cards",
+  "dark",
+  "rate-color",
+  "glare",
+  "card-grid",
+  "ragged-rows",
+  "ribbon-badge",
+  "watermark",
+  "jpeg",
+  "blur",
+  "volume-trap",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "멀티캠퍼스",
+   "quantity": "67",
+   "profitRate": "+16.78",
+   "code": "067280",
+   "averagePrice": "52321",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "61,100",
+     "4,989,613"
+    ],
+    "averagePrice": [
+     "61,100"
+    ]
+   }
+  },
+  {
+   "name": "나노하이텍",
+   "quantity": "1",
+   "profitRate": "-28.76",
+   "code": "071360",
+   "averagePrice": "8697",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,200"
+    ],
+    "averagePrice": [
+     "6,200"
+    ]
+   }
+  },
+  {
+   "name": "일성건설",
+   "quantity": "28",
+   "profitRate": "-3.10",
+   "code": "013360",
+   "averagePrice": "21104",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "20,450",
+     "2,680,405"
+    ],
+    "averagePrice": [
+     "20,450"
+    ]
+   }
+  },
+  {
+   "name": "경보제약",
+   "quantity": "3",
+   "profitRate": "+62.53",
+   "code": "214390",
+   "averagePrice": "40817",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "66,340",
+     "400,764"
+    ],
+    "averagePrice": [
+     "66,340"
+    ]
+   }
+  },
+  {
+   "name": "배명금속보통주",
+   "quantity": "11",
+   "profitRate": "+65.88",
+   "code": "011800",
+   "averagePrice": "24076",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "39,940",
+     "6,697,926"
+    ],
+    "averagePrice": [
+     "39,940"
+    ]
+   }
+  },
+  {
+   "name": "수성",
+   "quantity": "1",
+   "profitRate": "-32.14",
+   "code": "084180",
+   "averagePrice": "8980",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,090"
+    ],
+    "averagePrice": [
+     "6,090"
+    ]
+   }
+  },
+  {
+   "name": "대백상호저축은행",
+   "quantity": "113",
+   "profitRate": "-5.70",
+   "code": "026970",
+   "averagePrice": "82364",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "77,670",
+     "9,597,308"
+    ],
+    "averagePrice": [
+     "77,670"
+    ]
+   }
+  },
+  {
+   "name": "파브코 보통주",
+   "quantity": "7",
+   "profitRate": "-15.47",
+   "code": "101990",
+   "averagePrice": "6642",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,610"
+    ],
+    "averagePrice": [
+     "5,610"
+    ]
+   }
+  }
+ ]
+}

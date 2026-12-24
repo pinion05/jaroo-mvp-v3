@@ -1,0 +1,214 @@
+{
+ "id": "adv-e-006",
+ "broker": "shinhan",
+ "rows": [
+  {
+   "name": "코스모신소재",
+   "quantity": "1",
+   "profitRate": "+13.49",
+   "code": "005070",
+   "averagePrice": "34223",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,058,554"
+    ]
+   }
+  },
+  {
+   "name": "케이씨더블류",
+   "quantity": "194",
+   "profitRate": "-21.28",
+   "code": "068060",
+   "averagePrice": "15831",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,583,848"
+    ]
+   }
+  },
+  {
+   "name": "한스종합금융",
+   "quantity": "13",
+   "profitRate": "+25.86",
+   "code": "012710",
+   "averagePrice": "148510",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,634,094"
+    ]
+   }
+  },
+  {
+   "name": "만도",
+   "quantity": "275",
+   "profitRate": "+25.54",
+   "code": "204320",
+   "averagePrice": "46154",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,498,464"
+    ]
+   }
+  },
+  {
+   "name": "스타플렉스",
+   "quantity": "207",
+   "profitRate": "+39.57",
+   "code": "115570",
+   "averagePrice": "28099",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,649,053"
+    ]
+   }
+  },
+  {
+   "name": "두산인프라코어",
+   "quantity": "19",
+   "profitRate": "-15.40",
+   "code": "042670",
+   "averagePrice": "39740",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,763,299"
+    ]
+   }
+  },
+  {
+   "name": "케이맥",
+   "quantity": "1",
+   "profitRate": "+15.90",
+   "code": "043290",
+   "averagePrice": "4447",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,176,228"
+    ]
+   }
+  },
+  {
+   "name": "에코솔루션",
+   "quantity": "1",
+   "profitRate": "+41.11",
+   "code": "052510",
+   "averagePrice": "13196",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,938,036"
+    ]
+   }
+  },
+  {
+   "name": "드림인사이트",
+   "quantity": "1",
+   "profitRate": "+28.69",
+   "code": "362990",
+   "averagePrice": "8538",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,321,739"
+    ]
+   }
+  },
+  {
+   "name": "지앤디윈텍",
+   "quantity": "1",
+   "profitRate": "-12.18",
+   "code": "061050",
+   "averagePrice": "122032",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,956,983"
+    ]
+   }
+  },
+  {
+   "name": "이노메트리",
+   "quantity": "18",
+   "profitRate": "-6.26",
+   "code": "302430",
+   "averagePrice": "86794",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,398,119"
+    ]
+   }
+  },
+  {
+   "name": "다원시스",
+   "quantity": "2",
+   "profitRate": "+4.05",
+   "code": "068240",
+   "averagePrice": "44159",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,694,116"
+    ]
+   }
+  },
+  {
+   "name": "테스나",
+   "quantity": "1",
+   "profitRate": "+18.16",
+   "code": "131970",
+   "averagePrice": "31378",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,425,038"
+    ]
+   }
+  },
+  {
+   "name": "LG전자",
+   "quantity": "172",
+   "profitRate": "+46.40",
+   "code": "066570",
+   "averagePrice": "122437",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,556,688"
+    ]
+   }
+  },
+  {
+   "name": "우리기술",
+   "quantity": "282",
+   "profitRate": "-8.69",
+   "code": "032820",
+   "averagePrice": "9477",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,779,853"
+    ]
+   }
+  },
+  {
+   "name": "엘컴텍",
+   "quantity": "1",
+   "profitRate": "+59.28",
+   "code": "037950",
+   "averagePrice": "37927",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,365,337"
+    ]
+   }
+  }
+ ]
+}

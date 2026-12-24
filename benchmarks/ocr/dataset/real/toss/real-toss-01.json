@@ -1,0 +1,117 @@
+{
+ "id": "real-toss-01",
+ "broker": "toss",
+ "app": "토스증권",
+ "screen": "보유종목",
+ "image": "real-toss-01.jpeg",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 토스 다크 테마. 종목명/수량(N주)/평가금액(원)/손익금액(수익률%). 평단 없음. 수익률 부호는 색(빨강 +/파랑 -)과 손익금액 부호로만 표시.",
+ "tags": [
+  "real",
+  "toss",
+  "color-sign-only",
+  "no-average-price"
+ ],
+ "rows": [
+  {
+   "name": "KODEX 코스피",
+   "code": "226490",
+   "quantity": "35",
+   "profitRate": "+12.7",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,320,500",
+     "262,740"
+    ]
+   }
+  },
+  {
+   "name": "SNT에너지",
+   "code": "100840",
+   "quantity": "32",
+   "profitRate": "+8.6",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,711,770",
+     "135,770"
+    ]
+   }
+  },
+  {
+   "name": "한미반도체",
+   "code": "042700",
+   "quantity": "5",
+   "profitRate": "+219.8",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,459,575",
+     "1,003,293"
+    ]
+   }
+  },
+  {
+   "name": "삼영",
+   "quantity": "85",
+   "profitRate": "+40.7",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "832,183",
+     "240,901"
+    ]
+   }
+  },
+  {
+   "name": "SOOP",
+   "code": "067160",
+   "quantity": "3",
+   "profitRate": "-6.8",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "181,137",
+     "13,263"
+    ]
+   }
+  },
+  {
+   "name": "파미셀",
+   "quantity": "7",
+   "profitRate": "-5.6",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "124,491",
+     "7,459"
+    ]
+   },
+   "nameAlternates": [
+    "파미셸"
+   ]
+  },
+  {
+   "name": "삼성 인버스 코스피 200 선물 ETN",
+   "code": "530092",
+   "quantity": "1",
+   "profitRate": "-62.6",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,474",
+     "5,826"
+    ]
+   }
+  }
+ ]
+}

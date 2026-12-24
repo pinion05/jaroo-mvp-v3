@@ -1,0 +1,295 @@
+{
+ "id": "adv-b-005",
+ "broker": "kb",
+ "rows": [
+  {
+   "name": "키움증권",
+   "code": "039490",
+   "quantity": "336주",
+   "profitRate": "-14.58",
+   "averagePrice": "130,448원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "111,429",
+     "4,434,527"
+    ],
+    "averagePrice": [
+     "111,429"
+    ]
+   }
+  },
+  {
+   "name": "엠바이엔",
+   "code": "031970",
+   "quantity": "13주",
+   "profitRate": "-23.44",
+   "averagePrice": "6,780원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,191",
+     "4,729,196"
+    ],
+    "averagePrice": [
+     "5,191"
+    ]
+   }
+  },
+  {
+   "name": "쌈지",
+   "code": "033260",
+   "quantity": "125주",
+   "profitRate": "+5.45",
+   "averagePrice": "55,196원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "58,204",
+     "9,313,580"
+    ],
+    "averagePrice": [
+     "58,204"
+    ]
+   }
+  },
+  {
+   "name": "에넥스",
+   "code": "011090",
+   "quantity": "858주",
+   "profitRate": "-7.55",
+   "averagePrice": "33,275원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "30,763",
+     "6,440,890"
+    ],
+    "averagePrice": [
+     "30,763"
+    ]
+   }
+  },
+  {
+   "name": "태창기업보통주",
+   "code": "007490",
+   "quantity": "22주",
+   "profitRate": "+25.57",
+   "averagePrice": "7,257원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,113",
+     "9,911,008"
+    ],
+    "averagePrice": [
+     "9,113"
+    ]
+   }
+  },
+  {
+   "name": "씨앤투스",
+   "code": "352700",
+   "quantity": "41주",
+   "profitRate": "-20.14",
+   "averagePrice": "3,785원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,023",
+     "661,716"
+    ],
+    "averagePrice": [
+     "3,023"
+    ]
+   }
+  },
+  {
+   "name": "제일은행",
+   "code": "000110",
+   "quantity": "857주",
+   "profitRate": "-8.73",
+   "averagePrice": "102,035원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "93,127",
+     "6,507,735"
+    ],
+    "averagePrice": [
+     "93,127"
+    ]
+   }
+  },
+  {
+   "name": "키움히어로제1호스팩",
+   "code": "466690",
+   "quantity": "3주",
+   "profitRate": "+8.35",
+   "averagePrice": "40,095원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "43,443",
+     "7,951,362"
+    ],
+    "averagePrice": [
+     "43,443"
+    ]
+   }
+  },
+  {
+   "name": "대양제지",
+   "code": "006580",
+   "quantity": "342주",
+   "profitRate": "-20.00",
+   "averagePrice": "69,942원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "55,954",
+     "3,788,923"
+    ],
+    "averagePrice": [
+     "55,954"
+    ]
+   }
+  },
+  {
+   "name": "KMH하이텍",
+   "code": "052900",
+   "quantity": "17주",
+   "profitRate": "-24.83",
+   "averagePrice": "5,974원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,491",
+     "4,760,876"
+    ],
+    "averagePrice": [
+     "4,491"
+    ]
+   }
+  },
+  {
+   "name": "SK",
+   "code": "034730",
+   "quantity": "2,380주",
+   "profitRate": "-18.01",
+   "averagePrice": "7,759원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,362",
+     "2,019,551"
+    ],
+    "averagePrice": [
+     "6,362"
+    ]
+   }
+  },
+  {
+   "name": "동아타이어",
+   "code": "282690",
+   "quantity": "2주",
+   "profitRate": "-37.04",
+   "averagePrice": "4,161원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,620",
+     "5,706,680"
+    ],
+    "averagePrice": [
+     "2,620"
+    ]
+   }
+  },
+  {
+   "name": "DB",
+   "code": "012030",
+   "quantity": "1,490주",
+   "profitRate": "+11.74",
+   "averagePrice": "7,007원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,830",
+     "4,652,187"
+    ],
+    "averagePrice": [
+     "7,830"
+    ]
+   }
+  },
+  {
+   "name": "대주전자재료",
+   "code": "078600",
+   "quantity": "29주",
+   "profitRate": "-10.76",
+   "averagePrice": "62,392원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "55,679",
+     "8,117,276"
+    ],
+    "averagePrice": [
+     "55,679"
+    ]
+   }
+  },
+  {
+   "name": "미래컴퍼니",
+   "code": "049950",
+   "quantity": "223주",
+   "profitRate": "+64.25",
+   "averagePrice": "109,053원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "179,120",
+     "6,601,675"
+    ],
+    "averagePrice": [
+     "179,120"
+    ]
+   }
+  },
+  {
+   "name": "스마트레이더시스템",
+   "code": "424960",
+   "quantity": "280주",
+   "profitRate": "-0.98",
+   "averagePrice": "80,287원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "79,500",
+     "1,695,993"
+    ],
+    "averagePrice": [
+     "79,500"
+    ]
+   }
+  },
+  {
+   "name": "디이시스",
+   "code": "053200",
+   "quantity": "26주",
+   "profitRate": "+41.33",
+   "averagePrice": "1,790원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,530",
+     "8,642,197"
+    ],
+    "averagePrice": [
+     "2,530"
+    ]
+   }
+  }
+ ]
+}

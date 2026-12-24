@@ -1,0 +1,175 @@
+{
+ "id": "adv-d-017",
+ "broker": "nh",
+ "rows": [
+  {
+   "name": "이수화학",
+   "quantity": "2",
+   "profitRate": "+0.00",
+   "code": "005950",
+   "averagePrice": "4924",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "331,360"
+    ]
+   }
+  },
+  {
+   "name": "미원홀딩스",
+   "quantity": "4",
+   "profitRate": "+12.40",
+   "code": "107590",
+   "averagePrice": "82814",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,474,790"
+    ]
+   }
+  },
+  {
+   "name": "콤텍시스템",
+   "quantity": "4",
+   "profitRate": "-3.18",
+   "code": "031820",
+   "averagePrice": "35090",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,610,378"
+    ]
+   }
+  },
+  {
+   "name": "디에이치패션",
+   "quantity": "72",
+   "profitRate": "-14.10",
+   "code": "045260",
+   "averagePrice": "7093",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,672,713"
+    ]
+   }
+  },
+  {
+   "name": "이노메트리",
+   "quantity": "22",
+   "profitRate": "+49.52",
+   "code": "302430",
+   "averagePrice": "21605",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,212,320"
+    ]
+   }
+  },
+  {
+   "name": "남해화학",
+   "quantity": "3",
+   "profitRate": "+39.01",
+   "code": "025860",
+   "averagePrice": "4953",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,398,953"
+    ]
+   }
+  },
+  {
+   "name": "인크로스",
+   "quantity": "7",
+   "profitRate": "+54.28",
+   "code": "216050",
+   "averagePrice": "6926",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "468,938"
+    ]
+   }
+  },
+  {
+   "name": "동일고무벨트",
+   "quantity": "29",
+   "profitRate": "+65.03",
+   "code": "163560",
+   "averagePrice": "4424",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,424,353"
+    ]
+   }
+  },
+  {
+   "name": "퀀타매트릭스",
+   "quantity": "14",
+   "profitRate": "+17.84",
+   "code": "317690",
+   "averagePrice": "79244",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "716,970"
+    ]
+   }
+  },
+  {
+   "name": "봉신보통주",
+   "quantity": "4",
+   "profitRate": "-7.35",
+   "code": "005350",
+   "averagePrice": "5040",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,779,454"
+    ]
+   }
+  },
+  {
+   "name": "효성중공업",
+   "quantity": "2",
+   "profitRate": "+68.53",
+   "code": "298040",
+   "averagePrice": "97214",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,536,615"
+    ]
+   }
+  },
+  {
+   "name": "팬택",
+   "quantity": "4",
+   "profitRate": "-29.12",
+   "code": "025930",
+   "averagePrice": "4556",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,555,450"
+    ]
+   }
+  },
+  {
+   "name": "케이엔씨글로벌",
+   "quantity": "149",
+   "profitRate": "+8.14",
+   "code": "068150",
+   "averagePrice": "11145",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,304,475"
+    ]
+   }
+  }
+ ]
+}

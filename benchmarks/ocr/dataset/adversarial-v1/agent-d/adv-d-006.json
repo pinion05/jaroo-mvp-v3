@@ -1,0 +1,112 @@
+{
+ "id": "adv-d-006",
+ "broker": "shinhan",
+ "app": "신한 SOL증권",
+ "screen": "보유종목",
+ "image": "adv-d-006.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 table / 720x1600 / 7행 / 수익률 형식 color(1자리) / 라벨: 종목, 평균가격, 수량(주), 수익율",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-color",
+  "table",
+  "rows-7",
+  "720x1600"
+ ],
+ "rows": [
+  {
+   "name": "하이로닉",
+   "quantity": "1000",
+   "profitRate": "+12.4",
+   "code": "149980",
+   "averagePrice": "7651",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,011,334"
+    ]
+   }
+  },
+  {
+   "name": "맥쿼리인프라",
+   "quantity": "1250",
+   "profitRate": "-3.2",
+   "code": "088980",
+   "averagePrice": "21387",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,552,860"
+    ]
+   }
+  },
+  {
+   "name": "호성",
+   "quantity": "87",
+   "profitRate": "-0.8",
+   "code": "035870",
+   "averagePrice": "57014",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,546,808"
+    ]
+   }
+  },
+  {
+   "name": "한솔시큐어",
+   "quantity": "29",
+   "profitRate": "+1.3",
+   "code": "070300",
+   "averagePrice": "24272",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "451,541"
+    ]
+   }
+  },
+  {
+   "name": "라이프사이언스테크놀로지",
+   "quantity": "5",
+   "profitRate": "-13.3",
+   "code": "285770",
+   "averagePrice": "3048",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,299,438"
+    ]
+   }
+  },
+  {
+   "name": "조일알미늄",
+   "quantity": "116",
+   "profitRate": "-11.3",
+   "code": "018470",
+   "averagePrice": "79950",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,497,405"
+    ]
+   }
+  },
+  {
+   "name": "디이엔티",
+   "quantity": "11",
+   "profitRate": "+35.6",
+   "code": "079810",
+   "averagePrice": "22759",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,487,537"
+    ]
+   }
+  }
+ ]
+}

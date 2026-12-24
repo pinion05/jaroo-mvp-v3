@@ -1,0 +1,123 @@
+{
+ "id": "adv-a-017",
+ "broker": "nh",
+ "app": "NH투자증권 나무",
+ "screen": "잔고",
+ "image": "adv-a-017.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-a 숫자 함정(거래량·금액 미끼)",
+ "notes": "style=volume_list rate=signed summary=False avg=shown size=900x2000",
+ "tags": [
+  "adversarial-v1",
+  "agent-a",
+  "volume_list",
+  "volume-trap"
+ ],
+ "rows": [
+  {
+   "name": "이마트",
+   "quantity": "2",
+   "profitRate": "+59.60",
+   "code": "139480",
+   "averagePrice": "3504",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,406,837주",
+     "240,683백만",
+     "3,854"
+    ]
+   }
+  },
+  {
+   "name": "한진중공업홀딩스",
+   "quantity": "5",
+   "profitRate": "+16.80",
+   "code": "003480",
+   "averagePrice": "2530",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,833,674주",
+     "683,367백만",
+     "2,880"
+    ]
+   }
+  },
+  {
+   "name": "현대로템",
+   "quantity": "2",
+   "profitRate": "+59.97",
+   "code": "064350",
+   "averagePrice": "40179",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,294,620주",
+     "729,462백만",
+     "40,529"
+    ]
+   }
+  },
+  {
+   "name": "KoAct 글로벌K컬처밸류체인액티브",
+   "quantity": "264",
+   "profitRate": "+41.20",
+   "code": "0132D0",
+   "averagePrice": "53661",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,743,365주",
+     "374,336백만",
+     "54,011"
+    ]
+   }
+  },
+  {
+   "name": "SOOP",
+   "quantity": "1",
+   "profitRate": "+33.10",
+   "code": "067160",
+   "averagePrice": "62742",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,771,413주",
+     "477,141백만",
+     "63,092"
+    ]
+   }
+  },
+  {
+   "name": "이랜텍",
+   "quantity": "14",
+   "profitRate": "+58.62",
+   "code": "054210",
+   "averagePrice": "35654",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,375,231주",
+     "537,523백만",
+     "36,004"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 미국S&P500헬스케어",
+   "quantity": "10",
+   "profitRate": "+81.20",
+   "code": "453640",
+   "averagePrice": "59978",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,161,822주",
+     "216,182백만",
+     "60,328"
+    ]
+   }
+  }
+ ]
+}

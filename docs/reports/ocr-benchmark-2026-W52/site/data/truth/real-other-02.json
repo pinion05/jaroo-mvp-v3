@@ -1,0 +1,35 @@
+{
+ "id": "real-other-02",
+ "broker": "other",
+ "app": "증권사 앱(해외 계좌)",
+ "screen": "모든 잔고",
+ "image": "real-other-02.jpg",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 해외 계좌: AMD 38주, 평균단가 49,255원, ▲10,713,806 (+572.41%). 상단 모든 시장 평가금액·매수금액·매매손익·환차손익 요약.",
+ "tags": [
+  "real",
+  "other",
+  "us-stock",
+  "single-row"
+ ],
+ "rows": [
+  {
+   "name": "AMD",
+   "ticker": "AMD",
+   "quantity": "38",
+   "profitRate": "+572.41",
+   "averagePrice": "49255",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "12,585,499",
+     "331,197",
+     "1,871,690",
+     "10,713,806"
+    ]
+   }
+  }
+ ]
+}

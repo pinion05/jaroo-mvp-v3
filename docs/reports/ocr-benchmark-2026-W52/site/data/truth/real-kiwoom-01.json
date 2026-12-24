@@ -1,0 +1,49 @@
+{
+ "id": "real-kiwoom-01",
+ "broker": "kiwoom",
+ "app": "키움증권 영웅문S#",
+ "screen": "주식잔고",
+ "image": "real-kiwoom-01.webp",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 2줄 행(1줄 종목명/보유수량/평가금액/현재가, 2줄 구분/수익률/가능수량/평가손익/매입단가). 상단 추정자산·평가총액·평가손익·아침대비손익·D+2예수금 요약(행 아님).",
+ "tags": [
+  "real",
+  "kiwoom",
+  "two-line-rows",
+  "summary-header"
+ ],
+ "rows": [
+  {
+   "name": "비올",
+   "quantity": "20000",
+   "profitRate": "+111.46",
+   "averagePrice": "2161",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "91,400,000",
+     "4,570",
+     "48,177,022"
+    ]
+   }
+  },
+  {
+   "name": "이엠텍",
+   "code": "091120",
+   "quantity": "1400",
+   "profitRate": "+10.25",
+   "averagePrice": "23356",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "36,050,000",
+     "25,750",
+     "3,350,350"
+    ]
+   }
+  }
+ ]
+}

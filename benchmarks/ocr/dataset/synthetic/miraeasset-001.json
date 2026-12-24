@@ -1,0 +1,97 @@
+{
+ "id": "miraeasset-001",
+ "broker": "miraeasset",
+ "app": "미래에셋 MTS",
+ "screen": "보유종목",
+ "image": "miraeasset-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 table: {\"summary\": true, \"row_h\": 84, \"name_size\": 32, \"cell_size\": 30, \"meta_size\": 24, \"qty_labels\": [\"보유수량\"], \"avg_labels\": [\"매입가격\"], \"rate_label\": \"수익률\", \"shuffle_cols\": false, \"show_code\": false, \"signed\": true, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "table"
+ ],
+ "rows": [
+  {
+   "name": "동북아27호선박투자회사 보통주",
+   "quantity": "1",
+   "profitRate": "-25.60",
+   "code": "089170",
+   "averagePrice": "85633",
+   "codeVisible": false
+  },
+  {
+   "name": "우정바이오",
+   "quantity": "474",
+   "profitRate": "+68.13",
+   "code": "215380",
+   "averagePrice": "21369",
+   "codeVisible": false
+  },
+  {
+   "name": "경남은행보통주",
+   "quantity": "20",
+   "profitRate": "+12.56",
+   "code": "192520",
+   "averagePrice": "108155",
+   "codeVisible": false
+  },
+  {
+   "name": "코스모신소재",
+   "quantity": "26",
+   "profitRate": "-21.71",
+   "code": "005070",
+   "averagePrice": "108530",
+   "codeVisible": false
+  },
+  {
+   "name": "뉴엔AI",
+   "quantity": "53",
+   "profitRate": "+57.75",
+   "code": "463020",
+   "averagePrice": "12416",
+   "codeVisible": false
+  },
+  {
+   "name": "지에스이",
+   "quantity": "23",
+   "profitRate": "-11.12",
+   "code": "053050",
+   "averagePrice": "2204",
+   "codeVisible": false
+  },
+  {
+   "name": "모베이스",
+   "quantity": "306",
+   "profitRate": "+10.00",
+   "code": "101330",
+   "averagePrice": "1111",
+   "codeVisible": false
+  },
+  {
+   "name": "딜리",
+   "quantity": "15",
+   "profitRate": "+55.29",
+   "code": "131180",
+   "averagePrice": "22797",
+   "codeVisible": false
+  },
+  {
+   "name": "이노뎁",
+   "quantity": "1",
+   "profitRate": "-11.10",
+   "code": "303530",
+   "averagePrice": "32731",
+   "codeVisible": false
+  },
+  {
+   "name": "동흥전기",
+   "quantity": "3",
+   "profitRate": "+39.98",
+   "code": "025960",
+   "averagePrice": "2476",
+   "codeVisible": false
+  }
+ ]
+}

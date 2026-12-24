@@ -1,0 +1,136 @@
+{
+ "id": "adv-e-003",
+ "broker": "miraeasset",
+ "rows": [
+  {
+   "name": "큐리오시스",
+   "quantity": "88",
+   "profitRate": "+20.03",
+   "code": "494120",
+   "averagePrice": "44898",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,742,414"
+    ]
+   }
+  },
+  {
+   "name": "하나은행",
+   "quantity": "30",
+   "profitRate": "-24.16",
+   "code": "002860",
+   "averagePrice": "56818",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,292,723"
+    ]
+   }
+  },
+  {
+   "name": "JPMORGAN CHASE & CO",
+   "quantity": "13",
+   "profitRate": "+13.64",
+   "ticker": "JPM-PJ",
+   "averagePrice": "282.05",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$4,166.78"
+    ]
+   }
+  },
+  {
+   "name": "BioCorRx Inc.",
+   "quantity": "4.32",
+   "profitRate": "+61.42",
+   "ticker": "BICX",
+   "averagePrice": "668.91",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$4,664.54"
+    ]
+   }
+  },
+  {
+   "name": "한라홀딩스",
+   "quantity": "1",
+   "profitRate": "-24.84",
+   "code": "060980",
+   "averagePrice": "6129",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,607"
+    ]
+   }
+  },
+  {
+   "name": "덕신하우징",
+   "quantity": "14",
+   "profitRate": "+53.98",
+   "code": "090410",
+   "averagePrice": "34796",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "750,104"
+    ]
+   }
+  },
+  {
+   "name": "넥스트아이",
+   "quantity": "286",
+   "profitRate": "-6.94",
+   "code": "137940",
+   "averagePrice": "118621",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "31,571,169"
+    ]
+   }
+  },
+  {
+   "name": "지엠피",
+   "quantity": "2",
+   "profitRate": "+23.19",
+   "code": "018290",
+   "averagePrice": "37466",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "92,309"
+    ]
+   }
+  },
+  {
+   "name": "WisdomTree, Inc.",
+   "quantity": "3.54",
+   "profitRate": "-26.25",
+   "ticker": "WT",
+   "averagePrice": "676.69",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$1,766.67"
+    ]
+   }
+  },
+  {
+   "name": "화니백화점",
+   "quantity": "26",
+   "profitRate": "-8.18",
+   "code": "031090",
+   "averagePrice": "2611",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "62,333"
+    ]
+   }
+  }
+ ]
+}

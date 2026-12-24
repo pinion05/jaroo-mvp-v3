@@ -1,0 +1,130 @@
+{
+ "id": "adv-c-010",
+ "broker": "db",
+ "app": "DB금융투자",
+ "screen": "투자현황",
+ "image": "adv-c-010.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "상단 요약 카드 3개 + 하단 표 6행(행 높이 들쭉날쭉); 파스텔/베이지 얇은 글씨; 라벨 serif/본문 thin·숫자 light; 세미그레이 광택+대각선 글레어; 표 부분 2.2° 회전; PNG; 수익률 표기 paren·소수 2자리; 자동맞춤 배율 1.40",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "table",
+  "pastel",
+  "rate-paren",
+  "glare",
+  "summary3",
+  "summary3-table",
+  "ragged-rows",
+  "rotated-partial",
+  "volume-trap",
+  "pastel-thin",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "프로스테믹스",
+   "quantity": "8",
+   "profitRate": "+9.54",
+   "code": "203690",
+   "averagePrice": "48598",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,631,422",
+     "53,230"
+    ],
+    "averagePrice": [
+     "53,230"
+    ]
+   }
+  },
+  {
+   "name": "광일",
+   "quantity": "494",
+   "profitRate": "+30.70",
+   "code": "023920",
+   "averagePrice": "1915",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,683,644",
+     "2,500"
+    ],
+    "averagePrice": [
+     "2,500"
+    ]
+   }
+  },
+  {
+   "name": "금강피혁",
+   "quantity": "322",
+   "profitRate": "-10.76",
+   "code": "013040",
+   "averagePrice": "18123",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,882,399",
+     "16,170"
+    ],
+    "averagePrice": [
+     "16,170"
+    ]
+   }
+  },
+  {
+   "name": "안국약품",
+   "quantity": "3",
+   "profitRate": "-5.92",
+   "code": "001540",
+   "averagePrice": "8822",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,693,014",
+     "8,300"
+    ],
+    "averagePrice": [
+     "8,300"
+    ]
+   }
+  },
+  {
+   "name": "동신건설",
+   "quantity": "39",
+   "profitRate": "+37.45",
+   "code": "025950",
+   "averagePrice": "6290",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,042,680",
+     "8,650"
+    ],
+    "averagePrice": [
+     "8,650"
+    ]
+   }
+  },
+  {
+   "name": "대유에이텍",
+   "quantity": "10",
+   "profitRate": "+28.94",
+   "code": "002880",
+   "averagePrice": "8587",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,320,464",
+     "11,070"
+    ],
+    "averagePrice": [
+     "11,070"
+    ]
+   }
+  }
+ ]
+}

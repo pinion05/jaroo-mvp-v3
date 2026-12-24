@@ -1,0 +1,102 @@
+{
+ "id": "adv-d-011",
+ "broker": "kakaopay",
+ "app": "카카오페이증권",
+ "screen": "미국 주식",
+ "image": "adv-d-011.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 inline / 720x1600 / 6행 / 수익률 형식 color(1자리) / 미국주식 단독($ 가격·영문명+티커·소수점 수량) / 라벨: Shares, 단가",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-color",
+  "inline",
+  "rows-6",
+  "720x1600",
+  "us-stock",
+  "usd",
+  "inline-label"
+ ],
+ "rows": [
+  {
+   "name": "Qorvo, Inc.",
+   "quantity": "0.25",
+   "profitRate": "+12.4",
+   "ticker": "QRVO",
+   "averagePrice": "625.02",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+1,491"
+    ]
+   }
+  },
+  {
+   "name": "Sea Ltd",
+   "quantity": "1.5",
+   "profitRate": "-3.2",
+   "ticker": "SE",
+   "averagePrice": "312.65",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+2,071"
+    ]
+   }
+  },
+  {
+   "name": "ADVANCED MICRO DEVICES INC",
+   "quantity": "3.75",
+   "profitRate": "+7.9",
+   "ticker": "AMD",
+   "averagePrice": "813.46",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-3,242"
+    ]
+   }
+  },
+  {
+   "name": "Baidu, Inc.",
+   "quantity": "3.2",
+   "profitRate": "+31.7",
+   "ticker": "BIDU",
+   "averagePrice": "744.57",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,551,437"
+    ]
+   }
+  },
+  {
+   "name": "PEPSICO INC",
+   "quantity": "0.75",
+   "profitRate": "-29.6",
+   "ticker": "PEP",
+   "averagePrice": "299.05",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,077,742"
+    ]
+   }
+  },
+  {
+   "name": "Roblox Corp",
+   "quantity": "10.5",
+   "profitRate": "+28.2",
+   "ticker": "RBLX",
+   "averagePrice": "286.53",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,107,109"
+    ]
+   }
+  }
+ ]
+}

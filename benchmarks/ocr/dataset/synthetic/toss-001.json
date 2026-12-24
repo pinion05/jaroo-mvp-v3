@@ -1,0 +1,81 @@
+{
+ "id": "toss-001",
+ "broker": "toss",
+ "app": "토스",
+ "screen": "보유 종목",
+ "image": "toss-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 two_line: {\"row_h\": 150, \"name_size\": 40, \"rate_size\": 40, \"meta_size\": 27, \"qty_labels\": [\"{q}주\"], \"avg_labels\": [\"평단 {a}원\"], \"random_labels\": false, \"show_code\": false, \"show_avg\": true, \"signed\": false, \"decimals\": 1}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "two_line"
+ ],
+ "rows": [
+  {
+   "name": "NHN한국사이버결제",
+   "quantity": "2",
+   "profitRate": "+2.2",
+   "code": "060250",
+   "averagePrice": "4299",
+   "codeVisible": false
+  },
+  {
+   "name": "디딤",
+   "quantity": "277",
+   "profitRate": "+55.1",
+   "code": "217620",
+   "averagePrice": "3940",
+   "codeVisible": false
+  },
+  {
+   "name": "JB금융지주",
+   "quantity": "30",
+   "profitRate": "+29.0",
+   "code": "175330",
+   "averagePrice": "9411",
+   "codeVisible": false
+  },
+  {
+   "name": "엔에이치에스엘기업인수목적",
+   "quantity": "3",
+   "profitRate": "+12.0",
+   "code": "207720",
+   "averagePrice": "88300",
+   "codeVisible": false
+  },
+  {
+   "name": "마음AI",
+   "quantity": "20",
+   "profitRate": "+6.3",
+   "code": "377480",
+   "averagePrice": "2250",
+   "codeVisible": false
+  },
+  {
+   "name": "다보링크",
+   "quantity": "3",
+   "profitRate": "+77.1",
+   "code": "340360",
+   "averagePrice": "2594",
+   "codeVisible": false
+  },
+  {
+   "name": "휠라코리아",
+   "quantity": "328",
+   "profitRate": "+37.4",
+   "code": "081660",
+   "averagePrice": "34289",
+   "codeVisible": false
+  },
+  {
+   "name": "조이시티",
+   "quantity": "480",
+   "profitRate": "+62.3",
+   "code": "067000",
+   "averagePrice": "12229",
+   "codeVisible": false
+  }
+ ]
+}

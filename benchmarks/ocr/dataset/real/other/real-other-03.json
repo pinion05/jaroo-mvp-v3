@@ -1,0 +1,82 @@
+{
+ "id": "real-other-03",
+ "broker": "other",
+ "app": "증권사 앱(국내)",
+ "screen": "주식잔고",
+ "image": "real-other-03.webp",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 2줄 행(종목명/평가손익/잔고수량/매입가 + 국가/구분/수익률/평가금액/현재가). 삼성전자 3행(현금·대출 계좌별, 동일 종목명·코드). 상단 매입금액/평가금액/순자산/평가손익/수익률 요약.",
+ "tags": [
+  "real",
+  "other",
+  "two-line-rows",
+  "duplicate-names"
+ ],
+ "rows": [
+  {
+   "name": "SK하이닉스",
+   "code": "000660",
+   "quantity": "500",
+   "profitRate": "+259.06",
+   "averagePrice": "187831",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "338,750,000",
+     "677,500",
+     "243,303,487"
+    ]
+   }
+  },
+  {
+   "name": "삼성전자",
+   "code": "005930",
+   "quantity": "541",
+   "profitRate": "+185.95",
+   "averagePrice": "44415",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "69,031,600",
+     "127,600",
+     "44,681,552"
+    ]
+   }
+  },
+  {
+   "name": "삼성전자",
+   "code": "005930",
+   "quantity": "994",
+   "profitRate": "+191.63",
+   "averagePrice": "43525",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "126,834,400",
+     "127,600",
+     "82,908,605"
+    ]
+   }
+  },
+  {
+   "name": "삼성전자",
+   "code": "005930",
+   "quantity": "315",
+   "profitRate": "+185.75",
+   "averagePrice": "44415",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "40,194,000",
+     "127,600",
+     "25,988,451"
+    ]
+   }
+  }
+ ]
+}

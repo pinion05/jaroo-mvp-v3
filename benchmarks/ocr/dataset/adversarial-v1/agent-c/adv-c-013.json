@@ -1,0 +1,226 @@
+{
+ "id": "adv-c-013",
+ "broker": "other",
+ "app": "증권앱",
+ "screen": "보유 종목",
+ "image": "adv-c-013.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "2열 카드 그리드 12장; 리본 2·배지 2; 거래량 6·평가금액 0 추가줄(카드 높이 들쭉날쭉); 상단 프로모션 배너(신규 고객 이벤트·최대 500만원); 파스텔/베이지 얇은 글씨; 라벨 pixel11/본문 thin·숫자 thin; 세미그레이 광택+대각선 글레어; PNG; 수익률 표기 mix·소수 1자리; 자동맞춤 배율 1.00",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "cards",
+  "pastel",
+  "rate-mix",
+  "glare",
+  "card-grid",
+  "ragged-rows",
+  "ribbon-badge",
+  "promo-banner",
+  "banner-big-number",
+  "pastel-thin",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "아이인프라",
+   "quantity": "293",
+   "profitRate": "+32.6",
+   "code": "008780",
+   "averagePrice": "3879",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,140",
+     "9,577,504"
+    ],
+    "averagePrice": [
+     "5,140"
+    ]
+   }
+  },
+  {
+   "name": "성우전자",
+   "quantity": "395",
+   "profitRate": "+68.8",
+   "code": "081580",
+   "averagePrice": "21969",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "37,080"
+    ],
+    "averagePrice": [
+     "37,080"
+    ]
+   }
+  },
+  {
+   "name": "JTC",
+   "quantity": "221",
+   "profitRate": "-31.0",
+   "code": "950170",
+   "averagePrice": "1777",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,230",
+     "8,313,088"
+    ],
+    "averagePrice": [
+     "1,230"
+    ]
+   }
+  },
+  {
+   "name": "디에스티로봇",
+   "quantity": "3",
+   "profitRate": "-6.3",
+   "code": "090710",
+   "averagePrice": "2339",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,190"
+    ],
+    "averagePrice": [
+     "2,190"
+    ]
+   }
+  },
+  {
+   "name": "코오롱인더",
+   "quantity": "10",
+   "profitRate": "+21.2",
+   "code": "120110",
+   "averagePrice": "62583",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "75,850",
+     "7,613,032"
+    ],
+    "averagePrice": [
+     "75,850"
+    ]
+   }
+  },
+  {
+   "name": "아시아나IDT",
+   "quantity": "350",
+   "profitRate": "+80.5",
+   "code": "267850",
+   "averagePrice": "2595",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,680"
+    ],
+    "averagePrice": [
+     "4,680"
+    ]
+   }
+  },
+  {
+   "name": "LG화학",
+   "quantity": "467",
+   "profitRate": "+58.3",
+   "code": "051910",
+   "averagePrice": "8975",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "14,210",
+     "2,713,989"
+    ],
+    "averagePrice": [
+     "14,210"
+    ]
+   }
+  },
+  {
+   "name": "케이옥션",
+   "quantity": "19",
+   "profitRate": "+23.9",
+   "code": "102370",
+   "averagePrice": "8071",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "10,000"
+    ],
+    "averagePrice": [
+     "10,000"
+    ]
+   }
+  },
+  {
+   "name": "SK리츠",
+   "quantity": "246",
+   "profitRate": "+4.6",
+   "code": "395400",
+   "averagePrice": "1911",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,000",
+     "9,211,452"
+    ],
+    "averagePrice": [
+     "2,000"
+    ]
+   }
+  },
+  {
+   "name": "바이브컴퍼니",
+   "quantity": "28",
+   "profitRate": "+59.1",
+   "code": "301300",
+   "averagePrice": "83729",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "133,210"
+    ],
+    "averagePrice": [
+     "133,210"
+    ]
+   }
+  },
+  {
+   "name": "흥국",
+   "quantity": "2",
+   "profitRate": "+11.7",
+   "code": "010240",
+   "averagePrice": "7128",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,960",
+     "1,831,707"
+    ],
+    "averagePrice": [
+     "7,960"
+    ]
+   }
+  },
+  {
+   "name": "제이에스",
+   "quantity": "25",
+   "profitRate": "+56.2",
+   "code": "037110",
+   "averagePrice": "5779",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,030"
+    ],
+    "averagePrice": [
+     "9,030"
+    ]
+   }
+  }
+ ]
+}

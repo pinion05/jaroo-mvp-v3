@@ -1,0 +1,342 @@
+{
+ "id": "adv-b-015",
+ "broker": "samsung",
+ "rows": [
+  {
+   "name": "한농화성",
+   "code": "011500",
+   "quantity": "1주",
+   "profitRate": "-1.76",
+   "averagePrice": "136,477원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "134,075"
+    ],
+    "averagePrice": [
+     "134,075"
+    ]
+   }
+  },
+  {
+   "name": "야스",
+   "code": "255440",
+   "quantity": "18주",
+   "profitRate": "+12.70",
+   "averagePrice": "50,724원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "57,166"
+    ],
+    "averagePrice": [
+     "57,166"
+    ]
+   }
+  },
+  {
+   "name": "이노블루",
+   "code": "066200",
+   "quantity": "17주",
+   "profitRate": "+7.75",
+   "averagePrice": "19,728원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "21,257"
+    ],
+    "averagePrice": [
+     "21,257"
+    ]
+   }
+  },
+  {
+   "name": "지에스이",
+   "code": "053050",
+   "quantity": "12주",
+   "profitRate": "-4.05",
+   "averagePrice": "95,692원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "91,816"
+    ],
+    "averagePrice": [
+     "91,816"
+    ]
+   }
+  },
+  {
+   "name": "LS네트웍스",
+   "code": "000680",
+   "quantity": "256주",
+   "profitRate": "-20.06",
+   "averagePrice": "102,923원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "82,277"
+    ],
+    "averagePrice": [
+     "82,277"
+    ]
+   }
+  },
+  {
+   "name": "삼성스팩13호",
+   "code": "0115H0",
+   "quantity": "13주",
+   "profitRate": "-11.96",
+   "averagePrice": "92,743원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "81,651"
+    ],
+    "averagePrice": [
+     "81,651"
+    ]
+   }
+  },
+  {
+   "name": "세동",
+   "code": "053060",
+   "quantity": "226주",
+   "profitRate": "-24.25",
+   "averagePrice": "59,933원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "45,399"
+    ],
+    "averagePrice": [
+     "45,399"
+    ]
+   }
+  },
+  {
+   "name": "화니백화점",
+   "code": "031090",
+   "quantity": "23주",
+   "profitRate": "-18.33",
+   "averagePrice": "77,687원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "63,447"
+    ],
+    "averagePrice": [
+     "63,447"
+    ]
+   }
+  },
+  {
+   "name": "핌스",
+   "code": "347770",
+   "quantity": "9주",
+   "profitRate": "-20.95",
+   "averagePrice": "50,760원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "40,126"
+    ],
+    "averagePrice": [
+     "40,126"
+    ]
+   }
+  },
+  {
+   "name": "아바텍",
+   "code": "149950",
+   "quantity": "6주",
+   "profitRate": "-22.62",
+   "averagePrice": "59,448원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "46,001"
+    ],
+    "averagePrice": [
+     "46,001"
+    ]
+   }
+  },
+  {
+   "name": "손오공",
+   "code": "066910",
+   "quantity": "56주",
+   "profitRate": "-9.24",
+   "averagePrice": "55,559원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "50,425"
+    ],
+    "averagePrice": [
+     "50,425"
+    ]
+   }
+  },
+  {
+   "name": "삼진",
+   "code": "032750",
+   "quantity": "1,393주",
+   "profitRate": "+22.27",
+   "averagePrice": "43,137원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "52,744"
+    ],
+    "averagePrice": [
+     "52,744"
+    ]
+   }
+  },
+  {
+   "name": "한세예스24홀딩스",
+   "code": "016450",
+   "quantity": "12주",
+   "profitRate": "+36.65",
+   "averagePrice": "49,784원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "68,030"
+    ],
+    "averagePrice": [
+     "68,030"
+    ]
+   }
+  },
+  {
+   "name": "케이뱅크",
+   "code": "279570",
+   "quantity": "2주",
+   "profitRate": "-39.62",
+   "averagePrice": "24,037원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "14,514"
+    ],
+    "averagePrice": [
+     "14,514"
+    ]
+   }
+  },
+  {
+   "name": "넥스텔",
+   "code": "037220",
+   "quantity": "25주",
+   "profitRate": "-4.50",
+   "averagePrice": "58,683원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "56,042"
+    ],
+    "averagePrice": [
+     "56,042"
+    ]
+   }
+  },
+  {
+   "name": "비아트론",
+   "code": "141000",
+   "quantity": "27주",
+   "profitRate": "-8.29",
+   "averagePrice": "1,966원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,803"
+    ],
+    "averagePrice": [
+     "1,803"
+    ]
+   }
+  },
+  {
+   "name": "엘케이켐",
+   "code": "489500",
+   "quantity": "54주",
+   "profitRate": "-24.17",
+   "averagePrice": "18,401원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "13,953"
+    ],
+    "averagePrice": [
+     "13,953"
+    ]
+   }
+  },
+  {
+   "name": "한솔홀딩스",
+   "code": "004150",
+   "quantity": "23주",
+   "profitRate": "-23.01",
+   "averagePrice": "36,345원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "27,982"
+    ],
+    "averagePrice": [
+     "27,982"
+    ]
+   }
+  },
+  {
+   "name": "신원종합개발",
+   "code": "017000",
+   "quantity": "594주",
+   "profitRate": "-3.88",
+   "averagePrice": "5,469원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,257"
+    ],
+    "averagePrice": [
+     "5,257"
+    ]
+   }
+  },
+  {
+   "name": "서호전기",
+   "code": "065710",
+   "quantity": "215주",
+   "profitRate": "-18.20",
+   "averagePrice": "42,385원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "34,671"
+    ],
+    "averagePrice": [
+     "34,671"
+    ]
+   }
+  },
+  {
+   "name": "JTC",
+   "code": "950170",
+   "quantity": "24주",
+   "profitRate": "+25.71",
+   "averagePrice": "5,201원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,538"
+    ],
+    "averagePrice": [
+     "6,538"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "id": "adv-a-001",
+ "broker": "kiwoom",
+ "rows": [
+  {
+   "name": "빅텍",
+   "quantity": "1",
+   "profitRate": "+21.20",
+   "code": "065450",
+   "averagePrice": "83737",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,730,381",
+     "100,484",
+     "83,737"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 미국성장커버드콜액티브",
+   "quantity": "14",
+   "profitRate": "+53.40",
+   "code": "0144L0",
+   "averagePrice": "33529",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,108,280",
+     "563,287",
+     "33,529"
+    ]
+   }
+  },
+  {
+   "name": "거북선3호 선박투자회사 보통주",
+   "quantity": "65",
+   "profitRate": "+22.00",
+   "code": "102000",
+   "averagePrice": "25840",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,544,433",
+     "2,015,520",
+     "25,840"
+    ]
+   }
+  },
+  {
+   "name": "동양",
+   "quantity": "248",
+   "profitRate": "+4.00",
+   "code": "001520",
+   "averagePrice": "5312",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,266,557",
+     "1,580,851",
+     "5,312"
+    ]
+   }
+  },
+  {
+   "name": "한투 레버리지나스닥100 ETN B",
+   "quantity": "1",
+   "profitRate": "+33.56",
+   "code": "570102",
+   "averagePrice": "3909",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,868,069",
+     "4,690",
+     "3,909"
+    ]
+   }
+  },
+  {
+   "name": "씨케이에이치",
+   "quantity": "168",
+   "profitRate": "-34.23",
+   "code": "900120",
+   "averagePrice": "43439",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,412,168",
+     "8,757,302",
+     "43,439"
+    ]
+   }
+  }
+ ]
+}

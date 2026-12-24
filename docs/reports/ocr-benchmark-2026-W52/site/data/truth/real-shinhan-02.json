@@ -1,0 +1,128 @@
+{
+ "id": "real-shinhan-02",
+ "broker": "shinhan",
+ "app": "신한 SOL증권",
+ "screen": "관심 · 보유종목(국내주식, 수익률 순)",
+ "image": "real-shinhan-02.jpg",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 같은 화면 스크롤. 2줄 종목명(에스케이탄관제14호기업/인수목적), 영문 포함 종목코드(0205H0, 0007J0), 선택 카드 파란 테두리(원익), 모든 보유 수익률 음수. 맨 위 잘린 행(1주 7,725 / -17.67% / -1,365)은 종목명이 화면 밖이라 제외.",
+ "tags": [
+  "real",
+  "shinhan",
+  "volume-emphasized",
+  "two-rates-per-card",
+  "all-negative-rate",
+  "alphanumeric-code",
+  "wrapped-name",
+  "selected-card-highlight",
+  "code-visible"
+ ],
+ "rows": [
+  {
+   "name": "에스케이탄관제14호기업인수목적",
+   "code": "0205H0",
+   "quantity": "254",
+   "profitRate": "-20.74",
+   "averagePrice": "2366",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "29,218",
+     "2",
+     "1,876"
+    ],
+    "averagePrice": [
+     "1,876",
+     "29,218",
+     "-124,692"
+    ]
+   }
+  },
+  {
+   "name": "원익",
+   "code": "032940",
+   "quantity": "2",
+   "profitRate": "-21.82",
+   "averagePrice": "9197",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "91,797",
+     "60",
+     "7,200"
+    ],
+    "averagePrice": [
+     "7,200",
+     "91,797",
+     "-4,015"
+    ]
+   }
+  },
+  {
+   "name": "HT로보틱스",
+   "code": "396300",
+   "quantity": "167",
+   "profitRate": "-23.23",
+   "averagePrice": "8180",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "698,597",
+     "170",
+     "6,280"
+    ],
+    "averagePrice": [
+     "6,280",
+     "698,597",
+     "-317,357"
+    ]
+   }
+  },
+  {
+   "name": "인벤테라",
+   "code": "0007J0",
+   "quantity": "1",
+   "profitRate": "-23.55",
+   "averagePrice": "11380",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "13,685",
+     "370",
+     "8,700"
+    ],
+    "averagePrice": [
+     "8,700",
+     "13,685",
+     "-2,680"
+    ]
+   }
+  },
+  {
+   "name": "아모텍",
+   "code": "052710",
+   "quantity": "1",
+   "profitRate": "-23.87",
+   "averagePrice": "17798",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "408,926",
+     "820",
+     "13,550"
+    ],
+    "averagePrice": [
+     "13,550",
+     "408,926",
+     "-4,248"
+    ]
+   }
+  }
+ ]
+}

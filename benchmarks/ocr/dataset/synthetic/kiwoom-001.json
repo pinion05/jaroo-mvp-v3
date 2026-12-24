@@ -1,0 +1,108 @@
+{
+ "id": "kiwoom-001",
+ "broker": "kiwoom",
+ "app": "영웅문 모바일 / 키움증권 앱",
+ "screen": "보유종목",
+ "image": "kiwoom-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 volume: {\"row_h\": 190, \"name_size\": 38, \"rate_size\": 34, \"volume_size\": 44, \"meta_size\": 28, \"show_avg\": true, \"signed\": false, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "volume"
+ ],
+ "rows": [
+  {
+   "name": "리젠트뮤추얼원성장형펀드",
+   "quantity": "15",
+   "profitRate": "+34.86",
+   "code": "036970",
+   "averagePrice": "90405",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,485,384"
+    ]
+   }
+  },
+  {
+   "name": "남송개발",
+   "quantity": "1",
+   "profitRate": "+73.71",
+   "code": "006000",
+   "averagePrice": "3850",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,611,721"
+    ]
+   }
+  },
+  {
+   "name": "아이디에스",
+   "quantity": "278",
+   "profitRate": "+43.95",
+   "code": "078780",
+   "averagePrice": "46606",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,590,970"
+    ]
+   }
+  },
+  {
+   "name": "드림인사이트",
+   "quantity": "2",
+   "profitRate": "-8.20",
+   "code": "362990",
+   "averagePrice": "100138",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,986,648"
+    ]
+   }
+  },
+  {
+   "name": "호성",
+   "quantity": "2",
+   "profitRate": "+71.05",
+   "code": "035870",
+   "averagePrice": "1896",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "888,863"
+    ]
+   }
+  },
+  {
+   "name": "피엔케이피부임상연구센타",
+   "quantity": "3",
+   "profitRate": "+22.59",
+   "code": "347740",
+   "averagePrice": "29367",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,590,890"
+    ]
+   }
+  },
+  {
+   "name": "한빛소프트",
+   "quantity": "2",
+   "profitRate": "+10.24",
+   "code": "047080",
+   "averagePrice": "4399",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,207,898"
+    ]
+   }
+  }
+ ]
+}

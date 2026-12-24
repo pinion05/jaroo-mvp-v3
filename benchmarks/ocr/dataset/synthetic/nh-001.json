@@ -1,0 +1,89 @@
+{
+ "id": "nh-001",
+ "broker": "nh",
+ "app": "NH모바일증권 / 나무",
+ "screen": "투자현황",
+ "image": "nh-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 two_line: {\"summary\": true, \"row_h\": 128, \"name_size\": 36, \"rate_size\": 34, \"meta_size\": 26, \"qty_labels\": [\"보유수량 {q}주\"], \"avg_labels\": [\"평균단가 {a}원\"], \"random_labels\": false, \"show_code\": false, \"show_avg\": true, \"signed\": false, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "two_line"
+ ],
+ "rows": [
+  {
+   "name": "아이언디바이스",
+   "quantity": "1",
+   "profitRate": "-24.74",
+   "code": "464500",
+   "averagePrice": "2061",
+   "codeVisible": false
+  },
+  {
+   "name": "해동신용금고",
+   "quantity": "458",
+   "profitRate": "+71.96",
+   "code": "007420",
+   "averagePrice": "1727",
+   "codeVisible": false
+  },
+  {
+   "name": "NH올원리츠",
+   "quantity": "16",
+   "profitRate": "+46.98",
+   "code": "400760",
+   "averagePrice": "1924",
+   "codeVisible": false
+  },
+  {
+   "name": "키움제11호스팩",
+   "quantity": "1",
+   "profitRate": "+39.21",
+   "code": "489480",
+   "averagePrice": "20037",
+   "codeVisible": false
+  },
+  {
+   "name": "KTcs",
+   "quantity": "2",
+   "profitRate": "+7.74",
+   "code": "058850",
+   "averagePrice": "3095",
+   "codeVisible": false
+  },
+  {
+   "name": "나이스정보통신",
+   "quantity": "1",
+   "profitRate": "+75.41",
+   "code": "036800",
+   "averagePrice": "32459",
+   "codeVisible": false
+  },
+  {
+   "name": "인터파크",
+   "quantity": "3",
+   "profitRate": "+52.14",
+   "code": "108790",
+   "averagePrice": "1722",
+   "codeVisible": false
+  },
+  {
+   "name": "마이다스하이테크성장형이호펀드",
+   "quantity": "2",
+   "profitRate": "+62.23",
+   "code": "039050",
+   "averagePrice": "27795",
+   "codeVisible": false
+  },
+  {
+   "name": "딥노이드",
+   "quantity": "26",
+   "profitRate": "-4.23",
+   "code": "315640",
+   "averagePrice": "100668",
+   "codeVisible": false
+  }
+ ]
+}

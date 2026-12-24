@@ -1,0 +1,177 @@
+{
+ "id": "adv-d-015",
+ "broker": "samsung",
+ "app": "삼성증권",
+ "screen": "보유종목",
+ "image": "adv-d-015.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 table / 1080x2340 / 12행 / 수익률 형식 spaced(2자리) / 라벨: 종목명, 잔고수량, 수익률(%), 매입가",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-spaced",
+  "table",
+  "rows-12",
+  "1080x2340"
+ ],
+ "rows": [
+  {
+   "name": "SK증권",
+   "quantity": "2",
+   "profitRate": "-3.18",
+   "code": "001510",
+   "averagePrice": "3350",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,407,115"
+    ]
+   }
+  },
+  {
+   "name": "태양기계",
+   "quantity": "66",
+   "profitRate": "+12.40",
+   "code": "116100",
+   "averagePrice": "23947",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "955,765"
+    ]
+   }
+  },
+  {
+   "name": "수성",
+   "quantity": "4",
+   "profitRate": "+41.21",
+   "code": "084180",
+   "averagePrice": "95954",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,922,623"
+    ]
+   }
+  },
+  {
+   "name": "컬러레이",
+   "quantity": "21",
+   "profitRate": "+6.41",
+   "code": "900310",
+   "averagePrice": "21764",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,009,197"
+    ]
+   }
+  },
+  {
+   "name": "한일네트웍스",
+   "quantity": "50",
+   "profitRate": "+8.15",
+   "code": "046110",
+   "averagePrice": "27531",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,980,905"
+    ]
+   }
+  },
+  {
+   "name": "SK텔레콤",
+   "quantity": "9",
+   "profitRate": "+14.03",
+   "code": "017670",
+   "averagePrice": "43141",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,498,233"
+    ]
+   }
+  },
+  {
+   "name": "환영철강공업",
+   "quantity": "28",
+   "profitRate": "+55.91",
+   "code": "012670",
+   "averagePrice": "5582",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "154,702"
+    ]
+   }
+  },
+  {
+   "name": "오픈베이스",
+   "quantity": "5",
+   "profitRate": "+33.99",
+   "code": "049480",
+   "averagePrice": "30301",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,275,340"
+    ]
+   }
+  },
+  {
+   "name": "진성티이씨",
+   "quantity": "9",
+   "profitRate": "-5.69",
+   "code": "036890",
+   "averagePrice": "39525",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "151,764"
+    ]
+   }
+  },
+  {
+   "name": "중앙백신",
+   "quantity": "3",
+   "profitRate": "-24.05",
+   "code": "072020",
+   "averagePrice": "2858",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,855,468"
+    ]
+   }
+  },
+  {
+   "name": "티웨이항공",
+   "quantity": "7",
+   "profitRate": "-25.76",
+   "code": "091810",
+   "averagePrice": "4060",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,594,393"
+    ]
+   }
+  },
+  {
+   "name": "마이다스전환형일호펀드",
+   "quantity": "14",
+   "profitRate": "+0.93",
+   "code": "036040",
+   "averagePrice": "5579",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,966,807"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "id": "adv-c-017",
+ "broker": "nh",
+ "rows": [
+  {
+   "name": "신한",
+   "quantity": "11",
+   "profitRate": "+81.86",
+   "code": "005450",
+   "averagePrice": "92719",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,604,885",
+     "168,620",
+     "1,854,820"
+    ],
+    "averagePrice": [
+     "168,620"
+    ]
+   }
+  },
+  {
+   "name": "케이엘넷",
+   "quantity": "459",
+   "profitRate": "+45.76",
+   "code": "039420",
+   "averagePrice": "64831",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,250,154",
+     "94,500",
+     "43,375,500"
+    ],
+    "averagePrice": [
+     "94,500"
+    ]
+   }
+  },
+  {
+   "name": "와이엠씨",
+   "quantity": "69",
+   "profitRate": "+39.51",
+   "code": "155650",
+   "averagePrice": "45431",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,101,903",
+     "63,380",
+     "4,373,220"
+    ],
+    "averagePrice": [
+     "63,380"
+    ]
+   }
+  },
+  {
+   "name": "톱텍",
+   "quantity": "3",
+   "profitRate": "+38.81",
+   "code": "108230",
+   "averagePrice": "9138",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "703,728",
+     "12,680",
+     "38,040"
+    ],
+    "averagePrice": [
+     "12,680"
+    ]
+   }
+  },
+  {
+   "name": "엘비세미콘",
+   "quantity": "3",
+   "profitRate": "+15.57",
+   "code": "061970",
+   "averagePrice": "70908",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,388,446",
+     "81,950",
+     "245,850"
+    ],
+    "averagePrice": [
+     "81,950"
+    ]
+   }
+  },
+  {
+   "name": "닷밀",
+   "quantity": "3",
+   "profitRate": "-10.30",
+   "code": "464580",
+   "averagePrice": "48771",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "9,280,826",
+     "43,750",
+     "131,250"
+    ],
+    "averagePrice": [
+     "43,750"
+    ]
+   }
+  },
+  {
+   "name": "아이에스동서",
+   "quantity": "3",
+   "profitRate": "-10.57",
+   "code": "010780",
+   "averagePrice": "3035",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,839,793",
+     "2,710",
+     "8,130"
+    ],
+    "averagePrice": [
+     "2,710"
+    ]
+   }
+  },
+  {
+   "name": "올에버",
+   "quantity": "2",
+   "profitRate": "-10.77",
+   "code": "034970",
+   "averagePrice": "77682",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,532,804",
+     "69,320",
+     "138,640"
+    ],
+    "averagePrice": [
+     "69,320"
+    ]
+   }
+  }
+ ]
+}

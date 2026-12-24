@@ -1,0 +1,156 @@
+{
+ "id": "adv-d-020",
+ "broker": "kb",
+ "app": "KB증권",
+ "screen": "미국 주식",
+ "image": "adv-d-020.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 cards / 1080x2340 / 10행 / 수익률 형식 grayzero(2자리) / 미국주식 단독($ 가격·영문명+티커·소수점 수량) / 라벨: Shares, 평균매입가, P&L",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-grayzero",
+  "cards",
+  "rows-10",
+  "1080x2340",
+  "us-stock",
+  "usd",
+  "inline-label"
+ ],
+ "rows": [
+  {
+   "name": "Tesla, Inc.",
+   "quantity": "0.25",
+   "profitRate": "+0.00",
+   "ticker": "TSLA",
+   "averagePrice": "564.43",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,262,873"
+    ]
+   }
+  },
+  {
+   "name": "Cloudflare, Inc.",
+   "quantity": "1.5",
+   "profitRate": "+12.40",
+   "ticker": "NET",
+   "averagePrice": "665.91",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,984,553"
+    ]
+   }
+  },
+  {
+   "name": "ORACLE CORP",
+   "quantity": "3.75",
+   "profitRate": "-3.18",
+   "ticker": "ORCL",
+   "averagePrice": "108.81",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,622,272"
+    ]
+   }
+  },
+  {
+   "name": "COCA COLA CO",
+   "quantity": "0.5",
+   "profitRate": "+50.08",
+   "ticker": "KO",
+   "averagePrice": "841.88",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,260,828"
+    ]
+   }
+  },
+  {
+   "name": "WELLS FARGO & COMPANY/MN",
+   "quantity": "7.75",
+   "profitRate": "-13.65",
+   "ticker": "WFC",
+   "averagePrice": "440.33",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,215,023",
+     "$5,160.41"
+    ]
+   }
+  },
+  {
+   "name": "XPENG INC.",
+   "quantity": "4.5",
+   "profitRate": "+55.98",
+   "ticker": "XPEV",
+   "averagePrice": "145.27",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,160,086"
+    ]
+   }
+  },
+  {
+   "name": "GameStop Corp.",
+   "quantity": "4.5",
+   "profitRate": "+45.49",
+   "ticker": "GME",
+   "averagePrice": "399.87",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,916,604"
+    ]
+   }
+  },
+  {
+   "name": "STARBUCKS CORP",
+   "quantity": "0.75",
+   "profitRate": "+16.88",
+   "ticker": "SBUX",
+   "averagePrice": "525.91",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "443,001"
+    ]
+   }
+  },
+  {
+   "name": "ServiceNow, Inc.",
+   "quantity": "5.25",
+   "profitRate": "+67.42",
+   "ticker": "NOW",
+   "averagePrice": "866.09",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,487,854",
+     "$3,439.96"
+    ]
+   }
+  },
+  {
+   "name": "DoorDash, Inc.",
+   "quantity": "2.25",
+   "profitRate": "-28.07",
+   "ticker": "DASH",
+   "averagePrice": "340.04",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,083,092"
+    ]
+   }
+  }
+ ]
+}

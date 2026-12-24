@@ -1,0 +1,380 @@
+{
+ "id": "adv-b-003",
+ "broker": "kiwoom",
+ "rows": [
+  {
+   "name": "풍국주정",
+   "code": "023900",
+   "quantity": "5",
+   "profitRate": "-3.9",
+   "averagePrice": "3,241",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,115",
+     "1,706,083"
+    ],
+    "averagePrice": [
+     "3,115"
+    ]
+   }
+  },
+  {
+   "name": "성우몰드",
+   "code": "053440",
+   "quantity": "12",
+   "profitRate": "+24.8",
+   "averagePrice": "53,128",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "66,304",
+     "2,900,342"
+    ],
+    "averagePrice": [
+     "66,304"
+    ]
+   }
+  },
+  {
+   "name": "삼삼종합금융",
+   "code": "016500",
+   "quantity": "6",
+   "profitRate": "-38.0",
+   "averagePrice": "35,507",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "22,014",
+     "6,598,993"
+    ],
+    "averagePrice": [
+     "22,014"
+    ]
+   }
+  },
+  {
+   "name": "DH오토리드",
+   "code": "290120",
+   "quantity": "11",
+   "profitRate": "-8.9",
+   "averagePrice": "71,512",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "65,147",
+     "8,278,594"
+    ],
+    "averagePrice": [
+     "65,147"
+    ]
+   }
+  },
+  {
+   "name": "세하",
+   "code": "027970",
+   "quantity": "14",
+   "profitRate": "-30.7",
+   "averagePrice": "111,506",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "77,274",
+     "3,262,750"
+    ],
+    "averagePrice": [
+     "77,274"
+    ]
+   }
+  },
+  {
+   "name": "신성통상",
+   "code": "005390",
+   "quantity": "189",
+   "profitRate": "-15.0",
+   "averagePrice": "26,193",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "22,264",
+     "1,744,343"
+    ],
+    "averagePrice": [
+     "22,264"
+    ]
+   }
+  },
+  {
+   "name": "이수스페셜티케미컬",
+   "code": "457190",
+   "quantity": "58",
+   "profitRate": "+10.2",
+   "averagePrice": "8,677",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "9,562",
+     "9,455,926"
+    ],
+    "averagePrice": [
+     "9,562"
+    ]
+   }
+  },
+  {
+   "name": "핸디소프트",
+   "code": "032380",
+   "quantity": "27",
+   "profitRate": "+3.5",
+   "averagePrice": "49,441",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "51,171",
+     "3,730,340"
+    ],
+    "averagePrice": [
+     "51,171"
+    ]
+   }
+  },
+  {
+   "name": "한송네오텍",
+   "code": "226440",
+   "quantity": "8",
+   "profitRate": "-31.9",
+   "averagePrice": "4,754",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,237",
+     "874,283"
+    ],
+    "averagePrice": [
+     "3,237"
+    ]
+   }
+  },
+  {
+   "name": "네패스",
+   "code": "033640",
+   "quantity": "8",
+   "profitRate": "-11.1",
+   "averagePrice": "71,662",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "63,708",
+     "7,960,590"
+    ],
+    "averagePrice": [
+     "63,708"
+    ]
+   }
+  },
+  {
+   "name": "웨이버스",
+   "code": "336060",
+   "quantity": "287",
+   "profitRate": "-13.3",
+   "averagePrice": "55,315",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "47,958",
+     "3,411,361"
+    ],
+    "averagePrice": [
+     "47,958"
+    ]
+   }
+  },
+  {
+   "name": "하나니켈1호",
+   "code": "099340",
+   "quantity": "27",
+   "profitRate": "+26.3",
+   "averagePrice": "4,097",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,175",
+     "10,223,710"
+    ],
+    "averagePrice": [
+     "5,175"
+    ]
+   }
+  },
+  {
+   "name": "에이아이코리아",
+   "code": "364950",
+   "quantity": "19",
+   "profitRate": "-9.4",
+   "averagePrice": "2,627",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,380",
+     "6,130,912"
+    ],
+    "averagePrice": [
+     "2,380"
+    ]
+   }
+  },
+  {
+   "name": "태광산업",
+   "code": "003240",
+   "quantity": "24",
+   "profitRate": "+40.0",
+   "averagePrice": "7,463",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "10,448",
+     "1,699,958"
+    ],
+    "averagePrice": [
+     "10,448"
+    ]
+   }
+  },
+  {
+   "name": "상보",
+   "code": "027580",
+   "quantity": "4",
+   "profitRate": "-16.3",
+   "averagePrice": "8,914",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,461",
+     "6,889,568"
+    ],
+    "averagePrice": [
+     "7,461"
+    ]
+   }
+  },
+  {
+   "name": "한신기계공업",
+   "code": "011700",
+   "quantity": "123",
+   "profitRate": "+37.8",
+   "averagePrice": "43,447",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "59,870",
+     "2,539,296"
+    ],
+    "averagePrice": [
+     "59,870"
+    ]
+   }
+  },
+  {
+   "name": "지투파워",
+   "code": "388050",
+   "quantity": "298",
+   "profitRate": "-4.0",
+   "averagePrice": "5,859",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,625",
+     "6,804,459"
+    ],
+    "averagePrice": [
+     "5,625"
+    ]
+   }
+  },
+  {
+   "name": "클래시스",
+   "code": "214150",
+   "quantity": "2,171",
+   "profitRate": "-13.5",
+   "averagePrice": "8,062",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,974",
+     "4,456,930"
+    ],
+    "averagePrice": [
+     "6,974"
+    ]
+   }
+  },
+  {
+   "name": "JW홀딩스",
+   "code": "096760",
+   "quantity": "20",
+   "profitRate": "-26.4",
+   "averagePrice": "120,230",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "88,489",
+     "8,681,095"
+    ],
+    "averagePrice": [
+     "88,489"
+    ]
+   }
+  },
+  {
+   "name": "HDC현대EP",
+   "code": "089470",
+   "quantity": "391",
+   "profitRate": "-6.5",
+   "averagePrice": "3,429",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,206",
+     "750,572"
+    ],
+    "averagePrice": [
+     "3,206"
+    ]
+   }
+  },
+  {
+   "name": "대한화섬",
+   "code": "003830",
+   "quantity": "237",
+   "profitRate": "+33.4",
+   "averagePrice": "38,794",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "51,751",
+     "7,970,359"
+    ],
+    "averagePrice": [
+     "51,751"
+    ]
+   }
+  },
+  {
+   "name": "월덱스",
+   "code": "101160",
+   "quantity": "1,201",
+   "profitRate": "+43.6",
+   "averagePrice": "23,441",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "33,661",
+     "107,348"
+    ],
+    "averagePrice": [
+     "33,661"
+    ]
+   }
+  }
+ ]
+}

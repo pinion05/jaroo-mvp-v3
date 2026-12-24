@@ -1,0 +1,177 @@
+{
+ "id": "shinhan-002",
+ "broker": "shinhan",
+ "app": "신한 SOL증권",
+ "screen": "보유종목",
+ "image": "shinhan-002.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 two_line: {\"row_h\": 96, \"name_size\": 28, \"rate_size\": 28, \"meta_size\": 21, \"qty_labels\": [\"보유 {q}\"], \"avg_labels\": [\"매입 {a}\"], \"random_labels\": false, \"show_code\": true, \"show_avg\": true, \"signed\": false, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "two_line"
+ ],
+ "rows": [
+  {
+   "name": "씨엠에스에듀",
+   "quantity": "21",
+   "profitRate": "+38.97",
+   "code": "225330",
+   "averagePrice": "39435",
+   "codeVisible": true
+  },
+  {
+   "name": "유투바이오",
+   "quantity": "2",
+   "profitRate": "+57.86",
+   "code": "221800",
+   "averagePrice": "72040",
+   "codeVisible": true
+  },
+  {
+   "name": "자화전자",
+   "quantity": "232",
+   "profitRate": "+27.61",
+   "code": "033240",
+   "averagePrice": "31264",
+   "codeVisible": true
+  },
+  {
+   "name": "제일바이오",
+   "quantity": "417",
+   "profitRate": "-11.84",
+   "code": "052670",
+   "averagePrice": "33598",
+   "codeVisible": true
+  },
+  {
+   "name": "코람코라이프인프라리츠",
+   "quantity": "250",
+   "profitRate": "+35.82",
+   "code": "357120",
+   "averagePrice": "26950",
+   "codeVisible": true
+  },
+  {
+   "name": "오가노이드사이언스",
+   "quantity": "12",
+   "profitRate": "-13.18",
+   "code": "476040",
+   "averagePrice": "109363",
+   "codeVisible": true
+  },
+  {
+   "name": "한국종합철관",
+   "quantity": "2",
+   "profitRate": "+67.03",
+   "code": "014340",
+   "averagePrice": "2360",
+   "codeVisible": true
+  },
+  {
+   "name": "이구산업",
+   "quantity": "2",
+   "profitRate": "+12.32",
+   "code": "025820",
+   "averagePrice": "37587",
+   "codeVisible": true
+  },
+  {
+   "name": "박현주드림팔호자산배분형펀드",
+   "quantity": "323",
+   "profitRate": "+17.04",
+   "code": "035860",
+   "averagePrice": "4796",
+   "codeVisible": true
+  },
+  {
+   "name": "SKC",
+   "quantity": "499",
+   "profitRate": "+38.22",
+   "code": "011790",
+   "averagePrice": "11196",
+   "codeVisible": true
+  },
+  {
+   "name": "모젬",
+   "quantity": "216",
+   "profitRate": "+72.70",
+   "code": "079560",
+   "averagePrice": "101486",
+   "codeVisible": true
+  },
+  {
+   "name": "아바코",
+   "quantity": "47",
+   "profitRate": "-4.08",
+   "code": "083930",
+   "averagePrice": "103436",
+   "codeVisible": true
+  },
+  {
+   "name": "수산아이앤티",
+   "quantity": "437",
+   "profitRate": "+9.67",
+   "code": "050960",
+   "averagePrice": "26420",
+   "codeVisible": true
+  },
+  {
+   "name": "리더스코스메틱",
+   "quantity": "14",
+   "profitRate": "+58.62",
+   "code": "016100",
+   "averagePrice": "20271",
+   "codeVisible": true
+  },
+  {
+   "name": "동원증권",
+   "quantity": "481",
+   "profitRate": "+50.04",
+   "code": "005890",
+   "averagePrice": "1520",
+   "codeVisible": true
+  },
+  {
+   "name": "삼목에스폼",
+   "quantity": "367",
+   "profitRate": "+47.36",
+   "code": "018310",
+   "averagePrice": "2775",
+   "codeVisible": true
+  },
+  {
+   "name": "콤텍시스템",
+   "quantity": "8",
+   "profitRate": "-5.88",
+   "code": "031820",
+   "averagePrice": "13446",
+   "codeVisible": true
+  },
+  {
+   "name": "국순당",
+   "quantity": "21",
+   "profitRate": "-24.75",
+   "code": "043650",
+   "averagePrice": "4900",
+   "codeVisible": true
+  },
+  {
+   "name": "동국방직",
+   "quantity": "1",
+   "profitRate": "+76.50",
+   "code": "011180",
+   "averagePrice": "16305",
+   "codeVisible": true
+  },
+  {
+   "name": "알에스넷",
+   "quantity": "2",
+   "profitRate": "-2.94",
+   "code": "046430",
+   "averagePrice": "29500",
+   "codeVisible": true
+  }
+ ]
+}

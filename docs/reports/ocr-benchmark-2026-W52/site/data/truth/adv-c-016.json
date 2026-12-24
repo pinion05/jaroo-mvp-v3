@@ -1,0 +1,139 @@
+{
+ "id": "adv-c-016",
+ "broker": "miraeasset",
+ "rows": [
+  {
+   "name": "와이제이엠게임즈",
+   "quantity": "5",
+   "profitRate": "-10.4",
+   "code": "193250",
+   "averagePrice": "15854",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "14,210",
+     "6,004,520"
+    ],
+    "averagePrice": [
+     "14,210"
+    ]
+   }
+  },
+  {
+   "name": "테라뷰",
+   "quantity": "126",
+   "profitRate": "-14.7",
+   "code": "950250",
+   "averagePrice": "15051",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "12,840",
+     "2,521,154"
+    ],
+    "averagePrice": [
+     "12,840"
+    ]
+   }
+  },
+  {
+   "name": "STARBUCKS CORP",
+   "quantity": "1.65",
+   "profitRate": "+12.6",
+   "ticker": "SBUX",
+   "averagePrice": "135.19",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$152.22"
+    ],
+    "averagePrice": [
+     "$152.22"
+    ]
+   }
+  },
+  {
+   "name": "AMAZON COM INC",
+   "quantity": "9.65",
+   "profitRate": "+25.1",
+   "ticker": "AMZN",
+   "averagePrice": "349.15",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$436.79",
+     "3,020,641"
+    ],
+    "averagePrice": [
+     "$436.79"
+    ]
+   }
+  },
+  {
+   "name": "시선AI",
+   "quantity": "1",
+   "profitRate": "+70.7",
+   "code": "340810",
+   "averagePrice": "31033",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "52,970"
+    ],
+    "averagePrice": [
+     "52,970"
+    ]
+   }
+  },
+  {
+   "name": "유니텍전자",
+   "quantity": "3",
+   "profitRate": "-20.5",
+   "code": "039040",
+   "averagePrice": "14408",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "11,450",
+     "3,241,647"
+    ],
+    "averagePrice": [
+     "11,450"
+    ]
+   }
+  },
+  {
+   "name": "JW중외제약",
+   "quantity": "22",
+   "profitRate": "+70.8",
+   "code": "001060",
+   "averagePrice": "81200",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "138,690",
+     "8,344,038"
+    ],
+    "averagePrice": [
+     "138,690"
+    ]
+   }
+  },
+  {
+   "name": "머큐리",
+   "quantity": "130",
+   "profitRate": "+9.0",
+   "code": "100590",
+   "averagePrice": "35542",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "38,740"
+    ],
+    "averagePrice": [
+     "38,740"
+    ]
+   }
+  }
+ ]
+}

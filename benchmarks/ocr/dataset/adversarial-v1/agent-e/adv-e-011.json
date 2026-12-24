@@ -1,0 +1,110 @@
+{
+ "id": "adv-e-011",
+ "broker": "kakaopay",
+ "app": "카카오페이증권",
+ "screen": "보유주식",
+ "image": "adv-e-011.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "카카오페이증권풍 옐로 헤더 + 심플 7행 리스트. 큰 볼드 종목명과 \"보유/평단/평가금액\" 한 줄 메타. 평가금액을 distractors.quantity에 기록. 수익률은 부호 있는 색상 표기, 코드 미인쇄(codeVisible=false).",
+ "tags": [
+  "app-mock",
+  "kakaopay",
+  "simple-list",
+  "eval-amount-decoy",
+  "label-synonym"
+ ],
+ "rows": [
+  {
+   "name": "에스앤씨엔진그룹",
+   "quantity": "21",
+   "profitRate": "+26.22",
+   "code": "900080",
+   "averagePrice": "108558",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,877,460"
+    ]
+   }
+  },
+  {
+   "name": "이지바이오",
+   "quantity": "27",
+   "profitRate": "-25.01",
+   "code": "353810",
+   "averagePrice": "136187",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,757,419"
+    ]
+   }
+  },
+  {
+   "name": "한울앤제주",
+   "quantity": "238",
+   "profitRate": "-5.29",
+   "code": "276730",
+   "averagePrice": "115238",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "25,975,775"
+    ]
+   }
+  },
+  {
+   "name": "케이피에스",
+   "quantity": "78",
+   "profitRate": "+51.65",
+   "code": "256940",
+   "averagePrice": "20426",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,416,130"
+    ]
+   }
+  },
+  {
+   "name": "DB",
+   "quantity": "2",
+   "profitRate": "+27.66",
+   "code": "012030",
+   "averagePrice": "4728",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "12,072"
+    ]
+   }
+  },
+  {
+   "name": "누리텔레콤",
+   "quantity": "2",
+   "profitRate": "+57.40",
+   "code": "040160",
+   "averagePrice": "29801",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "93,814"
+    ]
+   }
+  },
+  {
+   "name": "예림당",
+   "quantity": "204",
+   "profitRate": "-7.17",
+   "code": "036000",
+   "averagePrice": "27650",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,236,169"
+    ]
+   }
+  }
+ ]
+}

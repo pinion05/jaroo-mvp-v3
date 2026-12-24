@@ -1,0 +1,132 @@
+{
+ "id": "adv-c-009",
+ "broker": "hanwha",
+ "rows": [
+  {
+   "name": "삼성화재해상보험",
+   "quantity": "1",
+   "profitRate": "+72.82",
+   "code": "000810",
+   "averagePrice": "55556",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,516,616",
+     "96,010",
+     "96,010"
+    ],
+    "averagePrice": [
+     "96,010"
+    ]
+   }
+  },
+  {
+   "name": "상아프론테크",
+   "quantity": "2",
+   "profitRate": "+49.84",
+   "code": "089980",
+   "averagePrice": "47434",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,533,326",
+     "71,080",
+     "142,160"
+    ],
+    "averagePrice": [
+     "71,080"
+    ]
+   }
+  },
+  {
+   "name": "더즌",
+   "quantity": "236",
+   "profitRate": "+40.81",
+   "code": "462860",
+   "averagePrice": "5695",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,639,944",
+     "8,020",
+     "1,892,720"
+    ],
+    "averagePrice": [
+     "8,020"
+    ]
+   }
+  },
+  {
+   "name": "한일약품공업",
+   "quantity": "364",
+   "profitRate": "+40.73",
+   "code": "003040",
+   "averagePrice": "4462",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,585,148",
+     "6,280",
+     "2,285,920"
+    ],
+    "averagePrice": [
+     "6,280"
+    ]
+   }
+  },
+  {
+   "name": "세미텍",
+   "quantity": "1",
+   "profitRate": "+22.78",
+   "code": "081220",
+   "averagePrice": "50679",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "9,028,929",
+     "62,220",
+     "62,220"
+    ],
+    "averagePrice": [
+     "62,220"
+    ]
+   }
+  },
+  {
+   "name": "한솔홀딩스",
+   "quantity": "311",
+   "profitRate": "-16.17",
+   "code": "004150",
+   "averagePrice": "21261",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,090,254",
+     "17,820",
+     "5,542,020"
+    ],
+    "averagePrice": [
+     "17,820"
+    ]
+   }
+  },
+  {
+   "name": "한국전자금융",
+   "quantity": "12",
+   "profitRate": "-32.94",
+   "code": "063570",
+   "averagePrice": "17251",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,345,659",
+     "11,570",
+     "138,840"
+    ],
+    "averagePrice": [
+     "11,570"
+    ]
+   }
+  }
+ ]
+}

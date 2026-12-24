@@ -1,0 +1,158 @@
+{
+ "id": "adv-a-002",
+ "broker": "samsung",
+ "app": "삼성증권",
+ "screen": "잔고",
+ "image": "adv-a-002.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-a 숫자 함정(거래량·금액 미끼)",
+ "notes": "style=paren rate=color summary=True avg=shown size=1080x2340",
+ "tags": [
+  "adversarial-v1",
+  "agent-a",
+  "paren",
+  "amount-trap"
+ ],
+ "rows": [
+  {
+   "name": "메리츠 인버스 3X 국채30년 ETN",
+   "quantity": "3",
+   "profitRate": "+35.3",
+   "code": "610062",
+   "averagePrice": "36854",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+39,028",
+     "36,854"
+    ]
+   }
+  },
+  {
+   "name": "HANARO K-뷰티",
+   "quantity": "76",
+   "profitRate": "+37.6",
+   "code": "479850",
+   "averagePrice": "37736",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+1,077,770",
+     "37,736"
+    ]
+   }
+  },
+  {
+   "name": "한국종합철관",
+   "quantity": "281",
+   "profitRate": "+80.8",
+   "code": "014340",
+   "averagePrice": "101372",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+23,016,309",
+     "101,372"
+    ]
+   }
+  },
+  {
+   "name": "더핑크퐁컴퍼니",
+   "quantity": "105",
+   "profitRate": "-5.8",
+   "code": "403850",
+   "averagePrice": "83056",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-505,811",
+     "83,056"
+    ]
+   }
+  },
+  {
+   "name": "미쥬",
+   "quantity": "1",
+   "profitRate": "+49.3",
+   "code": "351020",
+   "averagePrice": "3982",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+1,963",
+     "3,982"
+    ]
+   }
+  },
+  {
+   "name": "네오이뮨텍",
+   "quantity": "1",
+   "profitRate": "+17.6",
+   "code": "950220",
+   "averagePrice": "6520",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+1,147",
+     "6,520"
+    ]
+   }
+  },
+  {
+   "name": "KB제29호스팩",
+   "quantity": "2",
+   "profitRate": "+63.2",
+   "code": "478390",
+   "averagePrice": "92265",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+116,622",
+     "92,265"
+    ]
+   }
+  },
+  {
+   "name": "에스제이켐",
+   "quantity": "1",
+   "profitRate": "-18.5",
+   "code": "217910",
+   "averagePrice": "4711",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-871",
+     "4,711"
+    ]
+   }
+  },
+  {
+   "name": "성원건설보통주",
+   "quantity": "1",
+   "profitRate": "-13.0",
+   "code": "012090",
+   "averagePrice": "81672",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-10,617",
+     "81,672"
+    ]
+   }
+  },
+  {
+   "name": "사조씨푸드",
+   "quantity": "54",
+   "profitRate": "+73.0",
+   "code": "014710",
+   "averagePrice": "46124",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+1,818,208",
+     "46,124"
+    ]
+   }
+  }
+ ]
+}

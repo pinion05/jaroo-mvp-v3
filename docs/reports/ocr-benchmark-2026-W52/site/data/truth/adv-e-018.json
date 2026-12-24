@@ -1,0 +1,110 @@
+{
+ "id": "adv-e-018",
+ "broker": "kiwoom",
+ "rows": [
+  {
+   "name": "고바이오랩",
+   "quantity": "217",
+   "profitRate": "+42.15",
+   "code": "348150",
+   "averagePrice": "49694",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "455,466"
+    ]
+   }
+  },
+  {
+   "name": "인천도시가스",
+   "quantity": "29",
+   "profitRate": "+38.43",
+   "code": "034590",
+   "averagePrice": "55738",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "944,358"
+    ]
+   }
+  },
+  {
+   "name": "더블유씨피",
+   "quantity": "2",
+   "profitRate": "+51.63",
+   "code": "393890",
+   "averagePrice": "6762",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,262,035"
+    ]
+   }
+  },
+  {
+   "name": "이건홀딩스",
+   "quantity": "22",
+   "profitRate": "+29.01",
+   "code": "039020",
+   "averagePrice": "2371",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,892,569"
+    ]
+   }
+  },
+  {
+   "name": "갤럭시아에스엠",
+   "quantity": "6",
+   "profitRate": "+30.67",
+   "code": "011420",
+   "averagePrice": "36365",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,804,452"
+    ]
+   }
+  },
+  {
+   "name": "SGA솔루션즈",
+   "quantity": "30",
+   "profitRate": "+58.08",
+   "code": "184230",
+   "averagePrice": "26790",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,609,650"
+    ]
+   }
+  },
+  {
+   "name": "조이시티",
+   "quantity": "1",
+   "profitRate": "+1.40",
+   "code": "067000",
+   "averagePrice": "29112",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,571,316"
+    ]
+   }
+  },
+  {
+   "name": "리더컴",
+   "quantity": "1",
+   "profitRate": "-13.27",
+   "code": "056140",
+   "averagePrice": "14476",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,314,549"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,186 @@
+{
+ "id": "adv-a-013",
+ "broker": "other",
+ "rows": [
+  {
+   "name": "PLUS 단기채권액티브",
+   "quantity": "1",
+   "profitRate": "-3.60",
+   "code": "278620",
+   "averagePrice": "3283",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,240,915",
+     "3,939",
+     "3,283"
+    ]
+   }
+  },
+  {
+   "name": "세븐브로이맥주",
+   "quantity": "154",
+   "profitRate": "-23.00",
+   "code": "267080",
+   "averagePrice": "3115",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,802,231",
+     "575,652",
+     "3,115"
+    ]
+   }
+  },
+  {
+   "name": "유리이에스보통주",
+   "quantity": "88",
+   "profitRate": "+59.70",
+   "code": "007050",
+   "averagePrice": "7513",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,197,074",
+     "793,372",
+     "7,513"
+    ]
+   }
+  },
+  {
+   "name": "영성건설",
+   "quantity": "1",
+   "profitRate": "+78.00",
+   "code": "018230",
+   "averagePrice": "53066",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,787,904",
+     "63,679",
+     "53,066"
+    ]
+   }
+  },
+  {
+   "name": "비비씨",
+   "quantity": "25",
+   "profitRate": "-6.80",
+   "code": "318410",
+   "averagePrice": "6548",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,352,676",
+     "196,440",
+     "6,548"
+    ]
+   }
+  },
+  {
+   "name": "우리증권",
+   "quantity": "30",
+   "profitRate": "+37.30",
+   "code": "001280",
+   "averagePrice": "4550",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,093,339",
+     "163,800",
+     "4,550"
+    ]
+   }
+  },
+  {
+   "name": "리젠트빅히트40전환형펀드",
+   "quantity": "237",
+   "profitRate": "+29.65",
+   "code": "039270",
+   "averagePrice": "6084",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,812,713",
+     "1,730,289",
+     "6,084"
+    ]
+   }
+  },
+  {
+   "name": "아이리버",
+   "quantity": "11",
+   "profitRate": "+65.40",
+   "code": "060570",
+   "averagePrice": "77580",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,096,392",
+     "1,024,056",
+     "77,580"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 바이오TOP10",
+   "quantity": "19",
+   "profitRate": "-32.10",
+   "code": "364970",
+   "averagePrice": "45668",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,935,496",
+     "1,041,230",
+     "45,668"
+    ]
+   }
+  },
+  {
+   "name": "Brunello Cucinelli S.p.A./ADR",
+   "quantity": "2.45",
+   "profitRate": "+97.93",
+   "ticker": "BCUCF",
+   "averagePrice": "69.95",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,039,460",
+     "205.0",
+     "69.95"
+    ]
+   }
+  },
+  {
+   "name": "SSR MINING INC.",
+   "quantity": "22",
+   "profitRate": "+89.40",
+   "ticker": "SSRM",
+   "averagePrice": "59.54",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,784,950",
+     "1,571.0",
+     "59.54"
+    ]
+   }
+  },
+  {
+   "name": "RAYONIER INC",
+   "quantity": "3.96",
+   "profitRate": "+71.45",
+   "ticker": "RYN",
+   "averagePrice": "112.44",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,042,476",
+     "534.0",
+     "112.44"
+    ]
+   }
+  }
+ ]
+}

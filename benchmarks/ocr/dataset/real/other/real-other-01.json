@@ -1,0 +1,83 @@
+{
+ "id": "real-other-01",
+ "broker": "other",
+ "app": "증권사 앱(미상)",
+ "screen": "보유종목(수익률)",
+ "image": "real-other-01.png",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 종목명/매입가/평가손익/수익률만 보이는 화면. 보유수량 열 없음(잘림). (합) 표시 행. 상단 총매입·총평가·총손익·총수익률·실현손익 요약.",
+ "tags": [
+  "real",
+  "other",
+  "no-quantity-column",
+  "summary-header"
+ ],
+ "rows": [
+  {
+   "name": "셀트리온",
+   "code": "068270",
+   "quantityVisible": false,
+   "quantity": "",
+   "profitRate": "+114.22",
+   "averagePrice": "102736",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "228,353,269"
+    ]
+   }
+  },
+  {
+   "name": "티슈진(Reg.S)",
+   "code": "950160",
+   "quantityVisible": false,
+   "quantity": "",
+   "profitRate": "-0.52",
+   "averagePrice": "51900",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "nameAlternates": [
+    "티슈진",
+    "코오롱티슈진",
+    "티슈진(Reg.S)"
+   ],
+   "distractors": {
+    "quantity": [
+     "17,325"
+    ]
+   }
+  },
+  {
+   "name": "네이처셀",
+   "code": "007390",
+   "quantityVisible": false,
+   "quantity": "",
+   "profitRate": "-8.47",
+   "averagePrice": "25100",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "350,849"
+    ]
+   }
+  },
+  {
+   "name": "써니전자",
+   "code": "004770",
+   "quantityVisible": false,
+   "quantity": "",
+   "profitRate": "-62.78",
+   "averagePrice": "7536",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,740,566"
+    ]
+   }
+  }
+ ]
+}

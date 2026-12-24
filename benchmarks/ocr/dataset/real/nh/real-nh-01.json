@@ -1,0 +1,55 @@
+{
+ "id": "real-nh-01",
+ "broker": "nh",
+ "app": "NH투자증권 나무",
+ "screen": "관심종목(보유종목)",
+ "image": "real-nh-01.webp",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 저해상도(328px) NH나무 관심종목 탭. 계좌 요약(예입금액·평가금액·평가손익·수익률) + 종목 카드 2개(셀트리온·대유위니아). 계좌번호가 보임(마스킹 필요할 수 있음). 저해상도로 -3.76%/−3.75% 구분이 어려워 두 표기 모두 허용(계산값 -3.7575%).",
+ "tags": [
+  "real",
+  "nh",
+  "low-resolution",
+  "card-layout"
+ ],
+ "rows": [
+  {
+   "name": "셀트리온",
+   "code": "068270",
+   "quantity": "2",
+   "profitRate": "+10.82",
+   "averagePrice": "260333",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "288,500",
+     "56,334",
+     "830,976",
+     "875,650",
+     "44,674"
+    ]
+   }
+  },
+  {
+   "name": "대유위니아",
+   "code": "071460",
+   "quantity": "110",
+   "profitRate": "-3.76",
+   "averagePrice": "2821",
+   "averagePriceVisible": true,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,715",
+     "11,660",
+     "36,219"
+    ]
+   },
+   "profitRateAlternates": [
+    "-3.75"
+   ]
+  }
+ ]
+}

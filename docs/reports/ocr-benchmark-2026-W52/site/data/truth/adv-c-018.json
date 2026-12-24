@@ -1,0 +1,125 @@
+{
+ "id": "adv-c-018",
+ "broker": "toss",
+ "rows": [
+  {
+   "name": "MP그룹",
+   "quantity": "18",
+   "profitRate": "+58.52",
+   "code": "065150",
+   "averagePrice": "22525",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "35,710",
+     "2,264,610"
+    ],
+    "averagePrice": [
+     "35,710"
+    ]
+   }
+  },
+  {
+   "name": "피에스엠씨",
+   "quantity": "1",
+   "profitRate": "+18.37",
+   "code": "024850",
+   "averagePrice": "17160",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "20,310",
+     "8,944,662"
+    ],
+    "averagePrice": [
+     "20,310"
+    ]
+   }
+  },
+  {
+   "name": "안랩",
+   "quantity": "6",
+   "profitRate": "-6.12",
+   "code": "053800",
+   "averagePrice": "19540",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "18,340",
+     "110,040"
+    ],
+    "averagePrice": [
+     "18,340"
+    ]
+   }
+  },
+  {
+   "name": "나이스정보통신",
+   "quantity": "6",
+   "profitRate": "+61.06",
+   "code": "036800",
+   "averagePrice": "6188",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,970",
+     "4,544,033"
+    ],
+    "averagePrice": [
+     "9,970"
+    ]
+   }
+  },
+  {
+   "name": "조선내화",
+   "quantity": "423",
+   "profitRate": "+27.95",
+   "code": "462520",
+   "averagePrice": "60546",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "77,470",
+     "32,769,810"
+    ],
+    "averagePrice": [
+     "77,470"
+    ]
+   }
+  },
+  {
+   "name": "케이엔제이",
+   "quantity": "3",
+   "profitRate": "+49.38",
+   "code": "272110",
+   "averagePrice": "65195",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "97,390",
+     "2,623,978"
+    ],
+    "averagePrice": [
+     "97,390"
+    ]
+   }
+  },
+  {
+   "name": "메가엠디",
+   "quantity": "411",
+   "profitRate": "-24.51",
+   "code": "133750",
+   "averagePrice": "55102",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "41,600",
+     "17,097,600"
+    ],
+    "averagePrice": [
+     "41,600"
+    ]
+   }
+  }
+ ]
+}

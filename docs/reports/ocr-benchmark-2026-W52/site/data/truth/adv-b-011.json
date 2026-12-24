@@ -1,0 +1,330 @@
+{
+ "id": "adv-b-011",
+ "broker": "kakaopay",
+ "rows": [
+  {
+   "name": "비락",
+   "code": "003700",
+   "quantity": "1주",
+   "profitRate": "+5.72",
+   "averagePrice": "8,898",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,407",
+     "4,072,249",
+     "8,898"
+    ],
+    "averagePrice": [
+     "9,407"
+    ]
+   }
+  },
+  {
+   "name": "미리넷",
+   "code": "056710",
+   "quantity": "254주",
+   "profitRate": "+12.48",
+   "averagePrice": "117,941",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "132,660",
+     "1,075,965",
+     "29,957,014"
+    ],
+    "averagePrice": [
+     "132,660"
+    ]
+   }
+  },
+  {
+   "name": "뉴트리",
+   "code": "270870",
+   "quantity": "262주",
+   "profitRate": "-5.78",
+   "averagePrice": "116,623",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "109,882",
+     "7,529,599",
+     "30,555,226"
+    ],
+    "averagePrice": [
+     "109,882"
+    ]
+   }
+  },
+  {
+   "name": "프리젠",
+   "code": "060910",
+   "quantity": "335주",
+   "profitRate": "-24.26",
+   "averagePrice": "75,459",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "57,153",
+     "4,031,105",
+     "25,278,765"
+    ],
+    "averagePrice": [
+     "57,153"
+    ]
+   }
+  },
+  {
+   "name": "에이피티씨",
+   "code": "089970",
+   "quantity": "82주",
+   "profitRate": "+21.69",
+   "averagePrice": "31,218",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "37,989",
+     "3,890,966",
+     "2,559,876"
+    ],
+    "averagePrice": [
+     "37,989"
+    ]
+   }
+  },
+  {
+   "name": "AP위성",
+   "code": "211270",
+   "quantity": "22주",
+   "profitRate": "-9.08",
+   "averagePrice": "42,171",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "38,342",
+     "6,562,457",
+     "927,762"
+    ],
+    "averagePrice": [
+     "38,342"
+    ]
+   }
+  },
+  {
+   "name": "엔시스",
+   "code": "333620",
+   "quantity": "8주",
+   "profitRate": "+1.89",
+   "averagePrice": "73,142",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "74,524",
+     "780,888",
+     "585,136"
+    ],
+    "averagePrice": [
+     "74,524"
+    ]
+   }
+  },
+  {
+   "name": "동신특강",
+   "code": "024920",
+   "quantity": "601주",
+   "profitRate": "-30.82",
+   "averagePrice": "5,445",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,767",
+     "9,161,715",
+     "3,272,445"
+    ],
+    "averagePrice": [
+     "3,767"
+    ]
+   }
+  },
+  {
+   "name": "옵티팜",
+   "code": "153710",
+   "quantity": "12주",
+   "profitRate": "-16.62",
+   "averagePrice": "33,107",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "27,605",
+     "133,946",
+     "397,284"
+    ],
+    "averagePrice": [
+     "27,605"
+    ]
+   }
+  },
+  {
+   "name": "태경화학",
+   "code": "006890",
+   "quantity": "147주",
+   "profitRate": "-8.65",
+   "averagePrice": "97,834",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "89,371",
+     "4,724,499",
+     "14,381,598"
+    ],
+    "averagePrice": [
+     "89,371"
+    ]
+   }
+  },
+  {
+   "name": "대양제지",
+   "code": "006580",
+   "quantity": "11주",
+   "profitRate": "-10.20",
+   "averagePrice": "7,698",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,913",
+     "195,499",
+     "84,678"
+    ],
+    "averagePrice": [
+     "6,913"
+    ]
+   }
+  },
+  {
+   "name": "신송홀딩스",
+   "code": "006880",
+   "quantity": "26주",
+   "profitRate": "+11.81",
+   "averagePrice": "75,908",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "84,873",
+     "2,378,377",
+     "1,973,608"
+    ],
+    "averagePrice": [
+     "84,873"
+    ]
+   }
+  },
+  {
+   "name": "KB제33호스팩",
+   "code": "0072Z0",
+   "quantity": "24주",
+   "profitRate": "+22.36",
+   "averagePrice": "75,392",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "92,250",
+     "7,886,348",
+     "1,809,408"
+    ],
+    "averagePrice": [
+     "92,250"
+    ]
+   }
+  },
+  {
+   "name": "에이프로젠 KIC",
+   "code": "007460",
+   "quantity": "25주",
+   "profitRate": "+31.89",
+   "averagePrice": "123,471",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "162,846",
+     "4,639,978",
+     "3,086,775"
+    ],
+    "averagePrice": [
+     "162,846"
+    ]
+   }
+  },
+  {
+   "name": "진에어",
+   "code": "272450",
+   "quantity": "304주",
+   "profitRate": "+38.72",
+   "averagePrice": "23,263",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "32,270",
+     "1,660,209",
+     "7,071,952"
+    ],
+    "averagePrice": [
+     "32,270"
+    ]
+   }
+  },
+  {
+   "name": "슈피겐코리아",
+   "code": "192440",
+   "quantity": "4주",
+   "profitRate": "+26.98",
+   "averagePrice": "78,879",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "100,161",
+     "6,628,044",
+     "315,516"
+    ],
+    "averagePrice": [
+     "100,161"
+    ]
+   }
+  },
+  {
+   "name": "사피엔반도체",
+   "code": "452430",
+   "quantity": "11주",
+   "profitRate": "+15.58",
+   "averagePrice": "3,045",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,519",
+     "4,873,108",
+     "33,495"
+    ],
+    "averagePrice": [
+     "3,519"
+    ]
+   }
+  },
+  {
+   "name": "에이치와이티씨",
+   "code": "148930",
+   "quantity": "131주",
+   "profitRate": "+9.30",
+   "averagePrice": "24,558",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "26,842",
+     "1,951,181",
+     "3,217,098"
+    ],
+    "averagePrice": [
+     "26,842"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "id": "real-other-04",
+ "broker": "other",
+ "app": "증권사 앱(해외)",
+ "screen": "해외잔고",
+ "image": "real-other-04.png",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 평가손익/수익률이 (원)·(외화) 두 벌 컬럼. 평단 없음. 잔고수량·매도가능수량(2줄). 맨 아래 잘린 행 제외. 상단 매입금액/평가금액/추정자산/손익/수익률 요약.",
+ "tags": [
+  "real",
+  "other",
+  "us-stock",
+  "dual-currency-rate"
+ ],
+ "rows": [
+  {
+   "name": "AMD(어드밴스드 마이크로 디바이시스)",
+   "ticker": "AMD",
+   "quantity": "61",
+   "profitRate": "+100.18",
+   "profitRateAlternates": [
+    "+91.10"
+   ],
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "nameAlternates": [
+    "AMD",
+    "어드밴스드 마이크로 디바이시스",
+    "AMD (어드밴스드 마이크로 디바이시스)"
+   ],
+   "distractors": {
+    "quantity": [
+     "11,621,228",
+     "7,724.77",
+     "100.18",
+     "91.10"
+    ]
+   }
+  },
+  {
+   "name": "알파벳 Class A",
+   "ticker": "GOOGL",
+   "quantity": "207",
+   "profitRate": "+70.28",
+   "profitRateAlternates": [
+    "+62.84"
+   ],
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "nameAlternates": [
+    "알파벳 Class A",
+    "Alphabet Class A",
+    "알파벳"
+   ],
+   "distractors": {
+    "quantity": [
+     "35,823,755",
+     "23,372.07",
+     "70.28",
+     "62.84"
+    ]
+   }
+  },
+  {
+   "name": "디렉시온 반도체 3배 ETF",
+   "ticker": "SOXL",
+   "quantity": "197",
+   "profitRate": "+447.16",
+   "profitRateAlternates": [
+    "+444.67"
+   ],
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "11,661,378",
+     "8,129.42",
+     "447.16",
+     "444.67"
+    ]
+   }
+  }
+ ]
+}

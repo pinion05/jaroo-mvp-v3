@@ -1,0 +1,219 @@
+{
+ "id": "adv-d-007",
+ "broker": "kb",
+ "app": "KB증권",
+ "screen": "보유종목",
+ "image": "adv-d-007.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 table / 1080x2400 / 15행 / 수익률 형식 grayzero(2자리) / 한국+미국 혼합(₩/$ 혼용) / 라벨: Name, Avg Price, Qty, 수익률(%)",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-grayzero",
+  "table",
+  "rows-15",
+  "1080x2400",
+  "us-stock",
+  "mixed-currency",
+  "en-or-mixed-header"
+ ],
+ "rows": [
+  {
+   "name": "환인제약",
+   "quantity": "4",
+   "profitRate": "+0.00",
+   "code": "016580",
+   "averagePrice": "6565",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,956,132"
+    ]
+   }
+  },
+  {
+   "name": "한국내화",
+   "quantity": "8",
+   "profitRate": "+12.40",
+   "code": "010040",
+   "averagePrice": "7054",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,441,332"
+    ]
+   }
+  },
+  {
+   "name": "아세아페이퍼텍 보통주",
+   "quantity": "30",
+   "profitRate": "-3.18",
+   "code": "009380",
+   "averagePrice": "52889",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,654,086"
+    ]
+   }
+  },
+  {
+   "name": "캡스",
+   "quantity": "2",
+   "profitRate": "+45.32",
+   "code": "007020",
+   "averagePrice": "49653",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,728,428"
+    ]
+   }
+  },
+  {
+   "name": "FIRST SOLAR, INC.",
+   "quantity": "0.25",
+   "profitRate": "+80.54",
+   "ticker": "FSLR",
+   "averagePrice": "510.63",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,740,559"
+    ]
+   }
+  },
+  {
+   "name": "케이엔알시스템",
+   "quantity": "16",
+   "profitRate": "-3.36",
+   "code": "199430",
+   "averagePrice": "104493",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,511,191"
+    ]
+   }
+  },
+  {
+   "name": "Zscaler, Inc.",
+   "quantity": "1.5",
+   "profitRate": "+18.62",
+   "ticker": "ZS",
+   "averagePrice": "720.36",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,705,294"
+    ]
+   }
+  },
+  {
+   "name": "나라셀라",
+   "quantity": "3",
+   "profitRate": "+17.45",
+   "code": "405920",
+   "averagePrice": "95436",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,239,834"
+    ]
+   }
+  },
+  {
+   "name": "Enphase Energy, Inc.",
+   "quantity": "3.75",
+   "profitRate": "+21.64",
+   "ticker": "ENPH",
+   "averagePrice": "596.83",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "587,364"
+    ]
+   }
+  },
+  {
+   "name": "비츠로시스",
+   "quantity": "218",
+   "profitRate": "+51.38",
+   "code": "054220",
+   "averagePrice": "61319",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,714,504"
+    ]
+   }
+  },
+  {
+   "name": "Infosys Ltd",
+   "quantity": "3.2",
+   "profitRate": "+41.64",
+   "ticker": "INFY",
+   "averagePrice": "535.49",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,147,166"
+    ]
+   }
+  },
+  {
+   "name": "ServiceNow, Inc.",
+   "quantity": "0.75",
+   "profitRate": "-1.01",
+   "ticker": "NOW",
+   "averagePrice": "254.82",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,756,264"
+    ]
+   }
+  },
+  {
+   "name": "제노포커스",
+   "quantity": "30",
+   "profitRate": "+73.57",
+   "code": "187420",
+   "averagePrice": "2727",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,259,417"
+    ]
+   }
+  },
+  {
+   "name": "써니트렌드",
+   "quantity": "5",
+   "profitRate": "+30.46",
+   "code": "035500",
+   "averagePrice": "91626",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,711,632"
+    ]
+   }
+  },
+  {
+   "name": "윙스풋",
+   "quantity": "45",
+   "profitRate": "+83.04",
+   "code": "335870",
+   "averagePrice": "2816",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,944,449"
+    ]
+   }
+  }
+ ]
+}

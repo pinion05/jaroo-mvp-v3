@@ -1,0 +1,457 @@
+{
+ "id": "adv-b-016",
+ "broker": "kb",
+ "app": "KB증권",
+ "screen": "보유종목",
+ "image": "adv-b-016.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-b 밀집·저가독성 테이블",
+ "notes": "테마 dark 다크; 표 7열; 24행; 행높이 76px; 종목명 20px(1080 기준); 컬럼 헤더 반복 2회; 컬럼순서 name/vol/eval/avg/cur/qty/rate; rate=arrow(2자리); 최소 대비 4.23:1",
+ "tags": [
+  "dense",
+  "low-contrast",
+  "table",
+  "zebra",
+  "dark",
+  "repeat-header",
+  "code-visible",
+  "distractor-numbers",
+  "volume-trap",
+  "rate-arrow",
+  "rows-24"
+ ],
+ "rows": [
+  {
+   "name": "삼화왕관",
+   "code": "004450",
+   "quantity": "265주",
+   "profitRate": "-3.03",
+   "averagePrice": "7,264원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,044",
+     "4,544,850",
+     "1,924,960"
+    ],
+    "averagePrice": [
+     "7,044"
+    ]
+   }
+  },
+  {
+   "name": "신민상호저축은행",
+   "code": "031920",
+   "quantity": "26주",
+   "profitRate": "+0.95",
+   "averagePrice": "142,553원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "143,907",
+     "8,334,496",
+     "3,706,378"
+    ],
+    "averagePrice": [
+     "143,907"
+    ]
+   }
+  },
+  {
+   "name": "에이스디지텍",
+   "code": "036550",
+   "quantity": "1,460주",
+   "profitRate": "+21.11",
+   "averagePrice": "120,758원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "146,250",
+     "6,075,092",
+     "176,306,680"
+    ],
+    "averagePrice": [
+     "146,250"
+    ]
+   }
+  },
+  {
+   "name": "엔젯",
+   "code": "419080",
+   "quantity": "9주",
+   "profitRate": "-1.52",
+   "averagePrice": "70,896원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "69,818",
+     "6,172,109",
+     "638,064"
+    ],
+    "averagePrice": [
+     "69,818"
+    ]
+   }
+  },
+  {
+   "name": "네오위즈홀딩스",
+   "code": "042420",
+   "quantity": "358주",
+   "profitRate": "+4.27",
+   "averagePrice": "96,775원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "100,907",
+     "10,694,756",
+     "34,645,450"
+    ],
+    "averagePrice": [
+     "100,907"
+    ]
+   }
+  },
+  {
+   "name": "제룡산업",
+   "code": "147830",
+   "quantity": "18주",
+   "profitRate": "+34.30",
+   "averagePrice": "7,250원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,737",
+     "1,876,499",
+     "130,500"
+    ],
+    "averagePrice": [
+     "9,737"
+    ]
+   }
+  },
+  {
+   "name": "인디에프",
+   "code": "014990",
+   "quantity": "17주",
+   "profitRate": "-12.12",
+   "averagePrice": "23,378원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "20,545",
+     "8,776,035",
+     "397,426"
+    ],
+    "averagePrice": [
+     "20,545"
+    ]
+   }
+  },
+  {
+   "name": "LG데이콤보통주",
+   "code": "015940",
+   "quantity": "27주",
+   "profitRate": "+35.47",
+   "averagePrice": "7,279원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,861",
+     "6,692,490",
+     "196,533"
+    ],
+    "averagePrice": [
+     "9,861"
+    ]
+   }
+  },
+  {
+   "name": "한올바이오파마",
+   "code": "009420",
+   "quantity": "11주",
+   "profitRate": "-35.13",
+   "averagePrice": "67,530원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "43,807",
+     "4,348,668",
+     "742,830"
+    ],
+    "averagePrice": [
+     "43,807"
+    ]
+   }
+  },
+  {
+   "name": "대호",
+   "code": "001980",
+   "quantity": "30주",
+   "profitRate": "+7.06",
+   "averagePrice": "5,663원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,063",
+     "504,664",
+     "169,890"
+    ],
+    "averagePrice": [
+     "6,063"
+    ]
+   }
+  },
+  {
+   "name": "조이맥스",
+   "code": "101730",
+   "quantity": "5주",
+   "profitRate": "-20.37",
+   "averagePrice": "34,643원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "27,586",
+     "7,559,299",
+     "173,215"
+    ],
+    "averagePrice": [
+     "27,586"
+    ]
+   }
+  },
+  {
+   "name": "태화쇼핑",
+   "code": "015880",
+   "quantity": "22주",
+   "profitRate": "+11.61",
+   "averagePrice": "79,726원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "88,982",
+     "5,236,502",
+     "1,753,972"
+    ],
+    "averagePrice": [
+     "88,982"
+    ]
+   }
+  },
+  {
+   "name": "티엘씨레저보통주",
+   "code": "014590",
+   "quantity": "173주",
+   "profitRate": "-15.98",
+   "averagePrice": "6,404원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,381",
+     "9,052,161",
+     "1,107,892"
+    ],
+    "averagePrice": [
+     "5,381"
+    ]
+   }
+  },
+  {
+   "name": "서연이화",
+   "code": "200880",
+   "quantity": "81주",
+   "profitRate": "-17.75",
+   "averagePrice": "3,379원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,779",
+     "5,527,160",
+     "273,699"
+    ],
+    "averagePrice": [
+     "2,779"
+    ]
+   }
+  },
+  {
+   "name": "서울리거",
+   "code": "043710",
+   "quantity": "640주",
+   "profitRate": "+24.40",
+   "averagePrice": "7,797원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,699",
+     "2,165,130",
+     "4,990,080"
+    ],
+    "averagePrice": [
+     "9,699"
+    ]
+   }
+  },
+  {
+   "name": "DSR",
+   "code": "155660",
+   "quantity": "28주",
+   "profitRate": "-29.57",
+   "averagePrice": "30,100원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "21,199",
+     "8,189,980",
+     "842,800"
+    ],
+    "averagePrice": [
+     "21,199"
+    ]
+   }
+  },
+  {
+   "name": "해태제과식품",
+   "code": "101530",
+   "quantity": "17주",
+   "profitRate": "+40.79",
+   "averagePrice": "6,840원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "9,630",
+     "442,258",
+     "116,280"
+    ],
+    "averagePrice": [
+     "9,630"
+    ]
+   }
+  },
+  {
+   "name": "국정교과서",
+   "code": "024930",
+   "quantity": "1,105주",
+   "profitRate": "+24.44",
+   "averagePrice": "2,025원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,520",
+     "3,600,390",
+     "2,237,625"
+    ],
+    "averagePrice": [
+     "2,520"
+    ]
+   }
+  },
+  {
+   "name": "나노엔텍",
+   "code": "039860",
+   "quantity": "308주",
+   "profitRate": "-6.75",
+   "averagePrice": "2,125원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,982",
+     "4,321,106",
+     "654,500"
+    ],
+    "averagePrice": [
+     "1,982"
+    ]
+   }
+  },
+  {
+   "name": "에이스토리",
+   "code": "241840",
+   "quantity": "1주",
+   "profitRate": "-22.50",
+   "averagePrice": "7,929원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,145",
+     "8,047,231",
+     "7,929"
+    ],
+    "averagePrice": [
+     "6,145"
+    ]
+   }
+  },
+  {
+   "name": "앤디포스",
+   "code": "238090",
+   "quantity": "107주",
+   "profitRate": "+16.46",
+   "averagePrice": "130,239원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "151,676",
+     "3,449,642",
+     "13,935,573"
+    ],
+    "averagePrice": [
+     "151,676"
+    ]
+   }
+  },
+  {
+   "name": "데이타솔루션",
+   "code": "263800",
+   "quantity": "2주",
+   "profitRate": "-25.10",
+   "averagePrice": "5,698원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,268",
+     "6,634,390",
+     "11,396"
+    ],
+    "averagePrice": [
+     "4,268"
+    ]
+   }
+  },
+  {
+   "name": "아이비진",
+   "code": "039060",
+   "quantity": "20주",
+   "profitRate": "-17.73",
+   "averagePrice": "2,990원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,460",
+     "2,665,015",
+     "59,800"
+    ],
+    "averagePrice": [
+     "2,460"
+    ]
+   }
+  },
+  {
+   "name": "엠에프씨",
+   "code": "432980",
+   "quantity": "7주",
+   "profitRate": "+24.30",
+   "averagePrice": "5,702원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,088",
+     "4,887,238",
+     "39,914"
+    ],
+    "averagePrice": [
+     "7,088"
+    ]
+   }
+  }
+ ]
+}

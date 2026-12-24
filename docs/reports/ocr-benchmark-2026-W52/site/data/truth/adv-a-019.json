@@ -1,0 +1,118 @@
+{
+ "id": "adv-a-019",
+ "broker": "shinhan",
+ "rows": [
+  {
+   "name": "엔젯",
+   "quantity": "30",
+   "profitRate": "-28.3",
+   "code": "419080",
+   "averagePrice": "123259",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-1,046,468",
+     "123,259"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 미국30년국채커버드콜액티브(H)",
+   "quantity": "296",
+   "profitRate": "+23.6",
+   "code": "476550",
+   "averagePrice": "4870",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+339,477",
+     "4,870"
+    ]
+   }
+  },
+  {
+   "name": "고려개발",
+   "quantity": "26",
+   "profitRate": "+10.8",
+   "code": "004200",
+   "averagePrice": "26660",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+74,861",
+     "26,660"
+    ]
+   }
+  },
+  {
+   "name": "텔레필드",
+   "quantity": "1",
+   "profitRate": "+68.7",
+   "code": "091440",
+   "averagePrice": "7008",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+4,815",
+     "7,008"
+    ]
+   }
+  },
+  {
+   "name": "RISE 미국테크100데일리고정커버드콜",
+   "quantity": "2",
+   "profitRate": "+11.5",
+   "code": "491620",
+   "averagePrice": "121711",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+27,993",
+     "121,711"
+    ]
+   }
+  },
+  {
+   "name": "KODEX TDF2030액티브 적격",
+   "quantity": "160",
+   "profitRate": "+42.3",
+   "code": "433970",
+   "averagePrice": "7164",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+484,859",
+     "7,164"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 리츠부동산인프라TOP10액티브",
+   "quantity": "143",
+   "profitRate": "+33.6",
+   "code": "0086B0",
+   "averagePrice": "52910",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+2,542,219",
+     "52,910"
+    ]
+   }
+  },
+  {
+   "name": "삼익THK",
+   "quantity": "66",
+   "profitRate": "+68.1",
+   "code": "004380",
+   "averagePrice": "138334",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+6,217,559",
+     "138,334"
+    ]
+   }
+  }
+ ]
+}

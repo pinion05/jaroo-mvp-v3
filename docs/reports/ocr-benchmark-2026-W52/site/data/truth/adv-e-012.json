@@ -1,0 +1,123 @@
+{
+ "id": "adv-e-012",
+ "broker": "ebest",
+ "rows": [
+  {
+   "name": "인성정보",
+   "quantity": "1",
+   "profitRate": "+29.24",
+   "code": "033230",
+   "averagePrice": "7282",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "21,388,331"
+    ]
+   }
+  },
+  {
+   "name": "신성이엔지",
+   "quantity": "215",
+   "profitRate": "+6.47",
+   "code": "011930",
+   "averagePrice": "118294",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "79,414,552"
+    ]
+   }
+  },
+  {
+   "name": "보원케미칼",
+   "quantity": "2",
+   "profitRate": "+27.89",
+   "code": "0010F0",
+   "averagePrice": "57613",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,030,371"
+    ]
+   }
+  },
+  {
+   "name": "아스타",
+   "quantity": "2",
+   "profitRate": "+34.69",
+   "code": "246720",
+   "averagePrice": "2931",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "19,845,333"
+    ]
+   }
+  },
+  {
+   "name": "에스티오",
+   "quantity": "187",
+   "profitRate": "-7.20",
+   "code": "098660",
+   "averagePrice": "20873",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "67,718,643"
+    ]
+   }
+  },
+  {
+   "name": "현대건설기계",
+   "quantity": "7",
+   "profitRate": "-21.78",
+   "code": "267270",
+   "averagePrice": "51498",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "25,667,493"
+    ]
+   }
+  },
+  {
+   "name": "금양",
+   "quantity": "98",
+   "profitRate": "-2.98",
+   "code": "001570",
+   "averagePrice": "13626",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "69,394,875"
+    ]
+   }
+  },
+  {
+   "name": "STX중공업",
+   "quantity": "104",
+   "profitRate": "-20.13",
+   "code": "071970",
+   "averagePrice": "13950",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "99,615,328"
+    ]
+   }
+  },
+  {
+   "name": "카스코",
+   "quantity": "2",
+   "profitRate": "+16.76",
+   "code": "005330",
+   "averagePrice": "70537",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "15,917,641"
+    ]
+   }
+  }
+ ]
+}

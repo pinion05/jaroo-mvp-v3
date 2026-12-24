@@ -1,0 +1,136 @@
+{
+ "id": "adv-d-008",
+ "broker": "hantu",
+ "rows": [
+  {
+   "name": "ON SEMICONDUCTOR CORP",
+   "quantity": "0.25",
+   "profitRate": "-3.18",
+   "ticker": "ON",
+   "averagePrice": "447.83",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,422,834"
+    ]
+   }
+  },
+  {
+   "name": "LINDE PLC",
+   "quantity": "1.5",
+   "profitRate": "+12.40",
+   "ticker": "LIN",
+   "averagePrice": "293.87",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,525,044"
+    ]
+   }
+  },
+  {
+   "name": "FIRST SOLAR, INC.",
+   "quantity": "3.75",
+   "profitRate": "+29.75",
+   "ticker": "FSLR",
+   "averagePrice": "20.75",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,849,074"
+    ]
+   }
+  },
+  {
+   "name": "DoorDash, Inc.",
+   "quantity": "6.5",
+   "profitRate": "+27.07",
+   "ticker": "DASH",
+   "averagePrice": "382.83",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,581,986"
+    ]
+   }
+  },
+  {
+   "name": "SHOPIFY INC.",
+   "quantity": "3.2",
+   "profitRate": "+51.14",
+   "ticker": "SHOP",
+   "averagePrice": "715.30",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "988,002"
+    ]
+   }
+  },
+  {
+   "name": "EBAY INC",
+   "quantity": "6.5",
+   "profitRate": "-33.25",
+   "ticker": "EBAY",
+   "averagePrice": "226.90",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,739,516"
+    ]
+   }
+  },
+  {
+   "name": "XPENG INC.",
+   "quantity": "0.8",
+   "profitRate": "-7.39",
+   "ticker": "XPEV",
+   "averagePrice": "472.13",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,586,362"
+    ]
+   }
+  },
+  {
+   "name": "HOME DEPOT, INC.",
+   "quantity": "2.5",
+   "profitRate": "+26.69",
+   "ticker": "HD",
+   "averagePrice": "254.73",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,555,307"
+    ]
+   }
+  },
+  {
+   "name": "ETSY INC",
+   "quantity": "0.75",
+   "profitRate": "-13.32",
+   "ticker": "ETSY",
+   "averagePrice": "434.63",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,374,987"
+    ]
+   }
+  },
+  {
+   "name": "Uber Technologies, Inc",
+   "quantity": "10.5",
+   "profitRate": "+55.14",
+   "ticker": "UBER",
+   "averagePrice": "629.56",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "242,109"
+    ]
+   }
+  }
+ ]
+}
