@@ -42,6 +42,8 @@ const DRY_RUN = args.includes("--dry-run");
 const AITRADER = process.env.AITRADER_URL ?? "http://localhost:3042";
 const PAPERTRADE = process.env.PAPERTRADE_URL ?? "http://localhost:3041";
 const DEEPSCAN_API = process.env.DEEPSCAN_API ?? "http://localhost:3002/api/deepscan";
+// 딥스캔 사용 기록(월 상한) — 최상위 await 흐름보다 먼저 초기화돼야 한다(TDZ): 아래에서 readDeepscanUsage 가 먼저 읽는다
+const DEEPSCAN_USAGE_PATH = path.join(__dirname, "output", "deepscan-usage.json");
 
 const log = (m) => console.error(`[${new Date().toISOString().slice(11, 19)}] ${m}`);
 const won = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -450,8 +452,6 @@ function kstDateOf(d) {
 }
 
 // ---------------------------------------------------------------- 딥스크린 사용 기록(월 상한용) — output/deepscan-usage.json
-
-const DEEPSCAN_USAGE_PATH = path.join(__dirname, "output", "deepscan-usage.json");
 
 /** slug → [{ date, symbol }] (45일 이전 기록은 읽을 때 버린다) */
 async function readDeepscanUsage() {
