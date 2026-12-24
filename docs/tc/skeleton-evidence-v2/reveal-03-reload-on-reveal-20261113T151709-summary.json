@@ -1,0 +1,68 @@
+{
+  "runId": "reveal-03-reload-on-reveal-20261113T151709",
+  "sampleN": 2,
+  "spanMs": 57,
+  "routeChangeAtMs": 629,
+  "badgeAtMs": null,
+  "skeletonFirstAtMs": null,
+  "skeletonViewportFirstAtMs": null,
+  "compFirstAtMs": {
+    "price": null,
+    "brief": null,
+    "team1": null,
+    "team2": null,
+    "team3": null,
+    "recovery": null,
+    "conclusion": null
+  },
+  "allCompAtMs": null,
+  "seqGuideAtMs": null,
+  "seqGuideGoneAtMs": null,
+  "teamDoneAtMs": {
+    "1": null,
+    "2": null,
+    "3": null
+  },
+  "hardDelay": {
+    "startMs": null,
+    "endMs": null,
+    "durMs": 0,
+    "samples": 0
+  },
+  "hardDelayViewportTop": {
+    "startMs": null,
+    "endMs": null,
+    "durMs": 0,
+    "samples": 0
+  },
+  "hardDelayViewportRuns": [],
+  "residualAfterAllComp": null,
+  "lastState": {
+    "p": "/deepscan",
+    "f": {
+      "badge": false,
+      "ready": false,
+      "price": false,
+      "brief": false,
+      "team1": false,
+      "team2": false,
+      "team3": false,
+      "recovery": false,
+      "conclusion": false,
+      "rerun": false,
+      "wait": false,
+      "empty": true,
+      "loading": false,
+      "seqGuide": false,
+      "doneCnt": 0
+    },
+    "skP": 0,
+    "skV": 0
+  },
+  "verdict": {
+    "verdict": "PASS",
+    "fails": [],
+    "notes": []
+  },
+  "occlusion": []
+}

@@ -1,0 +1,192 @@
+{
+  "runId": "reveal-01-history-tap-20261113T151217",
+  "sampleN": 27,
+  "spanMs": 49591,
+  "routeChangeAtMs": 1429,
+  "badgeAtMs": 1429,
+  "skeletonFirstAtMs": 9415,
+  "skeletonViewportFirstAtMs": 9415,
+  "compFirstAtMs": {
+    "price": 1429,
+    "brief": null,
+    "team1": 1429,
+    "team2": 24155,
+    "team3": 42159,
+    "recovery": 42159,
+    "conclusion": null
+  },
+  "allCompAtMs": null,
+  "seqGuideAtMs": 1429,
+  "seqGuideGoneAtMs": 2322,
+  "teamDoneAtMs": {
+    "1": 24155,
+    "2": 24155,
+    "3": 42159
+  },
+  "hardDelay": {
+    "startMs": null,
+    "endMs": null,
+    "durMs": 0,
+    "samples": 0
+  },
+  "hardDelayViewportTop": {
+    "startMs": 9415,
+    "endMs": 46085,
+    "durMs": 36670,
+    "samples": 17
+  },
+  "hardDelayViewportRuns": [
+    {
+      "startMs": 9415,
+      "endMs": 46085,
+      "durMs": 36670
+    }
+  ],
+  "residualAfterAllComp": null,
+  "lastState": {
+    "p": "/deepscan",
+    "f": {
+      "badge": true,
+      "ready": true,
+      "price": true,
+      "brief": false,
+      "team1": true,
+      "team2": true,
+      "team3": true,
+      "recovery": true,
+      "conclusion": false,
+      "rerun": true,
+      "wait": false,
+      "empty": false,
+      "loading": false,
+      "seqGuide": false,
+      "doneCnt": 6
+    },
+    "skP": 16,
+    "skV": 8
+  },
+  "verdict": {
+    "verdict": "FAIL",
+    "fails": [
+      "하드딜레이(뷰포트) 9415~46085ms = 36670ms > 500ms (스켈레톤 노출 중 목록 컴포넌트 미완성)"
+    ],
+    "notes": [
+      "공개 화면에서 스켈레톤 페인팅 관측",
+      "정착 시 페인팅 스켈레톤 16개 (DOM 잔존, 시각 노출 여부는 occlusion 참조)"
+    ]
+  },
+  "occlusion": [
+    {
+      "i": 0,
+      "y0": -1566,
+      "w": 187,
+      "h": 12,
+      "top": "none"
+    },
+    {
+      "i": 1,
+      "y0": -1392,
+      "w": 259,
+      "h": 12,
+      "top": "none"
+    },
+    {
+      "i": 2,
+      "y0": -1160,
+      "w": 187,
+      "h": 12,
+      "top": "none"
+    },
+    {
+      "i": 3,
+      "y0": -1010,
+      "w": 259,
+      "h": 12,
+      "top": "none"
+    },
+    {
+      "i": 4,
+      "y0": -787,
+      "w": 187,
+      "h": 12,
+      "top": "none"
+    },
+    {
+      "i": 5,
+      "y0": -621,
+      "w": 259,
+      "h": 12,
+      "top": "none"
+    },
+    {
+      "i": 6,
+      "y0": -305,
+      "w": 187,
+      "h": 12,
+      "top": "none"
+    },
+    {
+      "i": 7,
+      "y0": -54,
+      "w": 259,
+      "h": 12,
+      "top": "deepscan-loading-screen-module__qxuVpG__gain"
+    },
+    {
+      "i": 8,
+      "y0": 317,
+      "w": 187,
+      "h": 12,
+      "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+    },
+    {
+      "i": 9,
+      "y0": 501,
+      "w": 259,
+      "h": 12,
+      "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+    },
+    {
+      "i": 10,
+      "y0": 582,
+      "w": 187,
+      "h": 12,
+      "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+    },
+    {
+      "i": 11,
+      "y0": 524,
+      "w": 259,
+      "h": 12,
+      "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+    },
+    {
+      "i": 12,
+      "y0": 581,
+      "w": 213,
+      "h": 12,
+      "top": "deepscan-loading-screen-module__qxuVpG__consensusS"
+    },
+    {
+      "i": 13,
+      "y0": 524,
+      "w": 295,
+      "h": 12,
+      "top": "deepscan-loading-screen-module__qxuVpG__consensusS"
+    },
+    {
+      "i": 14,
+      "y0": 1247,
+      "w": 187,
+      "h": 12,
+      "top": "none"
+    },
+    {
+      "i": 15,
+      "y0": 1060,
+      "w": 259,
+      "h": 12,
+      "top": "deepscan-loading-screen-module__qxuVpG__recoveryGa"
+    }
+  ]
+}

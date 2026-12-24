@@ -1,0 +1,52 @@
+{
+  "runId": "reveal-03-reload-on-reveal-20261113T150559",
+  "sampleN": 2,
+  "spanMs": 52,
+  "routeChangeAtMs": 260,
+  "badgeAtMs": null,
+  "skeletonFirstAtMs": null,
+  "skeletonViewportFirstAtMs": null,
+  "compFirstAtMs": {
+    "price": null,
+    "brief": null,
+    "team1": null,
+    "team2": null,
+    "team3": null,
+    "recovery": null,
+    "conclusion": null
+  },
+  "allCompAtMs": null,
+  "hardDelay": {
+    "startMs": null,
+    "endMs": null,
+    "durMs": 0,
+    "samples": 0
+  },
+  "residualAfterAllComp": null,
+  "lastState": {
+    "p": "/deepscan",
+    "f": {
+      "badge": false,
+      "ready": false,
+      "price": false,
+      "brief": false,
+      "team1": false,
+      "team2": false,
+      "team3": false,
+      "recovery": false,
+      "conclusion": false,
+      "rerun": false,
+      "wait": false,
+      "empty": true,
+      "loading": false
+    },
+    "skP": 0,
+    "skV": 0
+  },
+  "verdict": {
+    "verdict": "PASS",
+    "fails": [],
+    "notes": []
+  },
+  "occlusion": []
+}
