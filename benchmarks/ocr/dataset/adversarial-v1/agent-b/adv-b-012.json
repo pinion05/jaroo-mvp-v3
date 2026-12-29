@@ -1,0 +1,271 @@
+{
+ "id": "adv-b-012",
+ "broker": "db",
+ "app": "DB금융투자",
+ "screen": "잔고",
+ "image": "adv-b-012.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-b 밀집·저가독성 테이블",
+ "notes": "테마 fog; 표 5열; 19행; 행높이 84px; 종목명 22px(1080 기준); 상단 컬럼 헤더 스크롤 아웃(인라인 라벨); 컬럼순서 name/vol/rate/avg/qty; rate=paren(2자리); 최소 대비 3.35:1",
+ "tags": [
+  "dense",
+  "low-contrast",
+  "table",
+  "zebra",
+  "header-offscreen",
+  "code-visible",
+  "distractor-numbers",
+  "volume-trap",
+  "rate-paren",
+  "rows-19"
+ ],
+ "rows": [
+  {
+   "name": "대모",
+   "code": "317850",
+   "quantity": "9",
+   "profitRate": "+31.39",
+   "averagePrice": "39,324원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,493,194"
+    ]
+   }
+  },
+  {
+   "name": "비에이치",
+   "code": "090460",
+   "quantity": "7",
+   "profitRate": "+25.30",
+   "averagePrice": "121,689원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,057,493"
+    ]
+   }
+  },
+  {
+   "name": "신텍",
+   "code": "099660",
+   "quantity": "15",
+   "profitRate": "+5.57",
+   "averagePrice": "7,875원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "962,866"
+    ]
+   }
+  },
+  {
+   "name": "무림P&P",
+   "code": "009580",
+   "quantity": "5",
+   "profitRate": "-15.86",
+   "averagePrice": "28,936원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,672,542"
+    ]
+   }
+  },
+  {
+   "name": "SIMPAC",
+   "code": "009160",
+   "quantity": "22",
+   "profitRate": "-40.26",
+   "averagePrice": "32,681원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,100,475"
+    ]
+   }
+  },
+  {
+   "name": "에이치엘비생명과학",
+   "code": "067630",
+   "quantity": "124",
+   "profitRate": "-24.99",
+   "averagePrice": "3,938원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,067,346"
+    ]
+   }
+  },
+  {
+   "name": "티엘씨레저보통주",
+   "code": "014590",
+   "quantity": "97",
+   "profitRate": "+25.48",
+   "averagePrice": "55,324원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,804,118"
+    ]
+   }
+  },
+  {
+   "name": "스카이문스테크놀로지",
+   "code": "033790",
+   "quantity": "28",
+   "profitRate": "-13.43",
+   "averagePrice": "26,807원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,932,454"
+    ]
+   }
+  },
+  {
+   "name": "광진윈텍",
+   "code": "090150",
+   "quantity": "602",
+   "profitRate": "-24.69",
+   "averagePrice": "41,965원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,327,593"
+    ]
+   }
+  },
+  {
+   "name": "선익시스템",
+   "code": "171090",
+   "quantity": "9",
+   "profitRate": "+12.41",
+   "averagePrice": "7,983원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,314,429"
+    ]
+   }
+  },
+  {
+   "name": "한화수성스팩",
+   "code": "265920",
+   "quantity": "3",
+   "profitRate": "+5.39",
+   "averagePrice": "54,916원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "117,386"
+    ]
+   }
+  },
+  {
+   "name": "교보20호스팩",
+   "code": "0132G0",
+   "quantity": "17",
+   "profitRate": "-4.42",
+   "averagePrice": "2,150원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,279,257"
+    ]
+   }
+  },
+  {
+   "name": "와이바이오로직스",
+   "code": "338840",
+   "quantity": "16",
+   "profitRate": "-28.81",
+   "averagePrice": "42,653원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,193,656"
+    ]
+   }
+  },
+  {
+   "name": "타임아이엔씨",
+   "code": "046930",
+   "quantity": "7",
+   "profitRate": "-32.72",
+   "averagePrice": "128,823원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,964,306"
+    ]
+   }
+  },
+  {
+   "name": "KB제31호스팩",
+   "code": "492220",
+   "quantity": "359",
+   "profitRate": "-9.12",
+   "averagePrice": "32,393원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "11,788,249"
+    ]
+   }
+  },
+  {
+   "name": "뉴보텍",
+   "code": "060260",
+   "quantity": "321",
+   "profitRate": "+25.63",
+   "averagePrice": "52,436원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,132,374"
+    ]
+   }
+  },
+  {
+   "name": "임광토건",
+   "code": "001850",
+   "quantity": "28",
+   "profitRate": "-33.86",
+   "averagePrice": "118,866원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,441,085"
+    ]
+   }
+  },
+  {
+   "name": "센추리",
+   "code": "006750",
+   "quantity": "25",
+   "profitRate": "+2.18",
+   "averagePrice": "95,864원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "274,452"
+    ]
+   }
+  },
+  {
+   "name": "NH프라임리츠",
+   "code": "338100",
+   "quantity": "25",
+   "profitRate": "-14.10",
+   "averagePrice": "98,946원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,519,424"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "id": "adv-a-020",
+ "broker": "kb",
+ "rows": [
+  {
+   "name": "슈프리마",
+   "quantity": "22",
+   "profitRate": "-27.4",
+   "code": "236200",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,981,300",
+     "190,850"
+    ],
+    "averagePrice": [
+     "190,850"
+    ]
+   }
+  },
+  {
+   "name": "서광",
+   "quantity": "9",
+   "profitRate": "+25.2",
+   "code": "003260",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,806,567",
+     "350,199"
+    ],
+    "averagePrice": [
+     "350,199"
+    ]
+   }
+  },
+  {
+   "name": "N2 레버리지 금 선물 ETN(H)",
+   "quantity": "9",
+   "profitRate": "+14.6",
+   "code": "550062",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,399,546",
+     "211,653"
+    ],
+    "averagePrice": [
+     "211,653"
+    ]
+   }
+  },
+  {
+   "name": "PLUS 코스닥150액티브",
+   "quantity": "135",
+   "profitRate": "+17.6",
+   "code": "0166N0",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,839,267",
+     "309,825"
+    ],
+    "averagePrice": [
+     "309,825"
+    ]
+   }
+  },
+  {
+   "name": "ACE 미국배당퀄리티",
+   "quantity": "229",
+   "profitRate": "+75.7",
+   "code": "0046Y0",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,000,988",
+     "1,609,641"
+    ],
+    "averagePrice": [
+     "1,609,641"
+    ]
+   }
+  },
+  {
+   "name": "드림시큐리티",
+   "quantity": "116",
+   "profitRate": "+10.5",
+   "code": "203650",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,911,091",
+     "556,452"
+    ],
+    "averagePrice": [
+     "556,452"
+    ]
+   }
+  },
+  {
+   "name": "태성",
+   "quantity": "2",
+   "profitRate": "+49.7",
+   "code": "323280",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,326,120",
+     "10,640"
+    ],
+    "averagePrice": [
+     "10,640"
+    ]
+   }
+  },
+  {
+   "name": "S-Oil",
+   "quantity": "39",
+   "profitRate": "+4.5",
+   "code": "010950",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,679,555",
+     "2,045,589"
+    ],
+    "averagePrice": [
+     "2,045,589"
+    ]
+   }
+  },
+  {
+   "name": "메리츠 인버스 국채30년 ETN",
+   "quantity": "16",
+   "profitRate": "+79.3",
+   "code": "610009",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,198,078",
+     "394,240"
+    ],
+    "averagePrice": [
+     "394,240"
+    ]
+   }
+  },
+  {
+   "name": "Blue Gold Ltd",
+   "quantity": "2.57",
+   "profitRate": "+49.4",
+   "ticker": "BGL",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,397,695",
+     "284.2163"
+    ],
+    "averagePrice": [
+     "284.2163"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+{
+ "id": "shinhan-001",
+ "broker": "shinhan",
+ "app": "신한 SOL증권",
+ "screen": "보유종목",
+ "image": "shinhan-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 two_line: {\"row_h\": 100, \"name_size\": 30, \"rate_size\": 30, \"meta_size\": 22, \"qty_labels\": [\"{q}주\"], \"avg_labels\": [\"평단 {a}\"], \"random_labels\": false, \"show_code\": true, \"show_avg\": true, \"signed\": false, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "two_line"
+ ],
+ "rows": [
+  {
+   "name": "국민은행보통주",
+   "quantity": "1",
+   "profitRate": "+16.01",
+   "code": "060000",
+   "averagePrice": "107945",
+   "codeVisible": true
+  },
+  {
+   "name": "백금T&A",
+   "quantity": "17",
+   "profitRate": "+67.80",
+   "code": "046310",
+   "averagePrice": "1606",
+   "codeVisible": true
+  },
+  {
+   "name": "엔젯",
+   "quantity": "1",
+   "profitRate": "+43.36",
+   "code": "419080",
+   "averagePrice": "52328",
+   "codeVisible": true
+  },
+  {
+   "name": "야스",
+   "quantity": "16",
+   "profitRate": "-29.83",
+   "code": "255440",
+   "averagePrice": "1932",
+   "codeVisible": true
+  },
+  {
+   "name": "인트론바이오",
+   "quantity": "3",
+   "profitRate": "+58.71",
+   "code": "048530",
+   "averagePrice": "16192",
+   "codeVisible": true
+  },
+  {
+   "name": "신일건업보통주",
+   "quantity": "1",
+   "profitRate": "+44.65",
+   "code": "014350",
+   "averagePrice": "24442",
+   "codeVisible": true
+  },
+  {
+   "name": "케이맥",
+   "quantity": "15",
+   "profitRate": "-7.89",
+   "code": "043290",
+   "averagePrice": "2637",
+   "codeVisible": true
+  },
+  {
+   "name": "케이티에프보통주",
+   "quantity": "367",
+   "profitRate": "+22.08",
+   "code": "032390",
+   "averagePrice": "65630",
+   "codeVisible": true
+  },
+  {
+   "name": "보성파워텍",
+   "quantity": "3",
+   "profitRate": "+67.22",
+   "code": "006910",
+   "averagePrice": "33029",
+   "codeVisible": true
+  },
+  {
+   "name": "한화리츠",
+   "quantity": "6",
+   "profitRate": "+56.28",
+   "code": "451800",
+   "averagePrice": "2176",
+   "codeVisible": true
+  },
+  {
+   "name": "아이오케이",
+   "quantity": "30",
+   "profitRate": "-5.77",
+   "code": "078860",
+   "averagePrice": "11514",
+   "codeVisible": true
+  },
+  {
+   "name": "유니슨",
+   "quantity": "1",
+   "profitRate": "+61.67",
+   "code": "018000",
+   "averagePrice": "65671",
+   "codeVisible": true
+  },
+  {
+   "name": "슈피겐코리아",
+   "quantity": "98",
+   "profitRate": "+38.31",
+   "code": "192440",
+   "averagePrice": "4198",
+   "codeVisible": true
+  },
+  {
+   "name": "아이엘",
+   "quantity": "2",
+   "profitRate": "-4.18",
+   "code": "307180",
+   "averagePrice": "14578",
+   "codeVisible": true
+  },
+  {
+   "name": "씨앤케이인터내셔널",
+   "quantity": "2",
+   "profitRate": "+5.21",
+   "code": "039530",
+   "averagePrice": "89096",
+   "codeVisible": true
+  },
+  {
+   "name": "SK스퀘어",
+   "quantity": "181",
+   "profitRate": "+26.88",
+   "code": "402340",
+   "averagePrice": "96495",
+   "codeVisible": true
+  },
+  {
+   "name": "코레스",
+   "quantity": "3",
+   "profitRate": "+76.82",
+   "code": "008340",
+   "averagePrice": "6593",
+   "codeVisible": true
+  },
+  {
+   "name": "용평리조트",
+   "quantity": "471",
+   "profitRate": "+63.00",
+   "code": "070960",
+   "averagePrice": "37975",
+   "codeVisible": true
+  },
+  {
+   "name": "파로스아이바이오",
+   "quantity": "190",
+   "profitRate": "-30.39",
+   "code": "388870",
+   "averagePrice": "1373",
+   "codeVisible": true
+  }
+ ]
+}

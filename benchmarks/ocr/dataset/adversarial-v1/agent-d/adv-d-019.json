@@ -1,0 +1,88 @@
+{
+ "id": "adv-d-019",
+ "broker": "shinhan",
+ "app": "신한 SOL증권",
+ "screen": "ETF·ETN",
+ "image": "adv-d-019.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 inline / 720x1600 / 5행 / 수익률 형식 tri(1자리) / ETF/ETN 전용(긴 이름 폰트 축소) / 라벨: 보유수량, 매입단가",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-tri",
+  "inline",
+  "rows-5",
+  "720x1600",
+  "etf-etn",
+  "inline-label"
+ ],
+ "rows": [
+  {
+   "name": "TIGER 미국나스닥100타겟데일리커버드콜",
+   "quantity": "7",
+   "profitRate": "+12.4",
+   "code": "486290",
+   "averagePrice": "20384",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,319,271"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 차이나전기차SOLACTIVE",
+   "quantity": "109",
+   "profitRate": "-3.2",
+   "code": "371460",
+   "averagePrice": "27596",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,661,899"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 미국S&P500타겟데일리커버드콜",
+   "quantity": "54",
+   "profitRate": "+2.2",
+   "code": "482730",
+   "averagePrice": "11933",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,800,138"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 미국필라델피아반도체나스닥",
+   "quantity": "179",
+   "profitRate": "+78.6",
+   "code": "381180",
+   "averagePrice": "14989",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "309,057"
+    ]
+   }
+  },
+  {
+   "name": "미래에셋-0.5X S&P500 VIX S/T선물 ETN(H)B",
+   "quantity": "1",
+   "profitRate": "+75.4",
+   "code": "520086",
+   "averagePrice": "12631",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,889,993"
+    ]
+   }
+  }
+ ]
+}

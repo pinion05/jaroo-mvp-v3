@@ -1,0 +1,346 @@
+{
+ "id": "adv-b-013",
+ "broker": "hanwha",
+ "rows": [
+  {
+   "name": "뉴켐진스템셀",
+   "code": "036280",
+   "quantity": "307주",
+   "profitRate": "-16.66",
+   "averagePrice": "148,982원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "124,162",
+     "4,503,448"
+    ],
+    "averagePrice": [
+     "124,162"
+    ]
+   }
+  },
+  {
+   "name": "이퓨쳐",
+   "code": "134060",
+   "quantity": "3주",
+   "profitRate": "-13.92",
+   "averagePrice": "70,484원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "60,673",
+     "174,129"
+    ],
+    "averagePrice": [
+     "60,673"
+    ]
+   }
+  },
+  {
+   "name": "에스비엠",
+   "code": "037630",
+   "quantity": "18주",
+   "profitRate": "-14.65",
+   "averagePrice": "139,212원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "118,817",
+     "4,582,016"
+    ],
+    "averagePrice": [
+     "118,817"
+    ]
+   }
+  },
+  {
+   "name": "링네트",
+   "code": "042500",
+   "quantity": "23주",
+   "profitRate": "+65.90",
+   "averagePrice": "78,842원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "130,799",
+     "1,729,934"
+    ],
+    "averagePrice": [
+     "130,799"
+    ]
+   }
+  },
+  {
+   "name": "대신밸런스제3호스팩",
+   "code": "253590",
+   "quantity": "824주",
+   "profitRate": "+55.78",
+   "averagePrice": "89,167원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "138,904",
+     "2,124,669"
+    ],
+    "averagePrice": [
+     "138,904"
+    ]
+   }
+  },
+  {
+   "name": "AJ렌터카",
+   "code": "068400",
+   "quantity": "13주",
+   "profitRate": "+65.06",
+   "averagePrice": "83,517원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "137,853",
+     "9,225,970"
+    ],
+    "averagePrice": [
+     "137,853"
+    ]
+   }
+  },
+  {
+   "name": "에스에너지",
+   "code": "095910",
+   "quantity": "1,652주",
+   "profitRate": "+2.85",
+   "averagePrice": "78,619원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "80,860",
+     "7,865,644"
+    ],
+    "averagePrice": [
+     "80,860"
+    ]
+   }
+  },
+  {
+   "name": "청호컴넷",
+   "code": "012600",
+   "quantity": "8주",
+   "profitRate": "+43.88",
+   "averagePrice": "68,274원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "98,233",
+     "5,939,664"
+    ],
+    "averagePrice": [
+     "98,233"
+    ]
+   }
+  },
+  {
+   "name": "Mastercard Inc",
+   "ticker": "MA",
+   "quantity": "25주",
+   "profitRate": "-4.62",
+   "averagePrice": "$240.42",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$229.31",
+     "3,412,835"
+    ],
+    "averagePrice": [
+     "$229.31"
+    ]
+   }
+  },
+  {
+   "name": "ServiceNow, Inc.",
+   "ticker": "NOW",
+   "quantity": "29주",
+   "profitRate": "-8.46",
+   "averagePrice": "$547.40",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$501.09",
+     "8,735,888"
+    ],
+    "averagePrice": [
+     "$501.09"
+    ]
+   }
+  },
+  {
+   "name": "AMAZON COM INC",
+   "ticker": "AMZN",
+   "quantity": "4주",
+   "profitRate": "+38.13",
+   "averagePrice": "$69.03",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$95.35",
+     "4,717,939"
+    ],
+    "averagePrice": [
+     "$95.35"
+    ]
+   }
+  },
+  {
+   "name": "JOHNSON & JOHNSON",
+   "ticker": "JNJ",
+   "quantity": "19주",
+   "profitRate": "+41.59",
+   "averagePrice": "$514.01",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$727.79",
+     "561,493"
+    ],
+    "averagePrice": [
+     "$727.79"
+    ]
+   }
+  },
+  {
+   "name": "COMCAST CORP",
+   "ticker": "CMCSA",
+   "quantity": "23주",
+   "profitRate": "-0.56",
+   "averagePrice": "$13.15",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$13.08",
+     "3,110,298"
+    ],
+    "averagePrice": [
+     "$13.08"
+    ]
+   }
+  },
+  {
+   "name": "SHOPIFY INC.",
+   "ticker": "SHOP",
+   "quantity": "19주",
+   "profitRate": "-8.05",
+   "averagePrice": "$102.55",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$94.29",
+     "2,174,576"
+    ],
+    "averagePrice": [
+     "$94.29"
+    ]
+   }
+  },
+  {
+   "name": "아이엠에셋 200",
+   "code": "0007N0",
+   "quantity": "24주",
+   "profitRate": "+34.15",
+   "averagePrice": "9,687원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "12,995",
+     "2,772,414"
+    ],
+    "averagePrice": [
+     "12,995"
+    ]
+   }
+  },
+  {
+   "name": "PLUS 애플채권혼합",
+   "code": "447660",
+   "quantity": "289주",
+   "profitRate": "+57.85",
+   "averagePrice": "26,531원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "41,879",
+     "4,368,558"
+    ],
+    "averagePrice": [
+     "41,879"
+    ]
+   }
+  },
+  {
+   "name": "HK S&P코리아로우볼",
+   "code": "215620",
+   "quantity": "2주",
+   "profitRate": "-17.85",
+   "averagePrice": "21,636원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "17,774",
+     "1,024,931"
+    ],
+    "averagePrice": [
+     "17,774"
+    ]
+   }
+  },
+  {
+   "name": "RISE 국채선물10년",
+   "code": "295000",
+   "quantity": "7주",
+   "profitRate": "+29.29",
+   "averagePrice": "12,067원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "15,601",
+     "4,646,657"
+    ],
+    "averagePrice": [
+     "15,601"
+    ]
+   }
+  },
+  {
+   "name": "RISE 5대그룹주",
+   "code": "105780",
+   "quantity": "11주",
+   "profitRate": "+1.46",
+   "averagePrice": "62,055원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "62,961",
+     "4,714,068"
+    ],
+    "averagePrice": [
+     "62,961"
+    ]
+   }
+  },
+  {
+   "name": "RISE AI플랫폼",
+   "code": "427120",
+   "quantity": "371주",
+   "profitRate": "+21.54",
+   "averagePrice": "60,125원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "73,076",
+     "6,604,110"
+    ],
+    "averagePrice": [
+     "73,076"
+    ]
+   }
+  }
+ ]
+}

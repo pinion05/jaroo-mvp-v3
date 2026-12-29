@@ -1,0 +1,123 @@
+{
+ "id": "adv-e-018",
+ "broker": "kiwoom",
+ "app": "영웅문 모바일 / 키움증권 앱",
+ "screen": "보유종목(스크롤 중)",
+ "image": "adv-e-018.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "극단6: 스크롤 중간 상태. 앱바가 화면 위로 사라지고 첫 행 카드 상단이 y=40에서 시작해 상태바 영역(0~92px)에 약 52px 걸침. 첫 행 텍스트(종목명·메타)는 y>=117에서 시작해 상태바 아이콘과 겹치지 않고 완전히 판독 가능. 거래량 강조 + 색상 수익률.",
+ "tags": [
+  "extreme",
+  "scrolled",
+  "first-row-under-status-bar",
+  "volume-trap",
+  "color-only-rate"
+ ],
+ "rows": [
+  {
+   "name": "고바이오랩",
+   "quantity": "217",
+   "profitRate": "+42.15",
+   "code": "348150",
+   "averagePrice": "49694",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "455,466"
+    ]
+   }
+  },
+  {
+   "name": "인천도시가스",
+   "quantity": "29",
+   "profitRate": "+38.43",
+   "code": "034590",
+   "averagePrice": "55738",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "944,358"
+    ]
+   }
+  },
+  {
+   "name": "더블유씨피",
+   "quantity": "2",
+   "profitRate": "+51.63",
+   "code": "393890",
+   "averagePrice": "6762",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,262,035"
+    ]
+   }
+  },
+  {
+   "name": "이건홀딩스",
+   "quantity": "22",
+   "profitRate": "+29.01",
+   "code": "039020",
+   "averagePrice": "2371",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,892,569"
+    ]
+   }
+  },
+  {
+   "name": "갤럭시아에스엠",
+   "quantity": "6",
+   "profitRate": "+30.67",
+   "code": "011420",
+   "averagePrice": "36365",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,804,452"
+    ]
+   }
+  },
+  {
+   "name": "SGA솔루션즈",
+   "quantity": "30",
+   "profitRate": "+58.08",
+   "code": "184230",
+   "averagePrice": "26790",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,609,650"
+    ]
+   }
+  },
+  {
+   "name": "조이시티",
+   "quantity": "1",
+   "profitRate": "+1.40",
+   "code": "067000",
+   "averagePrice": "29112",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,571,316"
+    ]
+   }
+  },
+  {
+   "name": "리더컴",
+   "quantity": "1",
+   "profitRate": "-13.27",
+   "code": "056140",
+   "averagePrice": "14476",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,314,549"
+    ]
+   }
+  }
+ ]
+}

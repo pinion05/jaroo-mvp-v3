@@ -1,0 +1,138 @@
+{
+ "id": "adv-c-006",
+ "broker": "shinhan",
+ "rows": [
+  {
+   "name": "디엔에이링크",
+   "quantity": "98",
+   "profitRate": "-21.12",
+   "code": "127120",
+   "averagePrice": "5792",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,570",
+     "2,345,864"
+    ],
+    "averagePrice": [
+     "4,570"
+    ]
+   }
+  },
+  {
+   "name": "에코프로",
+   "quantity": "16",
+   "profitRate": "+48.89",
+   "code": "086520",
+   "averagePrice": "4547",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,770"
+    ],
+    "averagePrice": [
+     "6,770"
+    ]
+   }
+  },
+  {
+   "name": "더네이쳐홀딩스",
+   "quantity": "3",
+   "profitRate": "+36.83",
+   "code": "298540",
+   "averagePrice": "67885",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "92,890",
+     "278,670"
+    ],
+    "averagePrice": [
+     "92,890"
+    ]
+   }
+  },
+  {
+   "name": "아이디에이치",
+   "quantity": "1",
+   "profitRate": "+4.01",
+   "code": "026230",
+   "averagePrice": "54233",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "56,410"
+    ],
+    "averagePrice": [
+     "56,410"
+    ]
+   }
+  },
+  {
+   "name": "오스템",
+   "quantity": "3",
+   "profitRate": "-11.72",
+   "code": "031510",
+   "averagePrice": "68099",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "60,120",
+     "5,881,148"
+    ],
+    "averagePrice": [
+     "60,120"
+    ]
+   }
+  },
+  {
+   "name": "현대약품",
+   "quantity": "100",
+   "profitRate": "+38.43",
+   "code": "004310",
+   "averagePrice": "94151",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "130,330"
+    ],
+    "averagePrice": [
+     "130,330"
+    ]
+   }
+  },
+  {
+   "name": "동마산업",
+   "quantity": "3",
+   "profitRate": "+79.12",
+   "code": "020880",
+   "averagePrice": "33034",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "59,170",
+     "177,510"
+    ],
+    "averagePrice": [
+     "59,170"
+    ]
+   }
+  },
+  {
+   "name": "써니전자",
+   "quantity": "1",
+   "profitRate": "-27.00",
+   "code": "004770",
+   "averagePrice": "2231",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,630"
+    ],
+    "averagePrice": [
+     "1,630"
+    ]
+   }
+  }
+ ]
+}

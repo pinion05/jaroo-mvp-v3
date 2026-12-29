@@ -1,0 +1,381 @@
+{
+ "id": "adv-b-006",
+ "broker": "samsung",
+ "app": "삼성증권",
+ "screen": "보유종목",
+ "image": "adv-b-006.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-b 밀집·저가독성 테이블",
+ "notes": "테마 paper; 표 6열; 21행; 행높이 74px; 종목명 20px(1080 기준); 컬럼 헤더 반복 2회; 컬럼순서 name/rate/qty/cur/vol/avg; rate=paren(1자리); 최소 대비 3.52:1",
+ "tags": [
+  "dense",
+  "low-contrast",
+  "table",
+  "zebra",
+  "repeat-header",
+  "code-visible",
+  "distractor-numbers",
+  "volume-trap",
+  "rate-paren",
+  "rows-21"
+ ],
+ "rows": [
+  {
+   "name": "레인보우로보틱스",
+   "code": "277810",
+   "quantity": "12",
+   "profitRate": "+12.0",
+   "averagePrice": "7,558원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,465",
+     "5,918,754"
+    ],
+    "averagePrice": [
+     "8,465"
+    ]
+   }
+  },
+  {
+   "name": "한길종합금융",
+   "code": "014430",
+   "quantity": "25",
+   "profitRate": "+22.6",
+   "averagePrice": "143,984원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "176,524",
+     "7,266,939"
+    ],
+    "averagePrice": [
+     "176,524"
+    ]
+   }
+  },
+  {
+   "name": "잇츠한불",
+   "code": "226320",
+   "quantity": "5",
+   "profitRate": "-28.8",
+   "averagePrice": "110,807원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "78,895",
+     "7,669,201"
+    ],
+    "averagePrice": [
+     "78,895"
+    ]
+   }
+  },
+  {
+   "name": "쿨투",
+   "code": "056020",
+   "quantity": "286",
+   "profitRate": "-9.9",
+   "averagePrice": "45,304원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "40,819",
+     "7,120,162"
+    ],
+    "averagePrice": [
+     "40,819"
+    ]
+   }
+  },
+  {
+   "name": "일화모직공업",
+   "code": "001590",
+   "quantity": "98",
+   "profitRate": "+8.7",
+   "averagePrice": "3,714원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,037",
+     "6,258,907"
+    ],
+    "averagePrice": [
+     "4,037"
+    ]
+   }
+  },
+  {
+   "name": "서울식품공업",
+   "code": "004410",
+   "quantity": "28",
+   "profitRate": "-26.7",
+   "averagePrice": "76,502원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "56,076",
+     "545,697"
+    ],
+    "averagePrice": [
+     "56,076"
+    ]
+   }
+  },
+  {
+   "name": "프롬바이오",
+   "code": "377220",
+   "quantity": "14",
+   "profitRate": "+31.1",
+   "averagePrice": "6,674원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,750",
+     "9,250,437"
+    ],
+    "averagePrice": [
+     "8,750"
+    ]
+   }
+  },
+  {
+   "name": "일지테크",
+   "code": "019540",
+   "quantity": "1",
+   "profitRate": "-3.1",
+   "averagePrice": "8,598원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,331",
+     "1,400,240"
+    ],
+    "averagePrice": [
+     "8,331"
+    ]
+   }
+  },
+  {
+   "name": "한국코아",
+   "code": "010150",
+   "quantity": "18",
+   "profitRate": "-21.3",
+   "averagePrice": "70,615원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "55,574",
+     "6,830,169"
+    ],
+    "averagePrice": [
+     "55,574"
+    ]
+   }
+  },
+  {
+   "name": "보성파워텍",
+   "code": "006910",
+   "quantity": "16",
+   "profitRate": "+15.6",
+   "averagePrice": "38,739원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "44,782",
+     "8,393,397"
+    ],
+    "averagePrice": [
+     "44,782"
+    ]
+   }
+  },
+  {
+   "name": "동마산업",
+   "code": "020880",
+   "quantity": "19",
+   "profitRate": "-20.3",
+   "averagePrice": "46,390원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "36,973",
+     "655,870"
+    ],
+    "averagePrice": [
+     "36,973"
+    ]
+   }
+  },
+  {
+   "name": "중앙제지",
+   "code": "005600",
+   "quantity": "23",
+   "profitRate": "+40.5",
+   "averagePrice": "61,426원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "86,304",
+     "8,646,379"
+    ],
+    "averagePrice": [
+     "86,304"
+    ]
+   }
+  },
+  {
+   "name": "뉴인텍",
+   "code": "012340",
+   "quantity": "27",
+   "profitRate": "+5.6",
+   "averagePrice": "8,541원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "9,019",
+     "5,299,667"
+    ],
+    "averagePrice": [
+     "9,019"
+    ]
+   }
+  },
+  {
+   "name": "한일방직",
+   "code": "004210",
+   "quantity": "323",
+   "profitRate": "+36.0",
+   "averagePrice": "40,740원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "55,406",
+     "9,290,184"
+    ],
+    "averagePrice": [
+     "55,406"
+    ]
+   }
+  },
+  {
+   "name": "올리패스",
+   "code": "244460",
+   "quantity": "22",
+   "profitRate": "-22.6",
+   "averagePrice": "4,694원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,633",
+     "100,136"
+    ],
+    "averagePrice": [
+     "3,633"
+    ]
+   }
+  },
+  {
+   "name": "아세아제지",
+   "code": "002310",
+   "quantity": "260",
+   "profitRate": "-2.9",
+   "averagePrice": "37,234원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "36,154",
+     "8,778,991"
+    ],
+    "averagePrice": [
+     "36,154"
+    ]
+   }
+  },
+  {
+   "name": "아티스트컴퍼니",
+   "code": "321820",
+   "quantity": "161",
+   "profitRate": "+30.0",
+   "averagePrice": "27,324원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "35,521",
+     "4,165,391"
+    ],
+    "averagePrice": [
+     "35,521"
+    ]
+   }
+  },
+  {
+   "name": "코프라",
+   "code": "126600",
+   "quantity": "26",
+   "profitRate": "-27.2",
+   "averagePrice": "5,901원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,296",
+     "5,058,472"
+    ],
+    "averagePrice": [
+     "4,296"
+    ]
+   }
+  },
+  {
+   "name": "제이엠티",
+   "code": "094970",
+   "quantity": "10",
+   "profitRate": "-25.3",
+   "averagePrice": "30,105원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "22,488",
+     "3,067,886"
+    ],
+    "averagePrice": [
+     "22,488"
+    ]
+   }
+  },
+  {
+   "name": "HDC현대EP",
+   "code": "089470",
+   "quantity": "22",
+   "profitRate": "-29.0",
+   "averagePrice": "21,337원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "15,149",
+     "3,299,592"
+    ],
+    "averagePrice": [
+     "15,149"
+    ]
+   }
+  },
+  {
+   "name": "금화피에스시",
+   "code": "036190",
+   "quantity": "288",
+   "profitRate": "+30.6",
+   "averagePrice": "28,229원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "36,867",
+     "5,548,171"
+    ],
+    "averagePrice": [
+     "36,867"
+    ]
+   }
+  }
+ ]
+}

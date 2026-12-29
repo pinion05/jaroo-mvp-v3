@@ -1,0 +1,161 @@
+{
+ "id": "adv-c-003",
+ "broker": "miraeasset",
+ "app": "미래에셋증권",
+ "screen": "보유종목",
+ "image": "adv-c-003.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "2열 카드 그리드 8장; 리본 2·배지 2; 거래량 큰 숫자 5장; 상단 프로모션 배너(신규 고객 이벤트·수수료 0원); 라이트; 라벨 pixel9/본문 bold·숫자 serifbold; 세미그레이 광택+대각선 글레어; PNG; 수익률 표기 arrow·소수 1자리; 자동맞춤 배율 1.20",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "cards",
+  "light",
+  "rate-arrow",
+  "glare",
+  "card-grid",
+  "ragged-rows",
+  "ribbon-badge",
+  "promo-banner",
+  "banner-big-number",
+  "volume-trap",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "코아에스앤아이",
+   "quantity": "4",
+   "profitRate": "-5.2",
+   "code": "052350",
+   "averagePrice": "13467",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "12,770",
+     "6,594,091"
+    ],
+    "averagePrice": [
+     "12,770"
+    ]
+   }
+  },
+  {
+   "name": "대구종합금융",
+   "quantity": "25",
+   "profitRate": "-30.9",
+   "code": "014390",
+   "averagePrice": "29668",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "20,500",
+     "1,943,050"
+    ],
+    "averagePrice": [
+     "20,500"
+    ]
+   }
+  },
+  {
+   "name": "아미노로직스",
+   "quantity": "417",
+   "profitRate": "+55.5",
+   "code": "074430",
+   "averagePrice": "31201",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "48,520"
+    ],
+    "averagePrice": [
+     "48,520"
+    ]
+   }
+  },
+  {
+   "name": "에스앤씨엔진그룹",
+   "quantity": "1",
+   "profitRate": "-2.7",
+   "code": "900080",
+   "averagePrice": "26982",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "26,250",
+     "9,279,914"
+    ],
+    "averagePrice": [
+     "26,250"
+    ]
+   }
+  },
+  {
+   "name": "삼성FN리츠",
+   "quantity": "7",
+   "profitRate": "-30.1",
+   "code": "448730",
+   "averagePrice": "14850",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "10,380"
+    ],
+    "averagePrice": [
+     "10,380"
+    ]
+   }
+  },
+  {
+   "name": "씨제이이앤엠",
+   "quantity": "67",
+   "profitRate": "+60.3",
+   "code": "130960",
+   "averagePrice": "18088",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "29,000",
+     "2,338,827"
+    ],
+    "averagePrice": [
+     "29,000"
+    ]
+   }
+  },
+  {
+   "name": "기린보통주",
+   "quantity": "1",
+   "profitRate": "+8.7",
+   "code": "006070",
+   "averagePrice": "86723",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "94,270",
+     "9,289,936"
+    ],
+    "averagePrice": [
+     "94,270"
+    ]
+   }
+  },
+  {
+   "name": "디에스티",
+   "quantity": "1",
+   "profitRate": "+22.9",
+   "code": "033430",
+   "averagePrice": "30124",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "37,020"
+    ],
+    "averagePrice": [
+     "37,020"
+    ]
+   }
+  }
+ ]
+}

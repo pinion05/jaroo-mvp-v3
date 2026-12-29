@@ -1,0 +1,149 @@
+{
+ "id": "adv-c-020",
+ "broker": "hantu",
+ "app": "한국투자증권",
+ "screen": "투자현황",
+ "image": "adv-c-020.jpg",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "상단 요약 카드 3개 + 하단 표 7행(행 높이 들쭉날쭉); 표 각주에 종목코드 표시; 다크 테마; 라벨 pixel11/본문 bold·숫자 serifbold; 세미그레이 광택+대각선 글레어; 워터마크 '한국투자증권'; 표 부분 2.2° 회전; JPEG q48+블러 0.5; 수익률 표기 paren·소수 2자리; 자동맞춤 배율 1.20",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "table",
+  "dark",
+  "rate-paren",
+  "glare",
+  "summary3",
+  "summary3-table",
+  "ragged-rows",
+  "watermark",
+  "jpeg",
+  "blur",
+  "rotated-partial",
+  "volume-trap",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "두올산업",
+   "quantity": "1",
+   "profitRate": "+32.22",
+   "code": "078590",
+   "averagePrice": "40564",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,282,337",
+     "53,630"
+    ],
+    "averagePrice": [
+     "53,630"
+    ]
+   }
+  },
+  {
+   "name": "비엔디",
+   "quantity": "1",
+   "profitRate": "+41.04",
+   "code": "047940",
+   "averagePrice": "3913",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,598,707",
+     "5,520"
+    ],
+    "averagePrice": [
+     "5,520"
+    ]
+   }
+  },
+  {
+   "name": "아이앤씨",
+   "quantity": "12",
+   "profitRate": "-26.86",
+   "code": "052860",
+   "averagePrice": "3813",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,158,293",
+     "2,790"
+    ],
+    "averagePrice": [
+     "2,790"
+    ]
+   }
+  },
+  {
+   "name": "동호전기",
+   "quantity": "2",
+   "profitRate": "+70.62",
+   "code": "022510",
+   "averagePrice": "53801",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,664,979",
+     "91,800"
+    ],
+    "averagePrice": [
+     "91,800"
+    ]
+   }
+  },
+  {
+   "name": "삼화기연",
+   "quantity": "3",
+   "profitRate": "-24.43",
+   "code": "033210",
+   "averagePrice": "74765",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,182,948",
+     "56,500"
+    ],
+    "averagePrice": [
+     "56,500"
+    ]
+   }
+  },
+  {
+   "name": "리브스메드",
+   "quantity": "31",
+   "profitRate": "+49.51",
+   "code": "491000",
+   "averagePrice": "3135",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,854,064",
+     "4,690"
+    ],
+    "averagePrice": [
+     "4,690"
+    ]
+   }
+  },
+  {
+   "name": "웨이버스",
+   "quantity": "26",
+   "profitRate": "+74.19",
+   "code": "336060",
+   "averagePrice": "57922",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,896,167",
+     "100,890"
+    ],
+    "averagePrice": [
+     "100,890"
+    ]
+   }
+  }
+ ]
+}

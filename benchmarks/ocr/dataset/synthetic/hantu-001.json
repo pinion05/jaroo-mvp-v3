@@ -1,0 +1,97 @@
+{
+ "id": "hantu-001",
+ "broker": "hantu",
+ "app": "한국투자증권 MTS",
+ "screen": "보유종목",
+ "image": "hantu-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 table: {\"summary\": true, \"row_h\": 92, \"name_size\": 34, \"cell_size\": 32, \"meta_size\": 24, \"qty_labels\": [\"보유수량\"], \"avg_labels\": [\"평균단가\"], \"rate_label\": \"수익률\", \"shuffle_cols\": false, \"show_code\": true, \"signed\": true, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "table"
+ ],
+ "rows": [
+  {
+   "name": "아이디에스",
+   "quantity": "1",
+   "profitRate": "+14.36",
+   "code": "078780",
+   "averagePrice": "6617",
+   "codeVisible": true
+  },
+  {
+   "name": "아시아자동차공업",
+   "quantity": "15",
+   "profitRate": "-25.50",
+   "code": "004280",
+   "averagePrice": "11122",
+   "codeVisible": true
+  },
+  {
+   "name": "이지스레지던스리츠",
+   "quantity": "208",
+   "profitRate": "+43.48",
+   "code": "350520",
+   "averagePrice": "15112",
+   "codeVisible": true
+  },
+  {
+   "name": "진양폴리우레탄",
+   "quantity": "475",
+   "profitRate": "-18.97",
+   "code": "010640",
+   "averagePrice": "37291",
+   "codeVisible": true
+  },
+  {
+   "name": "에스트래픽",
+   "quantity": "24",
+   "profitRate": "-0.75",
+   "code": "234300",
+   "averagePrice": "3944",
+   "codeVisible": true
+  },
+  {
+   "name": "한국특수형강",
+   "quantity": "3",
+   "profitRate": "+46.12",
+   "code": "007280",
+   "averagePrice": "3015",
+   "codeVisible": true
+  },
+  {
+   "name": "JW생명과학",
+   "quantity": "387",
+   "profitRate": "+36.11",
+   "code": "234080",
+   "averagePrice": "8752",
+   "codeVisible": true
+  },
+  {
+   "name": "모헨즈",
+   "quantity": "26",
+   "profitRate": "-22.06",
+   "code": "006920",
+   "averagePrice": "113600",
+   "codeVisible": true
+  },
+  {
+   "name": "로케트전기보통주",
+   "quantity": "259",
+   "profitRate": "-21.02",
+   "code": "000420",
+   "averagePrice": "18115",
+   "codeVisible": true
+  },
+  {
+   "name": "아시아퍼시픽12호선박투자회사보통주",
+   "quantity": "1",
+   "profitRate": "+31.51",
+   "code": "083590",
+   "averagePrice": "27154",
+   "codeVisible": true
+  }
+ ]
+}

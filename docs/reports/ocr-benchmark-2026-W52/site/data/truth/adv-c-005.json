@@ -1,0 +1,106 @@
+{
+ "id": "adv-c-005",
+ "broker": "toss",
+ "rows": [
+  {
+   "name": "대성전기공업",
+   "quantity": "27",
+   "profitRate": "+9.1",
+   "code": "008580",
+   "averagePrice": "25337",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "27,640",
+     "5,687,624"
+    ],
+    "averagePrice": [
+     "27,640"
+    ]
+   }
+  },
+  {
+   "name": "삼화전자공업",
+   "quantity": "1",
+   "profitRate": "-15.6",
+   "code": "011230",
+   "averagePrice": "29098",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "24,560"
+    ],
+    "averagePrice": [
+     "24,560"
+    ]
+   }
+  },
+  {
+   "name": "블루젬디앤씨",
+   "quantity": "409",
+   "profitRate": "-31.8",
+   "code": "053040",
+   "averagePrice": "7834",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,340",
+     "2,184,060"
+    ],
+    "averagePrice": [
+     "5,340"
+    ]
+   }
+  },
+  {
+   "name": "힘스",
+   "quantity": "29",
+   "profitRate": "+10.0",
+   "code": "238490",
+   "averagePrice": "26275",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "28,900",
+     "7,022,755"
+    ],
+    "averagePrice": [
+     "28,900"
+    ]
+   }
+  },
+  {
+   "name": "모두투어",
+   "quantity": "4",
+   "profitRate": "+79.3",
+   "code": "080160",
+   "averagePrice": "75356",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "135,110"
+    ],
+    "averagePrice": [
+     "135,110"
+    ]
+   }
+  },
+  {
+   "name": "핸디소프트",
+   "quantity": "23",
+   "profitRate": "-22.9",
+   "code": "032380",
+   "averagePrice": "8001",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,170",
+     "141,910"
+    ],
+    "averagePrice": [
+     "6,170"
+    ]
+   }
+  }
+ ]
+}

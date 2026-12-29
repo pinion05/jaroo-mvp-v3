@@ -1,0 +1,81 @@
+{
+ "id": "hanwha-001",
+ "broker": "hanwha",
+ "app": "하이투자증권",
+ "screen": "보유종목",
+ "image": "hanwha-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 two_line: {\"summary\": true, \"row_h\": 124, \"name_size\": 34, \"rate_size\": 32, \"meta_size\": 25, \"qty_labels\": [\"보유 {q}주\"], \"avg_labels\": [\"평균 {a}원\"], \"random_labels\": false, \"show_code\": false, \"show_avg\": true, \"signed\": true, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "two_line"
+ ],
+ "rows": [
+  {
+   "name": "거북선1호선박투자회사 보통주",
+   "quantity": "434",
+   "profitRate": "+3.47",
+   "code": "092970",
+   "averagePrice": "33780",
+   "codeVisible": false
+  },
+  {
+   "name": "KB발해인프라",
+   "quantity": "30",
+   "profitRate": "-18.19",
+   "code": "415640",
+   "averagePrice": "111213",
+   "codeVisible": false
+  },
+  {
+   "name": "동미전기공업",
+   "quantity": "444",
+   "profitRate": "+59.47",
+   "code": "008330",
+   "averagePrice": "3414",
+   "codeVisible": false
+  },
+  {
+   "name": "유리앙상블시스템펀드",
+   "quantity": "23",
+   "profitRate": "+59.29",
+   "code": "039280",
+   "averagePrice": "116656",
+   "codeVisible": false
+  },
+  {
+   "name": "유일엔시스",
+   "quantity": "10",
+   "profitRate": "-26.38",
+   "code": "038720",
+   "averagePrice": "28020",
+   "codeVisible": false
+  },
+  {
+   "name": "제이엠아이",
+   "quantity": "3",
+   "profitRate": "-4.78",
+   "code": "033050",
+   "averagePrice": "40034",
+   "codeVisible": false
+  },
+  {
+   "name": "YG PLUS",
+   "quantity": "24",
+   "profitRate": "+59.53",
+   "code": "037270",
+   "averagePrice": "17953",
+   "codeVisible": false
+  },
+  {
+   "name": "제일바이오",
+   "quantity": "28",
+   "profitRate": "+15.86",
+   "code": "052670",
+   "averagePrice": "2292",
+   "codeVisible": false
+  }
+ ]
+}

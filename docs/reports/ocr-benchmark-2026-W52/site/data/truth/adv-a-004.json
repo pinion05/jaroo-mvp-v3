@@ -1,0 +1,111 @@
+{
+ "id": "adv-a-004",
+ "broker": "nh",
+ "rows": [
+  {
+   "name": "에코마케팅",
+   "quantity": "11",
+   "profitRate": "+47.23",
+   "code": "230360",
+   "averagePrice": "54233",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,715,300주",
+     "571,530백만",
+     "54,583"
+    ]
+   }
+  },
+  {
+   "name": "바른테크놀로지",
+   "quantity": "19",
+   "profitRate": "-32.60",
+   "code": "029480",
+   "averagePrice": "116165",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "694,461주",
+     "69,446백만",
+     "116,515"
+    ]
+   }
+  },
+  {
+   "name": "KIWOOM 미국S&P500(H)",
+   "quantity": "17",
+   "profitRate": "-9.90",
+   "code": "449780",
+   "averagePrice": "37598",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,776,398주",
+     "577,639백만",
+     "37,948"
+    ]
+   }
+  },
+  {
+   "name": "대일화학공업",
+   "quantity": "250",
+   "profitRate": "+52.73",
+   "code": "003110",
+   "averagePrice": "33045",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,759,300주",
+     "375,930백만",
+     "33,395"
+    ]
+   }
+  },
+  {
+   "name": "유리크레디트회사채혼합형펀드",
+   "quantity": "11",
+   "profitRate": "+41.88",
+   "code": "051990",
+   "averagePrice": "6978",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,922,216주",
+     "592,221백만",
+     "7,328"
+    ]
+   }
+  },
+  {
+   "name": "유리뉴앙상블시스템혼합형펀드",
+   "quantity": "2",
+   "profitRate": "+21.92",
+   "code": "046520",
+   "averagePrice": "5067",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,024,443주",
+     "602,444백만",
+     "5,417"
+    ]
+   }
+  },
+  {
+   "name": "SFA반도체",
+   "quantity": "18",
+   "profitRate": "-1.59",
+   "code": "036540",
+   "averagePrice": "52326",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,685,872주",
+     "768,587백만",
+     "52,676"
+    ]
+   }
+  }
+ ]
+}

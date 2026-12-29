@@ -1,0 +1,149 @@
+{
+ "id": "adv-d-010",
+ "broker": "db",
+ "rows": [
+  {
+   "name": "고바이오랩",
+   "quantity": "281",
+   "profitRate": "+12.4",
+   "code": "348150",
+   "averagePrice": "106363",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,342,816"
+    ]
+   }
+  },
+  {
+   "name": "특수건설",
+   "quantity": "82",
+   "profitRate": "-3.2",
+   "code": "026150",
+   "averagePrice": "110041",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,948,616"
+    ]
+   }
+  },
+  {
+   "name": "지디",
+   "quantity": "241",
+   "profitRate": "+71.8",
+   "code": "155960",
+   "averagePrice": "43919",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,311,250"
+    ]
+   }
+  },
+  {
+   "name": "대백쇼핑",
+   "quantity": "17",
+   "profitRate": "+76.1",
+   "code": "027700",
+   "averagePrice": "29036",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,250,851"
+    ]
+   }
+  },
+  {
+   "name": "더블유게임즈",
+   "quantity": "8",
+   "profitRate": "+50.8",
+   "code": "192080",
+   "averagePrice": "5063",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "259,306"
+    ]
+   }
+  },
+  {
+   "name": "글로벌에스엠",
+   "quantity": "15",
+   "profitRate": "+74.6",
+   "code": "900070",
+   "averagePrice": "23569",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,205,900"
+    ]
+   }
+  },
+  {
+   "name": "파라텍",
+   "quantity": "10",
+   "profitRate": "+24.7",
+   "code": "033540",
+   "averagePrice": "6685",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,907,961"
+    ]
+   }
+  },
+  {
+   "name": "부국증권",
+   "quantity": "3",
+   "profitRate": "+17.2",
+   "code": "001270",
+   "averagePrice": "18121",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,942,669"
+    ]
+   }
+  },
+  {
+   "name": "경보제약",
+   "quantity": "2",
+   "profitRate": "+63.5",
+   "code": "214390",
+   "averagePrice": "102757",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,431,094"
+    ]
+   }
+  },
+  {
+   "name": "대웅",
+   "quantity": "29",
+   "profitRate": "-6.4",
+   "code": "003090",
+   "averagePrice": "48127",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,241,734"
+    ]
+   }
+  },
+  {
+   "name": "엘비세미콘",
+   "quantity": "14",
+   "profitRate": "+10.9",
+   "code": "061970",
+   "averagePrice": "21982",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,731,012"
+    ]
+   }
+  }
+ ]
+}

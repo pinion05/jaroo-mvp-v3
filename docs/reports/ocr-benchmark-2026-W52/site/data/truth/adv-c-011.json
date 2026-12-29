@@ -1,0 +1,106 @@
+{
+ "id": "adv-c-011",
+ "broker": "kakaopay",
+ "rows": [
+  {
+   "name": "코스온",
+   "quantity": "135",
+   "profitRate": "+61.0",
+   "code": "069110",
+   "averagePrice": "15067",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "24,260",
+     "4,223,101"
+    ],
+    "averagePrice": [
+     "24,260"
+    ]
+   }
+  },
+  {
+   "name": "디에스케이",
+   "quantity": "7",
+   "profitRate": "-8.7",
+   "code": "109740",
+   "averagePrice": "34206",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "31,230"
+    ],
+    "averagePrice": [
+     "31,230"
+    ]
+   }
+  },
+  {
+   "name": "Tesla, Inc.",
+   "quantity": "3.11",
+   "profitRate": "+45.7",
+   "ticker": "TSLA",
+   "averagePrice": "273.76",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$398.87",
+     "$1,240.49"
+    ],
+    "averagePrice": [
+     "$398.87"
+    ]
+   }
+  },
+  {
+   "name": "현대오토넷보통주",
+   "quantity": "25",
+   "profitRate": "-13.7",
+   "code": "042100",
+   "averagePrice": "8281",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,150",
+     "8,246,509"
+    ],
+    "averagePrice": [
+     "7,150"
+    ]
+   }
+  },
+  {
+   "name": "ORACLE CORP",
+   "quantity": "1.81",
+   "profitRate": "+40.5",
+   "ticker": "ORCL",
+   "averagePrice": "402.91",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$566.09"
+    ],
+    "averagePrice": [
+     "$566.09"
+    ]
+   }
+  },
+  {
+   "name": "한솔피엔에스",
+   "quantity": "3",
+   "profitRate": "+14.3",
+   "code": "010420",
+   "averagePrice": "4526",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,170",
+     "15,510"
+    ],
+    "averagePrice": [
+     "5,170"
+    ]
+   }
+  }
+ ]
+}

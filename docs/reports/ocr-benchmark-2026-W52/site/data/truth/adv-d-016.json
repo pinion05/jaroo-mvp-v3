@@ -1,0 +1,97 @@
+{
+ "id": "adv-d-016",
+ "broker": "miraeasset",
+ "rows": [
+  {
+   "name": "Tesla, Inc.",
+   "quantity": "0.25",
+   "profitRate": "+12.4",
+   "ticker": "TSLA",
+   "averagePrice": "365.62",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,975,649"
+    ]
+   }
+  },
+  {
+   "name": "BlackRock, Inc.",
+   "quantity": "1.5",
+   "profitRate": "-3.2",
+   "ticker": "BLK",
+   "averagePrice": "599.31",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,191,057"
+    ]
+   }
+  },
+  {
+   "name": "PDD Holdings Inc.",
+   "quantity": "3.75",
+   "profitRate": "+25.8",
+   "ticker": "PDD",
+   "averagePrice": "380.93",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,397,957"
+    ]
+   }
+  },
+  {
+   "name": "ROKU, INC",
+   "quantity": "12.25",
+   "profitRate": "+1.8",
+   "ticker": "ROKU",
+   "averagePrice": "75.83",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,026,790"
+    ]
+   }
+  },
+  {
+   "name": "Dell Technologies Inc.",
+   "quantity": "1.25",
+   "profitRate": "-4.1",
+   "ticker": "DELL",
+   "averagePrice": "648.81",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,440,296"
+    ]
+   }
+  },
+  {
+   "name": "Uber Technologies, Inc",
+   "quantity": "7.75",
+   "profitRate": "+65.0",
+   "ticker": "UBER",
+   "averagePrice": "795.61",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,661,739"
+    ]
+   }
+  },
+  {
+   "name": "Robinhood Markets, Inc.",
+   "quantity": "7.75",
+   "profitRate": "+36.3",
+   "ticker": "HOOD",
+   "averagePrice": "42.90",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,581,513"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "id": "adv-a-007",
+ "broker": "kb",
+ "rows": [
+  {
+   "name": "에치디프로",
+   "quantity": "13",
+   "profitRate": "+49.1",
+   "code": "214870",
+   "averagePrice": "56596",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,681,515",
+     "882,897",
+     "56,596"
+    ]
+   }
+  },
+  {
+   "name": "SOL 금융지주플러스고배당",
+   "quantity": "4",
+   "profitRate": "-18.3",
+   "code": "484880",
+   "averagePrice": "107350",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,129,109",
+     "515,280",
+     "107,350"
+    ]
+   }
+  },
+  {
+   "name": "두산음료",
+   "quantity": "215",
+   "profitRate": "+66.5",
+   "code": "004600",
+   "averagePrice": "3303",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,272,067",
+     "852,174",
+     "3,303"
+    ]
+   }
+  },
+  {
+   "name": "엠씨넥스",
+   "quantity": "29",
+   "profitRate": "+24.2",
+   "code": "097520",
+   "averagePrice": "2967",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,325,007",
+     "103,251",
+     "2,967"
+    ]
+   }
+  },
+  {
+   "name": "OBIC Business Consultants Co., Ltd./ADR",
+   "quantity": "4.31",
+   "profitRate": "+98.7",
+   "ticker": "OBBCY",
+   "averagePrice": "98.06",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,670,709",
+     "507.0",
+     "98.06"
+    ]
+   }
+  },
+  {
+   "name": "NMP Acquisition Corp.",
+   "quantity": "28",
+   "profitRate": "-10.0",
+   "ticker": "NMP",
+   "averagePrice": "872.40",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,560,326",
+     "29,312.0",
+     "872.4"
+    ]
+   }
+  }
+ ]
+}

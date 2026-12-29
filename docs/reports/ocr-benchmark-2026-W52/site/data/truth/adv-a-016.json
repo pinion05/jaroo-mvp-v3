@@ -1,0 +1,134 @@
+{
+ "id": "adv-a-016",
+ "broker": "miraeasset",
+ "rows": [
+  {
+   "name": "에이프로",
+   "quantity": "2",
+   "profitRate": "-25.5",
+   "code": "262260",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,765,810",
+     "53,870"
+    ],
+    "averagePrice": [
+     "53,870"
+    ]
+   }
+  },
+  {
+   "name": "티웨이홀딩스",
+   "quantity": "1",
+   "profitRate": "+31.0",
+   "code": "004870",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "434,738",
+     "122,935"
+    ],
+    "averagePrice": [
+     "122,935"
+    ]
+   }
+  },
+  {
+   "name": "소리바다",
+   "quantity": "13",
+   "profitRate": "-6.5",
+   "code": "053110",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,385,686",
+     "144,937"
+    ],
+    "averagePrice": [
+     "144,937"
+    ]
+   }
+  },
+  {
+   "name": "디앤샵",
+   "quantity": "1",
+   "profitRate": "-21.4",
+   "code": "090090",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,279,072",
+     "6,165"
+    ],
+    "averagePrice": [
+     "6,165"
+    ]
+   }
+  },
+  {
+   "name": "인포뱅크",
+   "quantity": "1",
+   "profitRate": "+2.7",
+   "code": "039290",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,399,784",
+     "5,988"
+    ],
+    "averagePrice": [
+     "5,988"
+    ]
+   }
+  },
+  {
+   "name": "에코캡",
+   "quantity": "2",
+   "profitRate": "-15.5",
+   "code": "128540",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,906,241",
+     "10,720"
+    ],
+    "averagePrice": [
+     "10,720"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 차이나전기차레버리지(합성)",
+   "quantity": "1",
+   "profitRate": "+4.2",
+   "code": "456680",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,824,996",
+     "52,670"
+    ],
+    "averagePrice": [
+     "52,670"
+    ]
+   }
+  },
+  {
+   "name": "비엔케이제3호스팩",
+   "quantity": "27",
+   "profitRate": "-3.4",
+   "code": "0068Y0",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,953,190",
+     "543,942"
+    ],
+    "averagePrice": [
+     "543,942"
+    ]
+   }
+  }
+ ]
+}

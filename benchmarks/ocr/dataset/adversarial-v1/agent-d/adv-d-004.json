@@ -1,0 +1,120 @@
+{
+ "id": "adv-d-004",
+ "broker": "nh",
+ "app": "NH투자증권 나무",
+ "screen": "내 주식",
+ "image": "adv-d-004.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 cards / 900x2000 / 7행 / 수익률 형식 color(1자리) / 라벨: 보유량, 매입가, 손익률",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-color",
+  "cards",
+  "rows-7",
+  "900x2000",
+  "inline-label"
+ ],
+ "rows": [
+  {
+   "name": "DGB금융지주",
+   "quantity": "68",
+   "profitRate": "+12.4",
+   "code": "139130",
+   "averagePrice": "25556",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "₩9,059,435",
+     "1,031,953"
+    ]
+   }
+  },
+  {
+   "name": "KTH",
+   "quantity": "28",
+   "profitRate": "-3.2",
+   "code": "036030",
+   "averagePrice": "92431",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "₩5,558,961",
+     "5,374,883"
+    ]
+   }
+  },
+  {
+   "name": "에스엠씨지",
+   "quantity": "180",
+   "profitRate": "+26.6",
+   "code": "460870",
+   "averagePrice": "6781",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "₩1,442,154",
+     "4,821,708"
+    ]
+   }
+  },
+  {
+   "name": "삼천전기",
+   "quantity": "5",
+   "profitRate": "-28.7",
+   "code": "008920",
+   "averagePrice": "6640",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "₩6,244,158",
+     "7,107,847"
+    ]
+   }
+  },
+  {
+   "name": "케이씨씨글라스",
+   "quantity": "29",
+   "profitRate": "-34.8",
+   "code": "344820",
+   "averagePrice": "5390",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "₩2,181,161",
+     "7,158,121"
+    ]
+   }
+  },
+  {
+   "name": "미래에셋오리엔탈주식혼합형펀드",
+   "quantity": "1",
+   "profitRate": "+3.4",
+   "code": "067700",
+   "averagePrice": "37591",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "₩7,348,542",
+     "7,828,120"
+    ]
+   }
+  },
+  {
+   "name": "이노테나",
+   "quantity": "67",
+   "profitRate": "+46.4",
+   "code": "333050",
+   "averagePrice": "25133",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "₩1,854,775",
+     "7,599,194"
+    ]
+   }
+  }
+ ]
+}

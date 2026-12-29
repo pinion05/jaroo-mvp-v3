@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-24T16:10:00+09:00",
+  "study": "tossjongto 감정 요약 프롬프트 튜닝 10회 반복",
+  "dashboard": "charts/research-prompt-tuning-2026-12-24.png",
+  "panels": [
+    {"n": 1, "file": "charts/research-panel-1.png", "question": "프롬프트를 길게 하는 게 품질을 올리는가?", "type": "scatter", "takeaway": "아니다 — 길이는 '기작'(noise_idx·catalysts·인용 게이트)에서 나온다. 975토큰 압축은 붕괴, 하한선 ≈1,100토큰"},
+    {"n": 2, "file": "charts/research-panel-2.png", "question": "버전별 기계 지표는 어떻게 변했나?", "type": "grouped_bar", "takeaway": "v8(최종): 노이즈 0.49→0.12(실제 0.06), key_event 채움 8%→93%, 키워드=3개 93%, 인용구 커버리지 93%"},
+    {"n": 3, "file": "charts/research-panel-3.png", "question": "독립 판사 3인이 본 v5→v6d 개선폭은?", "type": "grouped_bar", "takeaway": "종합 2.56→3.18 (+0.61, 33승 3패). 노이즈 처리 +2.03·키워드 +0.78이 주도"},
+    {"n": 4, "file": "charts/research-panel-4.png", "question": "프롬프트로 더 올릴 여지가 있나?", "type": "grouped_bar", "takeaway": "상한선 4.42 vs 3.63. 격차의 68~77%는 모델 크기(반어·인버스 방향·사건 확정), 23~32%만 과제 고유 모호성"},
+    {"n": 5, "file": "charts/research-panel-5.png", "question": "같은 입력에 같은 답이 나오나?", "type": "bar", "takeaway": "감정 비율은 안정(범위 4.2%p)·JSON 100%, 문구(28%)·key_event(50%)는 흔들림 → 개수·tone·분기는 코드 계산"},
+    {"n": 6, "file": "charts/research-panel-6.png", "question": "얼마 들었나?", "type": "kpi", "takeaway": "연구 총 $0.35, 라운드 $0.025, 운영 월 $0.09 — 가격은 제약이 아님"}
+  ]
+}

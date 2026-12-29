@@ -38,7 +38,23 @@
 | `volume` | 거래량콕 · `volume-cok` | 평소(20일 평균) 거래량의 **배율 순** | `?top=30&sort=volume&min_vr=5&min_value=300` (krchart#1) |
 | `drop` | 급락콕 · `drop-cok` | **전일 대비 급락폭 순** | `?top=30&sort=change_asc&max_change=-5&min_value=300` (krchart#1) |
 | `disclosure` | 공시콕 · `disclosure-cok` | 공시 점수 호재 상위 25 + 악재 하위 10 | `DISCLOSURE_BASE_URL/api/scores/rank?top=25&days=10&min_score=1` + `sort=asc` (dart-disclosure-crawler `:8089`) |
+| `community` | **탑승이(p-topsungi)·메뚜기(p-mettwigi)만** — 공통 아님 | 토스증권 종목토론방 상위 20종목(핫 TOP10 ∪ 실시간 인기 TOP10)의 **LLM 민심 요약** + 타 소스 종목 **조회** | `COMMUNITY_BASE_URL/api/morning` → 종목별 `/api/comments?sort=RECENT&pages=5`, 조회는 `/api/lookup?codes=` (tossjongto `https://pop-os.tailcff214.ts.net:18791`) → `community-summary.mjs` 가 solar-mini 로 요약 |
 
+- **커뮤니티 민심(`community`, 2026-12-29)** — 네이버 뉴스 50건과 같은 책임 분리: tossjongto(Python, 단일 파일)는 **원문 게시글만** 제공하고,
+  LLM 요약은 jaroo 안 `community-summary.mjs` 가 한다. **공통 피드가 아니다** — 콘셉트상 커뮤니티를 읽는 트레이더의 자기 소스다:
+  - **탑승이(포모형)** `["volume", "chart", "community"]` — "물리면 '다들 아직 들고 있대' 커뮤니티 글을 찾아 읽으며 버틴다" → 핫 순위·민심이 열차 판단·버팀의 근거
+  - **메뚜기(테마 순환형)** `["surge", "community"]` — 오늘 개미가 어디에 몰리는지(핫 순위)로 대장주·2등주, '과열'은 끝물 신호
+  - 나머지 9인은 뉴스 공통만 본다(`personaSources()` = `[자기 소스, "news"]`). 배치를 바꾸려면 `personas.mjs` 의 `sources` 만.
+  - **조회(lookup) 모드** — 패턴분석기(krchart `/api/analyze?symbol=`)의 `completeChartLookup` 과 같은 자리. 커뮤니티를 가진 트레이더의 턴에서
+    `communityLookupTargets()` 로 뽑은 코드(**보유 → 자기 소스 후보 각 8 → 뉴스 종목**, 상한 24·`COMMUNITY_LOOKUP_MAX`)를 tossjongto `/api/lookup?codes=` 에 넣어
+    (KR 6자리는 ISIN 유도·네트워크 0회, 이름은 아카이브→검색) 그 종목의 민심만 요약한다 → `completeCommunityLookup(sourceData, targets)` → `sourceData.communityLookup`.
+    보이는 곳은 셋: **`[커뮤니티 민심 — 내 후보·보유 종목 조회]` 섹션**(줄당 tone·긍/부정·키워드·사건·요약, 인용 `community:조회N`) / 보유 증거 줄 `[커뮤니티] 민심 공포(10/20) · 키워드` /
+    `[뉴스 종목 — 내 소스로 확인]` 줄. 섹션을 넣은 이유: 2026-12-29 첫 드라이런에서 보유 0 계좌엔 조회 결과가 보일 자리가 없어 7픽이 전부 `volume:N` 만 인용했다.
+  - 프롬프트 `prompts/community-sentiment.txt`(10회 튜닝 최종안 v8) + 코드 가드 4개(무투자 분기·키워드 3개/금지어·key_event 채움·tone 계산).
+  - 캐시 `output/community-summary-cache/<KST 날짜>/<subjectId>.json` — 글 해시 일치 또는 TTL(`COMMUNITY_CACHE_TTL_MIN` 180분) 내 재사용 → 같은 날 여러 턴이 돌아도 LLM 은 종목당 1회. 핫 피드에 있는 종목은 조회에서 요약 전에 제외.
+  - 비용 실측(2026-12-29): 핫 20종목·55건씩 **$0.0019·약 2분(콜드)**, 조회 4종목 **8초·$0.00014**(캐시 3·LLM 1), 캐시 히트만이면 0원·수십 ms. 추론 모델(deepseek-v4.1-flash)로 돌리면 종목당 $0.01·2분이라
+    기본은 `upstage/solar-mini-4-5`(reasoning 끔·2,000 토큰) — `AI_TRADER_COMMUNITY_MODEL` 로 바꿀 수 있다.
+  - 실패 정책: 기본은 **빈 블록 + 사유**(턴을 죽이지 않는다), `COMMUNITY_SOURCE_REQUIRED=1` 이면 throw. 맥미니 일일 턴도 tailnet HTTPS 게이트(18791)로 조회한다.
 - 거래량·급락 덤프의 각 행: `거래량 배율 vr20배 · 평균 초과 N일 연속 · 전일 ±x% · 거래대금 · 종가 · 추세 · 대표 패턴`.
   `vr20` = 최근 봉 거래량 ÷ 직전 20봉 평균(krchart#1). 기준은 2026-12-01 전종목 실측 — 배율 5배 이상·
   거래대금 3억 이상 54종목, −5% 이하·3억 이상은 날마다 다르다(`sources.mjs` 의 `VOLUME_PARAMS`·`DROP_PARAMS`).

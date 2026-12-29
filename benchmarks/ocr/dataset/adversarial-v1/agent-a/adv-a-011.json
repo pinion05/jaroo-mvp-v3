@@ -1,0 +1,108 @@
+{
+ "id": "adv-a-011",
+ "broker": "kakaopay",
+ "app": "카카오페이증권",
+ "screen": "보유종목",
+ "image": "adv-a-011.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-a 숫자 함정(거래량·금액 미끼)",
+ "notes": "style=volume_list rate=signed summary=False avg=shown size=1080x2400",
+ "tags": [
+  "adversarial-v1",
+  "agent-a",
+  "volume_list",
+  "volume-trap"
+ ],
+ "rows": [
+  {
+   "name": "디엠씨",
+   "quantity": "2",
+   "profitRate": "+78.60",
+   "code": "101000",
+   "averagePrice": "90767",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,208,922",
+     "120,892백만",
+     "91,117"
+    ]
+   }
+  },
+  {
+   "name": "유틸렉스",
+   "quantity": "116",
+   "profitRate": "+26.55",
+   "code": "263050",
+   "averagePrice": "69810",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,169,211",
+     "816,921백만",
+     "70,160"
+    ]
+   }
+  },
+  {
+   "name": "삼영이엔씨",
+   "quantity": "17",
+   "profitRate": "+79.50",
+   "code": "065570",
+   "averagePrice": "49933",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,904,617",
+     "890,461백만",
+     "50,283"
+    ]
+   }
+  },
+  {
+   "name": "미래에셋실크로드자산배분형삼호펀드",
+   "quantity": "8",
+   "profitRate": "-29.80",
+   "code": "037040",
+   "averagePrice": "3301",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "943,054",
+     "94,305백만",
+     "3,651"
+    ]
+   }
+  },
+  {
+   "name": "메리츠 인버스 2X WTI원유 선물 ETN(H)",
+   "quantity": "20",
+   "profitRate": "-23.67",
+   "code": "610089",
+   "averagePrice": "16677",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,288,120",
+     "228,812백만",
+     "17,027"
+    ]
+   }
+  },
+  {
+   "name": "파라텍",
+   "quantity": "4",
+   "profitRate": "-33.86",
+   "code": "033540",
+   "averagePrice": "5864",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,202,283",
+     "820,228백만",
+     "6,214"
+    ]
+   }
+  }
+ ]
+}

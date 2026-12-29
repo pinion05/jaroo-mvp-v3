@@ -1,0 +1,73 @@
+{
+ "id": "kakaopay-001",
+ "broker": "kakaopay",
+ "app": "카카오페이증권",
+ "screen": "보유종목",
+ "image": "kakaopay-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 two_line: {\"row_h\": 140, \"name_size\": 38, \"rate_size\": 38, \"meta_size\": 26, \"qty_labels\": [\"{q}주\"], \"avg_labels\": [\"평단 {a}원\"], \"random_labels\": false, \"show_code\": false, \"show_avg\": true, \"signed\": true, \"decimals\": 1}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "two_line"
+ ],
+ "rows": [
+  {
+   "name": "임광토건",
+   "quantity": "448",
+   "profitRate": "+1.5",
+   "code": "001850",
+   "averagePrice": "30638",
+   "codeVisible": false
+  },
+  {
+   "name": "(주)코크렙제8호위탁관리부동산투자회사",
+   "quantity": "22",
+   "profitRate": "+61.8",
+   "code": "090540",
+   "averagePrice": "21155",
+   "codeVisible": false
+  },
+  {
+   "name": "예일바이오텍",
+   "quantity": "3",
+   "profitRate": "+39.0",
+   "code": "054250",
+   "averagePrice": "16328",
+   "codeVisible": false
+  },
+  {
+   "name": "프로브잇",
+   "quantity": "3",
+   "profitRate": "+24.1",
+   "code": "227100",
+   "averagePrice": "39691",
+   "codeVisible": false
+  },
+  {
+   "name": "화인썬트로닉스",
+   "quantity": "7",
+   "profitRate": "+13.6",
+   "code": "038520",
+   "averagePrice": "22003",
+   "codeVisible": false
+  },
+  {
+   "name": "벽산건설보통주",
+   "quantity": "18",
+   "profitRate": "+3.3",
+   "code": "002530",
+   "averagePrice": "116741",
+   "codeVisible": false
+  },
+  {
+   "name": "모두투어",
+   "quantity": "103",
+   "profitRate": "+31.9",
+   "code": "080160",
+   "averagePrice": "85152",
+   "codeVisible": false
+  }
+ ]
+}

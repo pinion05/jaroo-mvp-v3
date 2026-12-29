@@ -1,0 +1,32 @@
+{
+ "id": "adv-e-013",
+ "broker": "kakaopay",
+ "rows": [
+  {
+   "name": "동국제약",
+   "quantity": "1",
+   "profitRate": "-26.34",
+   "code": "086450",
+   "averagePrice": "7173",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,284"
+    ]
+   }
+  },
+  {
+   "name": "나노신소재",
+   "quantity": "1",
+   "profitRate": "+6.15",
+   "code": "121600",
+   "averagePrice": "51015",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "54,152"
+    ]
+   }
+  }
+ ]
+}

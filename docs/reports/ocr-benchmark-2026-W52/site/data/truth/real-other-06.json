@@ -1,0 +1,116 @@
+{
+ "id": "real-other-06",
+ "broker": "other",
+ "app": "증권사 앱(목록)",
+ "screen": "보유종목 목록",
+ "image": "real-other-06.jpeg",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 큰 평가금액 + 수량(N주) + 평가손익(수익률%). 평단 없음. 긴 ETF 이름은 말줄임(…).",
+ "tags": [
+  "real",
+  "other",
+  "no-average-price",
+  "truncated-name"
+ ],
+ "rows": [
+  {
+   "name": "삼성전자",
+   "code": "005930",
+   "quantity": "501",
+   "profitRate": "+84.09",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "89,328,300",
+     "40,805,250"
+    ]
+   }
+  },
+  {
+   "name": "SK하이닉스",
+   "code": "000660",
+   "quantity": "62",
+   "profitRate": "+81.44",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "54,994,000",
+     "24,684,500"
+    ]
+   }
+  },
+  {
+   "name": "샌디스크",
+   "ticker": "SNDK",
+   "quantity": "43",
+   "profitRate": "+61.30",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "38,351,538",
+     "14,575,274"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 200타겟위클리커버…",
+   "code": "498400",
+   "quantity": "1164",
+   "profitRate": "+12.46",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "nameAlternates": [
+    "KODEX 200타겟위클리커버드콜",
+    "KODEX 200타겟위클리커버"
+   ],
+   "distractors": {
+    "quantity": [
+     "20,160,480",
+     "2,232,995"
+    ]
+   }
+  },
+  {
+   "name": "엔비디아",
+   "ticker": "NVDA",
+   "quantity": "59",
+   "profitRate": "+32.83",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "nameAlternates": [
+    "엔비디아",
+    "NVIDIA",
+    "엔비디아(NVDA)"
+   ],
+   "distractors": {
+    "quantity": [
+     "16,369,039",
+     "4,046,112"
+    ]
+   }
+  },
+  {
+   "name": "알파벳 Class A",
+   "ticker": "GOOGL",
+   "quantity": "30",
+   "profitRate": "+17.26",
+   "averagePriceVisible": false,
+   "codeVisible": false,
+   "nameAlternates": [
+    "알파벳 Class A",
+    "Alphabet Class A",
+    "알파벳"
+   ],
+   "distractors": {
+    "quantity": [
+     "13,613,184",
+     "2,003,623"
+    ]
+   }
+  }
+ ]
+}

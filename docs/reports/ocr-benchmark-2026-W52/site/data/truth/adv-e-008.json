@@ -1,0 +1,136 @@
+{
+ "id": "adv-e-008",
+ "broker": "hantu",
+ "rows": [
+  {
+   "name": "한솔홀딩스",
+   "quantity": "19",
+   "profitRate": "+18.67",
+   "code": "004150",
+   "averagePrice": "2126",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "47,936"
+    ]
+   }
+  },
+  {
+   "name": "부국철강",
+   "quantity": "2",
+   "profitRate": "+42.95",
+   "code": "026940",
+   "averagePrice": "34271",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "97,981"
+    ]
+   }
+  },
+  {
+   "name": "부산상호저축은행",
+   "quantity": "275",
+   "profitRate": "+0.31",
+   "code": "007830",
+   "averagePrice": "3734",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,030,033"
+    ]
+   }
+  },
+  {
+   "name": "티에이치엔",
+   "quantity": "19",
+   "profitRate": "-2.97",
+   "code": "019180",
+   "averagePrice": "2492",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "45,942"
+    ]
+   }
+  },
+  {
+   "name": "케이알",
+   "quantity": "299",
+   "profitRate": "+47.36",
+   "code": "035950",
+   "averagePrice": "15851",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,984,052"
+    ]
+   }
+  },
+  {
+   "name": "F&F",
+   "quantity": "15",
+   "profitRate": "+40.87",
+   "code": "383220",
+   "averagePrice": "53629",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,133,208"
+    ]
+   }
+  },
+  {
+   "name": "에스에이티",
+   "quantity": "185",
+   "profitRate": "+23.46",
+   "code": "060540",
+   "averagePrice": "6660",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,521,151"
+    ]
+   }
+  },
+  {
+   "name": "범양식품",
+   "quantity": "6",
+   "profitRate": "+46.81",
+   "code": "008750",
+   "averagePrice": "134055",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,180,837"
+    ]
+   }
+  },
+  {
+   "name": "티앤알바이오팹",
+   "quantity": "21",
+   "profitRate": "+26.33",
+   "code": "246710",
+   "averagePrice": "39421",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,045,812"
+    ]
+   }
+  },
+  {
+   "name": "경남제약",
+   "quantity": "210",
+   "profitRate": "+11.02",
+   "code": "053950",
+   "averagePrice": "24933",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,812,929"
+    ]
+   }
+  }
+ ]
+}

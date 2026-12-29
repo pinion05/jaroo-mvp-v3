@@ -1,0 +1,89 @@
+{
+ "id": "samsung-001",
+ "broker": "samsung",
+ "app": "삼성증권 MTS",
+ "screen": "보유종목",
+ "image": "samsung-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 paren: {\"row_h\": 84, \"name_size\": 32, \"cell_size\": 30, \"signed\": false, \"decimals\": 1}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "paren"
+ ],
+ "rows": [
+  {
+   "name": "대한광통신",
+   "quantity": "6",
+   "profitRate": "-15.7",
+   "code": "010170",
+   "averagePrice": "9175",
+   "codeVisible": false
+  },
+  {
+   "name": "아이디피",
+   "quantity": "332",
+   "profitRate": "+17.3",
+   "code": "332370",
+   "averagePrice": "13019",
+   "codeVisible": false
+  },
+  {
+   "name": "SPC삼립",
+   "quantity": "198",
+   "profitRate": "+56.6",
+   "code": "005610",
+   "averagePrice": "70076",
+   "codeVisible": false
+  },
+  {
+   "name": "노타",
+   "quantity": "20",
+   "profitRate": "-33.0",
+   "code": "486990",
+   "averagePrice": "19255",
+   "codeVisible": false
+  },
+  {
+   "name": "대성에너지",
+   "quantity": "260",
+   "profitRate": "+27.6",
+   "code": "117580",
+   "averagePrice": "3944",
+   "codeVisible": false
+  },
+  {
+   "name": "KG이니시스",
+   "quantity": "8",
+   "profitRate": "+10.4",
+   "code": "035600",
+   "averagePrice": "4267",
+   "codeVisible": false
+  },
+  {
+   "name": "하나금융11호스팩",
+   "quantity": "24",
+   "profitRate": "+65.7",
+   "code": "284620",
+   "averagePrice": "110301",
+   "codeVisible": false
+  },
+  {
+   "name": "KB스타리츠",
+   "quantity": "2",
+   "profitRate": "-16.8",
+   "code": "432320",
+   "averagePrice": "4516",
+   "codeVisible": false
+  },
+  {
+   "name": "에어레인",
+   "quantity": "1",
+   "profitRate": "+59.2",
+   "code": "163280",
+   "averagePrice": "2555",
+   "codeVisible": false
+  }
+ ]
+}

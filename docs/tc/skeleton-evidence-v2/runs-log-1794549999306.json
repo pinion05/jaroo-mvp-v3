@@ -1,0 +1,372 @@
+[
+  {
+    "runId": "reveal-01-history-tap-20261113T150418",
+    "mode": "history-tap",
+    "summary": {
+      "runId": "reveal-01-history-tap-20261113T150418",
+      "sampleN": 23,
+      "spanMs": 42444,
+      "routeChangeAtMs": 942,
+      "badgeAtMs": 942,
+      "skeletonFirstAtMs": 8944,
+      "skeletonViewportFirstAtMs": 8944,
+      "compFirstAtMs": {
+        "price": 942,
+        "brief": null,
+        "team1": 942,
+        "team2": 23698,
+        "team3": null,
+        "recovery": null,
+        "conclusion": null
+      },
+      "allCompAtMs": null,
+      "hardDelay": {
+        "startMs": null,
+        "endMs": null,
+        "durMs": 0,
+        "samples": 0
+      },
+      "residualAfterAllComp": null,
+      "lastState": {
+        "p": "/deepscan",
+        "f": {
+          "badge": true,
+          "ready": true,
+          "price": true,
+          "brief": false,
+          "team1": true,
+          "team2": true,
+          "team3": false,
+          "recovery": false,
+          "conclusion": false,
+          "rerun": true,
+          "wait": false,
+          "empty": false,
+          "loading": false
+        },
+        "skP": 14,
+        "skV": 8
+      },
+      "verdict": {
+        "verdict": "PASS",
+        "fails": [],
+        "notes": [
+          "공개 화면에서 스켈레톤 페인팅 관측"
+        ]
+      },
+      "occlusion": [
+        {
+          "i": 0,
+          "y0": 624,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__gain"
+        },
+        {
+          "i": 1,
+          "y0": 539,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 2,
+          "y0": 582,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 3,
+          "y0": 524,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 4,
+          "y0": 581,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__loss"
+        },
+        {
+          "i": 5,
+          "y0": 524,
+          "w": 259,
+          "h": 12,
+          "top": ""
+        },
+        {
+          "i": 6,
+          "y0": 582,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayMarke"
+        },
+        {
+          "i": 7,
+          "y0": 519,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__gain"
+        },
+        {
+          "i": 8,
+          "y0": 611,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 9,
+          "y0": 534,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 10,
+          "y0": 582,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 11,
+          "y0": 519,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 12,
+          "y0": 581,
+          "w": 213,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__consensusS"
+        },
+        {
+          "i": 13,
+          "y0": 579,
+          "w": 295,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__consensusS"
+        }
+      ]
+    }
+  },
+  {
+    "runId": "reveal-02-history-tap-20261113T150509",
+    "mode": "history-tap",
+    "summary": {
+      "runId": "reveal-02-history-tap-20261113T150509",
+      "sampleN": 23,
+      "spanMs": 42442,
+      "routeChangeAtMs": 925,
+      "badgeAtMs": 925,
+      "skeletonFirstAtMs": 5940,
+      "skeletonViewportFirstAtMs": 5940,
+      "compFirstAtMs": {
+        "price": 925,
+        "brief": null,
+        "team1": 925,
+        "team2": 23835,
+        "team3": null,
+        "recovery": null,
+        "conclusion": null
+      },
+      "allCompAtMs": null,
+      "hardDelay": {
+        "startMs": null,
+        "endMs": null,
+        "durMs": 0,
+        "samples": 0
+      },
+      "residualAfterAllComp": null,
+      "lastState": {
+        "p": "/deepscan",
+        "f": {
+          "badge": true,
+          "ready": true,
+          "price": true,
+          "brief": false,
+          "team1": true,
+          "team2": true,
+          "team3": false,
+          "recovery": false,
+          "conclusion": false,
+          "rerun": true,
+          "wait": false,
+          "empty": false,
+          "loading": false
+        },
+        "skP": 14,
+        "skV": 8
+      },
+      "verdict": {
+        "verdict": "PASS",
+        "fails": [],
+        "notes": [
+          "공개 화면에서 스켈레톤 페인팅 관측"
+        ]
+      },
+      "occlusion": [
+        {
+          "i": 0,
+          "y0": 624,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__gain"
+        },
+        {
+          "i": 1,
+          "y0": 530,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 2,
+          "y0": 582,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 3,
+          "y0": 524,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 4,
+          "y0": 581,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__loss"
+        },
+        {
+          "i": 5,
+          "y0": 524,
+          "w": 259,
+          "h": 12,
+          "top": ""
+        },
+        {
+          "i": 6,
+          "y0": 582,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayMarke"
+        },
+        {
+          "i": 7,
+          "y0": 524,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__gain"
+        },
+        {
+          "i": 8,
+          "y0": 611,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 9,
+          "y0": 534,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 10,
+          "y0": 582,
+          "w": 187,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 11,
+          "y0": 524,
+          "w": 259,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__todayBrief"
+        },
+        {
+          "i": 12,
+          "y0": 581,
+          "w": 213,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__consensusS"
+        },
+        {
+          "i": 13,
+          "y0": 579,
+          "w": 295,
+          "h": 12,
+          "top": "deepscan-loading-screen-module__qxuVpG__consensusS"
+        }
+      ]
+    }
+  },
+  {
+    "runId": "reveal-03-reload-on-reveal-20261113T150559",
+    "mode": "reload-on-reveal",
+    "summary": {
+      "runId": "reveal-03-reload-on-reveal-20261113T150559",
+      "sampleN": 2,
+      "spanMs": 52,
+      "routeChangeAtMs": 260,
+      "badgeAtMs": null,
+      "skeletonFirstAtMs": null,
+      "skeletonViewportFirstAtMs": null,
+      "compFirstAtMs": {
+        "price": null,
+        "brief": null,
+        "team1": null,
+        "team2": null,
+        "team3": null,
+        "recovery": null,
+        "conclusion": null
+      },
+      "allCompAtMs": null,
+      "hardDelay": {
+        "startMs": null,
+        "endMs": null,
+        "durMs": 0,
+        "samples": 0
+      },
+      "residualAfterAllComp": null,
+      "lastState": {
+        "p": "/deepscan",
+        "f": {
+          "badge": false,
+          "ready": false,
+          "price": false,
+          "brief": false,
+          "team1": false,
+          "team2": false,
+          "team3": false,
+          "recovery": false,
+          "conclusion": false,
+          "rerun": false,
+          "wait": false,
+          "empty": true,
+          "loading": false
+        },
+        "skP": 0,
+        "skV": 0
+      },
+      "verdict": {
+        "verdict": "PASS",
+        "fails": [],
+        "notes": []
+      },
+      "occlusion": []
+    }
+  }
+]

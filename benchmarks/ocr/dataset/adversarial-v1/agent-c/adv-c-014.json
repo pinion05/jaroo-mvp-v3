@@ -1,0 +1,184 @@
+{
+ "id": "adv-c-014",
+ "broker": "kiwoom",
+ "app": "키움증권",
+ "screen": "보유종목",
+ "image": "adv-c-014.jpg",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "2열 카드 그리드 9장; 리본 2·배지 2; 거래량 큰 숫자 9장; 상단 프로모션 배너(신규 고객 이벤트·수수료 0원  최대 500만원); 라이트; 라벨 pixel11/본문 bold·숫자 serifbold; 세미그레이 광택+대각선 글레어; 워터마크 '키움증권'; JPEG q44+블러 0.55; 수익률 표기 mix·소수 2자리; 자동맞춤 배율 1.00",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "cards",
+  "light",
+  "rate-mix",
+  "glare",
+  "card-grid",
+  "ragged-rows",
+  "ribbon-badge",
+  "watermark",
+  "promo-banner",
+  "banner-big-number",
+  "jpeg",
+  "blur",
+  "volume-trap",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "오킨스전자",
+   "quantity": "5",
+   "profitRate": "-19.63",
+   "code": "080580",
+   "averagePrice": "3105",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,500",
+     "913,940"
+    ],
+    "averagePrice": [
+     "2,500"
+    ]
+   }
+  },
+  {
+   "name": "엔젠바이오",
+   "quantity": "238",
+   "profitRate": "+50.84",
+   "code": "354200",
+   "averagePrice": "20256",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "30,550",
+     "2,663,852"
+    ],
+    "averagePrice": [
+     "30,550"
+    ]
+   }
+  },
+  {
+   "name": "스맥",
+   "quantity": "29",
+   "profitRate": "-14.64",
+   "code": "099440",
+   "averagePrice": "74734",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "63,790",
+     "4,472,685"
+    ],
+    "averagePrice": [
+     "63,790"
+    ]
+   }
+  },
+  {
+   "name": "머큐리",
+   "quantity": "2",
+   "profitRate": "-16.63",
+   "code": "100590",
+   "averagePrice": "22283",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "18,580",
+     "9,746,896"
+    ],
+    "averagePrice": [
+     "18,580"
+    ]
+   }
+  },
+  {
+   "name": "에스텍파마",
+   "quantity": "346",
+   "profitRate": "+48.40",
+   "code": "041910",
+   "averagePrice": "38598",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "57,280",
+     "121,212"
+    ],
+    "averagePrice": [
+     "57,280"
+    ]
+   }
+  },
+  {
+   "name": "갤럭시아에스엠",
+   "quantity": "314",
+   "profitRate": "+63.71",
+   "code": "011420",
+   "averagePrice": "17621",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "28,850",
+     "9,316,718"
+    ],
+    "averagePrice": [
+     "28,850"
+    ]
+   }
+  },
+  {
+   "name": "프럼파스트",
+   "quantity": "3",
+   "profitRate": "+42.25",
+   "code": "035200",
+   "averagePrice": "4198",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,970",
+     "7,417,196"
+    ],
+    "averagePrice": [
+     "5,970"
+    ]
+   }
+  },
+  {
+   "name": "피엔티",
+   "quantity": "3",
+   "profitRate": "+27.61",
+   "code": "137400",
+   "averagePrice": "28108",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "35,870",
+     "3,934,784"
+    ],
+    "averagePrice": [
+     "35,870"
+    ]
+   }
+  },
+  {
+   "name": "한온시스템",
+   "quantity": "47",
+   "profitRate": "+61.29",
+   "code": "018880",
+   "averagePrice": "56927",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "91,820",
+     "925,740"
+    ],
+    "averagePrice": [
+     "91,820"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1945 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-22T16:04:52.611Z",
+  "sampleCount": 100,
+  "brokers": [
+    {
+      "id": "kiwoom",
+      "name": "키움증권",
+      "samples": 10,
+      "rows": 115
+    },
+    {
+      "id": "samsung",
+      "name": "삼성증권",
+      "samples": 10,
+      "rows": 109
+    },
+    {
+      "id": "miraeasset",
+      "name": "미래에셋증권",
+      "samples": 9,
+      "rows": 102
+    },
+    {
+      "id": "nh",
+      "name": "NH투자증권",
+      "samples": 10,
+      "rows": 118
+    },
+    {
+      "id": "toss",
+      "name": "토스증권",
+      "samples": 8,
+      "rows": 84
+    },
+    {
+      "id": "shinhan",
+      "name": "신한투자증권",
+      "samples": 10,
+      "rows": 132
+    },
+    {
+      "id": "kb",
+      "name": "KB증권",
+      "samples": 8,
+      "rows": 97
+    },
+    {
+      "id": "hantu",
+      "name": "한국투자증권",
+      "samples": 7,
+      "rows": 68
+    },
+    {
+      "id": "hanwha",
+      "name": "한화투자증권",
+      "samples": 5,
+      "rows": 50
+    },
+    {
+      "id": "db",
+      "name": "DB금융투자",
+      "samples": 6,
+      "rows": 67
+    },
+    {
+      "id": "kakaopay",
+      "name": "카카오페이증권",
+      "samples": 6,
+      "rows": 45
+    },
+    {
+      "id": "ebest",
+      "name": "이베스트투자증권",
+      "samples": 6,
+      "rows": 77
+    },
+    {
+      "id": "other",
+      "name": "기타",
+      "samples": 5,
+      "rows": 78
+    }
+  ],
+  "samples": [
+    {
+      "id": "adv-a-001",
+      "broker": "kiwoom",
+      "truth": "agent-a/adv-a-001.json",
+      "image": "agent-a/adv-a-001.png",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "table",
+        "amount-trap"
+      ]
+    },
+    {
+      "id": "adv-a-002",
+      "broker": "samsung",
+      "truth": "agent-a/adv-a-002.json",
+      "image": "agent-a/adv-a-002.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "paren",
+        "amount-trap"
+      ]
+    },
+    {
+      "id": "adv-a-003",
+      "broker": "miraeasset",
+      "truth": "agent-a/adv-a-003.json",
+      "image": "agent-a/adv-a-003.png",
+      "synthetic": true,
+      "rows": 11,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "paren",
+        "amount-trap"
+      ]
+    },
+    {
+      "id": "adv-a-004",
+      "broker": "nh",
+      "truth": "agent-a/adv-a-004.json",
+      "image": "agent-a/adv-a-004.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_list",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-005",
+      "broker": "toss",
+      "truth": "agent-a/adv-a-005.json",
+      "image": "agent-a/adv-a-005.png",
+      "synthetic": true,
+      "rows": 12,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "table",
+        "amount-trap"
+      ]
+    },
+    {
+      "id": "adv-a-006",
+      "broker": "shinhan",
+      "truth": "agent-a/adv-a-006.json",
+      "image": "agent-a/adv-a-006.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_list",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-007",
+      "broker": "kb",
+      "truth": "agent-a/adv-a-007.json",
+      "image": "agent-a/adv-a-007.png",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "table",
+        "amount-trap"
+      ]
+    },
+    {
+      "id": "adv-a-008",
+      "broker": "hantu",
+      "truth": "agent-a/adv-a-008.json",
+      "image": "agent-a/adv-a-008.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_list",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-009",
+      "broker": "hanwha",
+      "truth": "agent-a/adv-a-009.json",
+      "image": "agent-a/adv-a-009.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_list",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-010",
+      "broker": "db",
+      "truth": "agent-a/adv-a-010.json",
+      "image": "agent-a/adv-a-010.png",
+      "synthetic": true,
+      "rows": 12,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "table",
+        "amount-trap"
+      ]
+    },
+    {
+      "id": "adv-a-011",
+      "broker": "kakaopay",
+      "truth": "agent-a/adv-a-011.json",
+      "image": "agent-a/adv-a-011.png",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_list",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-012",
+      "broker": "ebest",
+      "truth": "agent-a/adv-a-012.json",
+      "image": "agent-a/adv-a-012.png",
+      "synthetic": true,
+      "rows": 12,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "table",
+        "amount-trap"
+      ]
+    },
+    {
+      "id": "adv-a-013",
+      "broker": "other",
+      "truth": "agent-a/adv-a-013.json",
+      "image": "agent-a/adv-a-013.png",
+      "synthetic": true,
+      "rows": 12,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "table",
+        "amount-trap"
+      ]
+    },
+    {
+      "id": "adv-a-014",
+      "broker": "kiwoom",
+      "truth": "agent-a/adv-a-014.json",
+      "image": "agent-a/adv-a-014.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_mixed",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-015",
+      "broker": "samsung",
+      "truth": "agent-a/adv-a-015.json",
+      "image": "agent-a/adv-a-015.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_list",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-016",
+      "broker": "miraeasset",
+      "truth": "agent-a/adv-a-016.json",
+      "image": "agent-a/adv-a-016.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_mixed",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-017",
+      "broker": "nh",
+      "truth": "agent-a/adv-a-017.json",
+      "image": "agent-a/adv-a-017.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_list",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-018",
+      "broker": "toss",
+      "truth": "agent-a/adv-a-018.json",
+      "image": "agent-a/adv-a-018.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_list",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-a-019",
+      "broker": "shinhan",
+      "truth": "agent-a/adv-a-019.json",
+      "image": "agent-a/adv-a-019.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "paren",
+        "amount-trap"
+      ]
+    },
+    {
+      "id": "adv-a-020",
+      "broker": "kb",
+      "truth": "agent-a/adv-a-020.json",
+      "image": "agent-a/adv-a-020.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "adversarial-v1",
+        "agent-a",
+        "volume_mixed",
+        "volume-trap"
+      ]
+    },
+    {
+      "id": "adv-b-001",
+      "broker": "miraeasset",
+      "truth": "agent-b/adv-b-001.json",
+      "image": "agent-b/adv-b-001.png",
+      "synthetic": true,
+      "rows": 18,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "sections",
+        "subtotals",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-mixed",
+        "rows-18"
+      ]
+    },
+    {
+      "id": "adv-b-002",
+      "broker": "shinhan",
+      "truth": "agent-b/adv-b-002.json",
+      "image": "agent-b/adv-b-002.png",
+      "synthetic": true,
+      "rows": 20,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "repeat-header",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-signed",
+        "rows-20"
+      ]
+    },
+    {
+      "id": "adv-b-003",
+      "broker": "kiwoom",
+      "truth": "agent-b/adv-b-003.json",
+      "image": "agent-b/adv-b-003.png",
+      "synthetic": true,
+      "rows": 22,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "header-offscreen",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-arrow",
+        "rows-22"
+      ]
+    },
+    {
+      "id": "adv-b-004",
+      "broker": "toss",
+      "truth": "agent-b/adv-b-004.json",
+      "image": "agent-b/adv-b-004.png",
+      "synthetic": true,
+      "rows": 28,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "two-line",
+        "zebra",
+        "dark",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-color",
+        "rows-28"
+      ]
+    },
+    {
+      "id": "adv-b-005",
+      "broker": "kb",
+      "truth": "agent-b/adv-b-005.json",
+      "image": "agent-b/adv-b-005.png",
+      "synthetic": true,
+      "rows": 17,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "header-offscreen",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-arrow",
+        "rows-17"
+      ]
+    },
+    {
+      "id": "adv-b-006",
+      "broker": "samsung",
+      "truth": "agent-b/adv-b-006.json",
+      "image": "agent-b/adv-b-006.png",
+      "synthetic": true,
+      "rows": 21,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "repeat-header",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-paren",
+        "rows-21"
+      ]
+    },
+    {
+      "id": "adv-b-007",
+      "broker": "shinhan",
+      "truth": "agent-b/adv-b-007.json",
+      "image": "agent-b/adv-b-007.png",
+      "synthetic": true,
+      "rows": 24,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "two-line",
+        "zebra",
+        "low-res-720",
+        "rate-mixed",
+        "rows-24"
+      ]
+    },
+    {
+      "id": "adv-b-008",
+      "broker": "hantu",
+      "truth": "agent-b/adv-b-008.json",
+      "image": "agent-b/adv-b-008.png",
+      "synthetic": true,
+      "rows": 16,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "sections",
+        "subtotals",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-signed",
+        "rows-16"
+      ]
+    },
+    {
+      "id": "adv-b-009",
+      "broker": "nh",
+      "truth": "agent-b/adv-b-009.json",
+      "image": "agent-b/adv-b-009.png",
+      "synthetic": true,
+      "rows": 30,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "dark",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-color",
+        "rows-30"
+      ]
+    },
+    {
+      "id": "adv-b-010",
+      "broker": "miraeasset",
+      "truth": "agent-b/adv-b-010.json",
+      "image": "agent-b/adv-b-010.png",
+      "synthetic": true,
+      "rows": 24,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "two-line",
+        "zebra",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-arrow",
+        "rows-24"
+      ]
+    },
+    {
+      "id": "adv-b-011",
+      "broker": "kakaopay",
+      "truth": "agent-b/adv-b-011.json",
+      "image": "agent-b/adv-b-011.png",
+      "synthetic": true,
+      "rows": 18,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "repeat-header",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-mixed",
+        "rows-18"
+      ]
+    },
+    {
+      "id": "adv-b-012",
+      "broker": "db",
+      "truth": "agent-b/adv-b-012.json",
+      "image": "agent-b/adv-b-012.png",
+      "synthetic": true,
+      "rows": 19,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "header-offscreen",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-paren",
+        "rows-19"
+      ]
+    },
+    {
+      "id": "adv-b-013",
+      "broker": "hanwha",
+      "truth": "agent-b/adv-b-013.json",
+      "image": "agent-b/adv-b-013.png",
+      "synthetic": true,
+      "rows": 20,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "low-res-900",
+        "sections",
+        "subtotals",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-signed",
+        "rows-20"
+      ]
+    },
+    {
+      "id": "adv-b-014",
+      "broker": "kiwoom",
+      "truth": "agent-b/adv-b-014.json",
+      "image": "agent-b/adv-b-014.png",
+      "synthetic": true,
+      "rows": 22,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "two-line",
+        "zebra",
+        "low-res-720",
+        "rate-color",
+        "rows-22"
+      ]
+    },
+    {
+      "id": "adv-b-015",
+      "broker": "samsung",
+      "truth": "agent-b/adv-b-015.json",
+      "image": "agent-b/adv-b-015.png",
+      "synthetic": true,
+      "rows": 21,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "two-line",
+        "zebra",
+        "low-res-900",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-mixed",
+        "rows-21"
+      ]
+    },
+    {
+      "id": "adv-b-016",
+      "broker": "kb",
+      "truth": "agent-b/adv-b-016.json",
+      "image": "agent-b/adv-b-016.png",
+      "synthetic": true,
+      "rows": 24,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "dark",
+        "repeat-header",
+        "code-visible",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-arrow",
+        "rows-24"
+      ]
+    },
+    {
+      "id": "adv-b-017",
+      "broker": "ebest",
+      "truth": "agent-b/adv-b-017.json",
+      "image": "agent-b/adv-b-017.png",
+      "synthetic": true,
+      "rows": 26,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "table",
+        "zebra",
+        "sections",
+        "subtotals",
+        "code-visible",
+        "rate-paren",
+        "rows-26"
+      ]
+    },
+    {
+      "id": "adv-b-018",
+      "broker": "nh",
+      "truth": "agent-b/adv-b-018.json",
+      "image": "agent-b/adv-b-018.png",
+      "synthetic": true,
+      "rows": 20,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "two-line",
+        "zebra",
+        "code-visible",
+        "rate-color",
+        "rows-20"
+      ]
+    },
+    {
+      "id": "adv-b-019",
+      "broker": "other",
+      "truth": "agent-b/adv-b-019.json",
+      "image": "agent-b/adv-b-019.png",
+      "synthetic": true,
+      "rows": 22,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "two-line",
+        "zebra",
+        "dark",
+        "low-res-720",
+        "distractor-numbers",
+        "volume-trap",
+        "rate-signed",
+        "rows-22"
+      ]
+    },
+    {
+      "id": "adv-b-020",
+      "broker": "other",
+      "truth": "agent-b/adv-b-020.json",
+      "image": "agent-b/adv-b-020.png",
+      "synthetic": true,
+      "rows": 22,
+      "tags": [
+        "dense",
+        "low-contrast",
+        "two-line",
+        "zebra",
+        "low-res-900",
+        "sections",
+        "subtotals",
+        "code-visible",
+        "rate-mixed",
+        "rows-22"
+      ]
+    },
+    {
+      "id": "adv-c-001",
+      "broker": "kiwoom",
+      "truth": "agent-c/adv-c-001.json",
+      "image": "agent-c/adv-c-001.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "light",
+        "rate-mix",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "watermark",
+        "rotated-whole",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-002",
+      "broker": "samsung",
+      "truth": "agent-c/adv-c-002.json",
+      "image": "agent-c/adv-c-002.jpg",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "table",
+        "light_cool",
+        "rate-paren",
+        "glare",
+        "summary3",
+        "summary3-table",
+        "ragged-rows",
+        "watermark",
+        "jpeg",
+        "blur",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-003",
+      "broker": "miraeasset",
+      "truth": "agent-c/adv-c-003.json",
+      "image": "agent-c/adv-c-003.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "light",
+        "rate-arrow",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "promo-banner",
+        "banner-big-number",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-004",
+      "broker": "nh",
+      "truth": "agent-c/adv-c-004.json",
+      "image": "agent-c/adv-c-004.jpg",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "dark",
+        "rate-color",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "watermark",
+        "jpeg",
+        "blur",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-005",
+      "broker": "toss",
+      "truth": "agent-c/adv-c-005.json",
+      "image": "agent-c/adv-c-005.png",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "pastel",
+        "rate-arrow",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "watermark",
+        "pastel-thin",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-006",
+      "broker": "shinhan",
+      "truth": "agent-c/adv-c-006.json",
+      "image": "agent-c/adv-c-006.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "light",
+        "rate-mix",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "summary3",
+        "ribbon-badge",
+        "watermark",
+        "promo-banner",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-007",
+      "broker": "hantu",
+      "truth": "agent-c/adv-c-007.json",
+      "image": "agent-c/adv-c-007.jpg",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "table",
+        "dark",
+        "rate-signed",
+        "glare",
+        "summary3",
+        "summary3-table",
+        "ragged-rows",
+        "watermark",
+        "jpeg",
+        "blur",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-008",
+      "broker": "kb",
+      "truth": "agent-c/adv-c-008.json",
+      "image": "agent-c/adv-c-008.png",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "light",
+        "rate-paren",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-009",
+      "broker": "hanwha",
+      "truth": "agent-c/adv-c-009.json",
+      "image": "agent-c/adv-c-009.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "list",
+        "light",
+        "rate-mix",
+        "glare",
+        "summary3",
+        "summary3-list",
+        "ragged-rows",
+        "ribbon-badge",
+        "watermark",
+        "promo-banner",
+        "rotated-whole",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-010",
+      "broker": "db",
+      "truth": "agent-c/adv-c-010.json",
+      "image": "agent-c/adv-c-010.png",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "table",
+        "pastel",
+        "rate-paren",
+        "glare",
+        "summary3",
+        "summary3-table",
+        "ragged-rows",
+        "rotated-partial",
+        "volume-trap",
+        "pastel-thin",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-011",
+      "broker": "kakaopay",
+      "truth": "agent-c/adv-c-011.json",
+      "image": "agent-c/adv-c-011.jpg",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "dark",
+        "rate-arrow",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "watermark",
+        "promo-banner",
+        "banner-big-number",
+        "jpeg",
+        "blur",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-012",
+      "broker": "ebest",
+      "truth": "agent-c/adv-c-012.json",
+      "image": "agent-c/adv-c-012.jpg",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "table",
+        "light",
+        "rate-mix",
+        "glare",
+        "summary3",
+        "summary3-table",
+        "ragged-rows",
+        "watermark",
+        "jpeg",
+        "blur",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-013",
+      "broker": "other",
+      "truth": "agent-c/adv-c-013.json",
+      "image": "agent-c/adv-c-013.png",
+      "synthetic": true,
+      "rows": 12,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "pastel",
+        "rate-mix",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "promo-banner",
+        "banner-big-number",
+        "pastel-thin",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-014",
+      "broker": "kiwoom",
+      "truth": "agent-c/adv-c-014.json",
+      "image": "agent-c/adv-c-014.jpg",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "light",
+        "rate-mix",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "watermark",
+        "promo-banner",
+        "banner-big-number",
+        "jpeg",
+        "blur",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-015",
+      "broker": "samsung",
+      "truth": "agent-c/adv-c-015.json",
+      "image": "agent-c/adv-c-015.png",
+      "synthetic": true,
+      "rows": 5,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "table",
+        "light_cool",
+        "rate-paren",
+        "glare",
+        "summary3",
+        "summary3-table",
+        "ragged-rows",
+        "watermark",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-016",
+      "broker": "miraeasset",
+      "truth": "agent-c/adv-c-016.json",
+      "image": "agent-c/adv-c-016.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "dark",
+        "rate-arrow",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "watermark",
+        "promo-banner",
+        "banner-big-number",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-017",
+      "broker": "nh",
+      "truth": "agent-c/adv-c-017.json",
+      "image": "agent-c/adv-c-017.jpg",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "list",
+        "light",
+        "rate-mix",
+        "glare",
+        "summary3",
+        "summary3-list",
+        "ragged-rows",
+        "ribbon-badge",
+        "watermark",
+        "jpeg",
+        "blur",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-018",
+      "broker": "toss",
+      "truth": "agent-c/adv-c-018.json",
+      "image": "agent-c/adv-c-018.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "cards",
+        "pastel",
+        "rate-signed",
+        "glare",
+        "card-grid",
+        "ragged-rows",
+        "ribbon-badge",
+        "watermark",
+        "pastel-thin",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-019",
+      "broker": "shinhan",
+      "truth": "agent-c/adv-c-019.json",
+      "image": "agent-c/adv-c-019.png",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "table",
+        "light",
+        "rate-signed",
+        "glare",
+        "summary3",
+        "summary3-table",
+        "ragged-rows",
+        "promo-banner",
+        "rotated-whole",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-c-020",
+      "broker": "hantu",
+      "truth": "agent-c/adv-c-020.json",
+      "image": "agent-c/adv-c-020.jpg",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial",
+        "agent-c",
+        "layout-destruction",
+        "table",
+        "dark",
+        "rate-paren",
+        "glare",
+        "summary3",
+        "summary3-table",
+        "ragged-rows",
+        "watermark",
+        "jpeg",
+        "blur",
+        "rotated-partial",
+        "volume-trap",
+        "distractors"
+      ]
+    },
+    {
+      "id": "adv-d-001",
+      "broker": "kiwoom",
+      "truth": "agent-d/adv-d-001.json",
+      "image": "agent-d/adv-d-001.png",
+      "synthetic": true,
+      "rows": 12,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-tri",
+        "table",
+        "rows-12",
+        "1080x2340"
+      ]
+    },
+    {
+      "id": "adv-d-002",
+      "broker": "samsung",
+      "truth": "agent-d/adv-d-002.json",
+      "image": "agent-d/adv-d-002.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-paren",
+        "inline",
+        "rows-9",
+        "1170x2532",
+        "etf-etn",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-003",
+      "broker": "miraeasset",
+      "truth": "agent-d/adv-d-003.json",
+      "image": "agent-d/adv-d-003.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-plus",
+        "table",
+        "rows-8",
+        "1080x2400",
+        "us-stock",
+        "usd",
+        "en-or-mixed-header"
+      ]
+    },
+    {
+      "id": "adv-d-004",
+      "broker": "nh",
+      "truth": "agent-d/adv-d-004.json",
+      "image": "agent-d/adv-d-004.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-color",
+        "cards",
+        "rows-7",
+        "900x2000",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-005",
+      "broker": "toss",
+      "truth": "agent-d/adv-d-005.json",
+      "image": "agent-d/adv-d-005.png",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-tri",
+        "inline",
+        "rows-6",
+        "1080x2340",
+        "etf-etn",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-006",
+      "broker": "shinhan",
+      "truth": "agent-d/adv-d-006.json",
+      "image": "agent-d/adv-d-006.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-color",
+        "table",
+        "rows-7",
+        "720x1600"
+      ]
+    },
+    {
+      "id": "adv-d-007",
+      "broker": "kb",
+      "truth": "agent-d/adv-d-007.json",
+      "image": "agent-d/adv-d-007.png",
+      "synthetic": true,
+      "rows": 15,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-grayzero",
+        "table",
+        "rows-15",
+        "1080x2400",
+        "us-stock",
+        "mixed-currency",
+        "en-or-mixed-header"
+      ]
+    },
+    {
+      "id": "adv-d-008",
+      "broker": "hantu",
+      "truth": "agent-d/adv-d-008.json",
+      "image": "agent-d/adv-d-008.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-paren",
+        "table",
+        "rows-10",
+        "1080x2340",
+        "us-stock",
+        "usd",
+        "en-or-mixed-header"
+      ]
+    },
+    {
+      "id": "adv-d-009",
+      "broker": "hanwha",
+      "truth": "agent-d/adv-d-009.json",
+      "image": "agent-d/adv-d-009.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-spaced",
+        "inline",
+        "rows-8",
+        "900x2000",
+        "etf-etn",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-010",
+      "broker": "db",
+      "truth": "agent-d/adv-d-010.json",
+      "image": "agent-d/adv-d-010.png",
+      "synthetic": true,
+      "rows": 11,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-tri",
+        "volume",
+        "rows-11",
+        "1080x2400",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-011",
+      "broker": "kakaopay",
+      "truth": "agent-d/adv-d-011.json",
+      "image": "agent-d/adv-d-011.png",
+      "synthetic": true,
+      "rows": 6,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-color",
+        "inline",
+        "rows-6",
+        "720x1600",
+        "us-stock",
+        "usd",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-012",
+      "broker": "ebest",
+      "truth": "agent-d/adv-d-012.json",
+      "image": "agent-d/adv-d-012.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-plus",
+        "table",
+        "rows-9",
+        "1080x2340",
+        "us-stock",
+        "mixed-currency",
+        "en-or-mixed-header"
+      ]
+    },
+    {
+      "id": "adv-d-013",
+      "broker": "other",
+      "truth": "agent-d/adv-d-013.json",
+      "image": "agent-d/adv-d-013.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-paren",
+        "table",
+        "rows-10",
+        "1170x2532",
+        "etf-etn"
+      ]
+    },
+    {
+      "id": "adv-d-014",
+      "broker": "kiwoom",
+      "truth": "agent-d/adv-d-014.json",
+      "image": "agent-d/adv-d-014.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-grayzero",
+        "volume",
+        "rows-8",
+        "900x2000",
+        "us-stock",
+        "usd",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-015",
+      "broker": "samsung",
+      "truth": "agent-d/adv-d-015.json",
+      "image": "agent-d/adv-d-015.png",
+      "synthetic": true,
+      "rows": 12,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-spaced",
+        "table",
+        "rows-12",
+        "1080x2340"
+      ]
+    },
+    {
+      "id": "adv-d-016",
+      "broker": "miraeasset",
+      "truth": "agent-d/adv-d-016.json",
+      "image": "agent-d/adv-d-016.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-tri",
+        "inline",
+        "rows-7",
+        "1080x2400",
+        "us-stock",
+        "usd",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-017",
+      "broker": "nh",
+      "truth": "agent-d/adv-d-017.json",
+      "image": "agent-d/adv-d-017.png",
+      "synthetic": true,
+      "rows": 13,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-grayzero",
+        "table",
+        "rows-13",
+        "1170x2532",
+        "en-or-mixed-header"
+      ]
+    },
+    {
+      "id": "adv-d-018",
+      "broker": "toss",
+      "truth": "agent-d/adv-d-018.json",
+      "image": "agent-d/adv-d-018.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-spaced",
+        "inline",
+        "rows-8",
+        "900x2000",
+        "us-stock",
+        "mixed-currency",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-019",
+      "broker": "shinhan",
+      "truth": "agent-d/adv-d-019.json",
+      "image": "agent-d/adv-d-019.png",
+      "synthetic": true,
+      "rows": 5,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-tri",
+        "inline",
+        "rows-5",
+        "720x1600",
+        "etf-etn",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-d-020",
+      "broker": "kb",
+      "truth": "agent-d/adv-d-020.json",
+      "image": "agent-d/adv-d-020.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "adversarial-v1",
+        "agent-d",
+        "label-matrix",
+        "rate-grayzero",
+        "cards",
+        "rows-10",
+        "1080x2340",
+        "us-stock",
+        "usd",
+        "inline-label"
+      ]
+    },
+    {
+      "id": "adv-e-001",
+      "broker": "kiwoom",
+      "truth": "agent-e/adv-e-001.json",
+      "image": "agent-e/adv-e-001.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "app-mock",
+        "kiwoom",
+        "volume-trap",
+        "color-only-rate",
+        "two-line"
+      ]
+    },
+    {
+      "id": "adv-e-002",
+      "broker": "samsung",
+      "truth": "agent-e/adv-e-002.json",
+      "image": "agent-e/adv-e-002.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "app-mock",
+        "samsung",
+        "paren-pnl",
+        "color-only-in-paren",
+        "label-synonym",
+        "table"
+      ]
+    },
+    {
+      "id": "adv-e-003",
+      "broker": "miraeasset",
+      "truth": "agent-e/adv-e-003.json",
+      "image": "agent-e/adv-e-003.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "app-mock",
+        "miraeasset",
+        "us-stocks",
+        "label-synonym",
+        "eval-amount-decoy",
+        "table"
+      ]
+    },
+    {
+      "id": "adv-e-004",
+      "broker": "nh",
+      "truth": "agent-e/adv-e-004.json",
+      "image": "agent-e/adv-e-004.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "app-mock",
+        "nh",
+        "color-only-rate",
+        "eval-amount-decoy",
+        "label-synonym",
+        "two-line"
+      ]
+    },
+    {
+      "id": "adv-e-005",
+      "broker": "toss",
+      "truth": "agent-e/adv-e-005.json",
+      "image": "agent-e/adv-e-005.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "app-mock",
+        "toss",
+        "big-bold-name",
+        "trade-value-decoy",
+        "label-synonym",
+        "one-line-meta"
+      ]
+    },
+    {
+      "id": "adv-e-006",
+      "broker": "shinhan",
+      "truth": "agent-e/adv-e-006.json",
+      "image": "agent-e/adv-e-006.png",
+      "synthetic": true,
+      "rows": 16,
+      "tags": [
+        "app-mock",
+        "shinhan",
+        "dense",
+        "volume-trap",
+        "color-only-rate",
+        "two-line"
+      ]
+    },
+    {
+      "id": "adv-e-007",
+      "broker": "kb",
+      "truth": "agent-e/adv-e-007.json",
+      "image": "agent-e/adv-e-007.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "app-mock",
+        "kb",
+        "shuffled-columns",
+        "purchase-amount-decoy",
+        "label-synonym",
+        "table"
+      ]
+    },
+    {
+      "id": "adv-e-008",
+      "broker": "hantu",
+      "truth": "agent-e/adv-e-008.json",
+      "image": "agent-e/adv-e-008.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "app-mock",
+        "hantu",
+        "table",
+        "eval-amount-decoy",
+        "color-only-rate",
+        "label-synonym"
+      ]
+    },
+    {
+      "id": "adv-e-009",
+      "broker": "hanwha",
+      "truth": "agent-e/adv-e-009.json",
+      "image": "agent-e/adv-e-009.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "app-mock",
+        "hanwha",
+        "card-list",
+        "eval-amount-decoy",
+        "label-synonym"
+      ]
+    },
+    {
+      "id": "adv-e-010",
+      "broker": "db",
+      "truth": "agent-e/adv-e-010.json",
+      "image": "agent-e/adv-e-010.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "app-mock",
+        "db",
+        "color-only-rate",
+        "current-price-decoy",
+        "label-synonym",
+        "two-line"
+      ]
+    },
+    {
+      "id": "adv-e-011",
+      "broker": "kakaopay",
+      "truth": "agent-e/adv-e-011.json",
+      "image": "agent-e/adv-e-011.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "app-mock",
+        "kakaopay",
+        "simple-list",
+        "eval-amount-decoy",
+        "label-synonym"
+      ]
+    },
+    {
+      "id": "adv-e-012",
+      "broker": "ebest",
+      "truth": "agent-e/adv-e-012.json",
+      "image": "agent-e/adv-e-012.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "app-mock",
+        "ebest",
+        "table",
+        "trade-value-decoy",
+        "color-only-rate",
+        "label-synonym"
+      ]
+    },
+    {
+      "id": "adv-e-013",
+      "broker": "kakaopay",
+      "truth": "agent-e/adv-e-013.json",
+      "image": "agent-e/adv-e-013.png",
+      "synthetic": true,
+      "rows": 2,
+      "tags": [
+        "extreme",
+        "promo-banner",
+        "only-2-rows",
+        "color-only-rate",
+        "eval-amount-decoy"
+      ]
+    },
+    {
+      "id": "adv-e-014",
+      "broker": "shinhan",
+      "truth": "agent-e/adv-e-014.json",
+      "image": "agent-e/adv-e-014.png",
+      "synthetic": true,
+      "rows": 29,
+      "tags": [
+        "extreme",
+        "ultra-dense",
+        "29-rows",
+        "volume-trap",
+        "color-only-rate"
+      ]
+    },
+    {
+      "id": "adv-e-015",
+      "broker": "nh",
+      "truth": "agent-e/adv-e-015.json",
+      "image": "agent-e/adv-e-015.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "extreme",
+        "zero-rate-gray",
+        "qty-1-or-2",
+        "big-summary",
+        "color-only-rate",
+        "current-price-decoy"
+      ]
+    },
+    {
+      "id": "adv-e-016",
+      "broker": "samsung",
+      "truth": "agent-e/adv-e-016.json",
+      "image": "agent-e/adv-e-016.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "extreme",
+        "big-numbers",
+        "paren-pnl",
+        "current-price-decoy",
+        "table"
+      ]
+    },
+    {
+      "id": "adv-e-017",
+      "broker": "ebest",
+      "truth": "agent-e/adv-e-017.json",
+      "image": "agent-e/adv-e-017.png",
+      "synthetic": true,
+      "rows": 11,
+      "tags": [
+        "extreme",
+        "special-names",
+        "spac",
+        "reit",
+        "inverse-etf",
+        "etn",
+        "color-only-rate",
+        "eval-amount-decoy"
+      ]
+    },
+    {
+      "id": "adv-e-018",
+      "broker": "kiwoom",
+      "truth": "agent-e/adv-e-018.json",
+      "image": "agent-e/adv-e-018.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "extreme",
+        "scrolled",
+        "first-row-under-status-bar",
+        "volume-trap",
+        "color-only-rate"
+      ]
+    },
+    {
+      "id": "adv-e-019",
+      "broker": "db",
+      "truth": "agent-e/adv-e-019.json",
+      "image": "agent-e/adv-e-019.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "extreme",
+        "zero-margin",
+        "right-edge-numbers",
+        "scrollbar",
+        "trade-value-decoy",
+        "color-only-rate",
+        "narrow-900"
+      ]
+    },
+    {
+      "id": "adv-e-020",
+      "broker": "hantu",
+      "truth": "agent-e/adv-e-020.json",
+      "image": "agent-e/adv-e-020.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "extreme",
+        "sections",
+        "domestic-overseas",
+        "section-totals",
+        "color-only-rate",
+        "eval-amount-decoy",
+        "us-stocks"
+      ]
+    }
+  ]
+}

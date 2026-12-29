@@ -1,0 +1,176 @@
+{
+ "id": "adv-c-012",
+ "broker": "ebest",
+ "rows": [
+  {
+   "name": "드림텍",
+   "quantity": "329",
+   "profitRate": "+4.79",
+   "code": "192650",
+   "averagePrice": "34843",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "640,395",
+     "36,510"
+    ],
+    "averagePrice": [
+     "36,510"
+    ]
+   }
+  },
+  {
+   "name": "모두투어",
+   "quantity": "2",
+   "profitRate": "-31.96",
+   "code": "080160",
+   "averagePrice": "8302",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,312,227",
+     "5,650"
+    ],
+    "averagePrice": [
+     "5,650"
+    ]
+   }
+  },
+  {
+   "name": "삼현",
+   "quantity": "21",
+   "profitRate": "+53.45",
+   "code": "437730",
+   "averagePrice": "12273",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,055,976",
+     "18,830"
+    ],
+    "averagePrice": [
+     "18,830"
+    ]
+   }
+  },
+  {
+   "name": "KG이니시스",
+   "quantity": "12",
+   "profitRate": "+23.65",
+   "code": "035600",
+   "averagePrice": "55698",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,798,173",
+     "68,870"
+    ],
+    "averagePrice": [
+     "68,870"
+    ]
+   }
+  },
+  {
+   "name": "카스",
+   "quantity": "179",
+   "profitRate": "+47.03",
+   "code": "016920",
+   "averagePrice": "16811",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "490,576",
+     "24,720"
+    ],
+    "averagePrice": [
+     "24,720"
+    ]
+   }
+  },
+  {
+   "name": "SCI평가정보",
+   "quantity": "1",
+   "profitRate": "+65.57",
+   "code": "036120",
+   "averagePrice": "19205",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "274,805",
+     "31,800"
+    ],
+    "averagePrice": [
+     "31,800"
+    ]
+   }
+  },
+  {
+   "name": "선익시스템",
+   "quantity": "28",
+   "profitRate": "+67.28",
+   "code": "171090",
+   "averagePrice": "40293",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,226,400",
+     "67,400"
+    ],
+    "averagePrice": [
+     "67,400"
+    ]
+   }
+  },
+  {
+   "name": "지케이파워",
+   "quantity": "1",
+   "profitRate": "-3.04",
+   "code": "054020",
+   "averagePrice": "6998",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,921,037",
+     "6,790"
+    ],
+    "averagePrice": [
+     "6,790"
+    ]
+   }
+  },
+  {
+   "name": "센추리",
+   "quantity": "16",
+   "profitRate": "-1.92",
+   "code": "006750",
+   "averagePrice": "9022",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,722,879",
+     "8,850"
+    ],
+    "averagePrice": [
+     "8,850"
+    ]
+   }
+  },
+  {
+   "name": "코웨이",
+   "quantity": "411",
+   "profitRate": "-19.44",
+   "code": "021240",
+   "averagePrice": "43970",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,471,031",
+     "35,420"
+    ],
+    "averagePrice": [
+     "35,420"
+    ]
+   }
+  }
+ ]
+}

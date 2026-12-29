@@ -1,0 +1,136 @@
+{
+ "id": "adv-d-013",
+ "broker": "other",
+ "rows": [
+  {
+   "name": "KODEX 미국S&P500배당귀족커버드콜(합성 H)",
+   "quantity": "18",
+   "profitRate": "-3.18",
+   "code": "276970",
+   "averagePrice": "54640",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,076,311"
+    ]
+   }
+  },
+  {
+   "name": "삼성 iSelect 레버리지 조선 TOP10 TR ETN",
+   "quantity": "108",
+   "profitRate": "+12.40",
+   "code": "530140",
+   "averagePrice": "23061",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,461,311"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 미국30년국채울트라선물(H)",
+   "quantity": "17",
+   "profitRate": "-15.12",
+   "code": "304660",
+   "averagePrice": "17636",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "113,172"
+    ]
+   }
+  },
+  {
+   "name": "KB 인버스 2X KOSDAQ 150 선물 ETN",
+   "quantity": "98",
+   "profitRate": "-28.82",
+   "code": "580044",
+   "averagePrice": "14397",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,505,566"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 글로벌리튬&2차전지SOLACTIVE(합성)",
+   "quantity": "6",
+   "profitRate": "+26.20",
+   "code": "394670",
+   "averagePrice": "56664",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,987,138"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 미국배당다우존스타겟커버드콜2호",
+   "quantity": "8",
+   "profitRate": "+62.04",
+   "code": "458760",
+   "averagePrice": "39177",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,469,146"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 미국테크TOP10 INDXX",
+   "quantity": "23",
+   "profitRate": "-2.16",
+   "code": "381170",
+   "averagePrice": "15482",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,903,538"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 미국테크TOP10타겟커버드콜",
+   "quantity": "35",
+   "profitRate": "-4.29",
+   "code": "474220",
+   "averagePrice": "15520",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,393,956"
+    ]
+   }
+  },
+  {
+   "name": "미래에셋-0.5X S&P500 VIX S/T선물 ETN(H)B",
+   "quantity": "28",
+   "profitRate": "+50.68",
+   "code": "520086",
+   "averagePrice": "6942",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "597,578"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 리츠부동산인프라TOP10액티브",
+   "quantity": "10",
+   "profitRate": "+15.50",
+   "code": "0086B0",
+   "averagePrice": "21078",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,942,706"
+    ]
+   }
+  }
+ ]
+}

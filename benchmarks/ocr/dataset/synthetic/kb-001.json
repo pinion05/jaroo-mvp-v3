@@ -1,0 +1,89 @@
+{
+ "id": "kb-001",
+ "broker": "kb",
+ "app": "KB모바일증권",
+ "screen": "보유종목",
+ "image": "kb-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 table: {\"summary\": true, \"row_h\": 88, \"name_size\": 32, \"cell_size\": 30, \"meta_size\": 24, \"qty_labels\": [\"수량\"], \"avg_labels\": [\"평균단가\"], \"rate_label\": \"손익률\", \"shuffle_cols\": false, \"show_code\": false, \"signed\": true, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "table"
+ ],
+ "rows": [
+  {
+   "name": "일승",
+   "quantity": "151",
+   "profitRate": "+56.79",
+   "code": "333430",
+   "averagePrice": "2781",
+   "codeVisible": false
+  },
+  {
+   "name": "미래에셋주식혼합형일호펀드",
+   "quantity": "2",
+   "profitRate": "+67.51",
+   "code": "047890",
+   "averagePrice": "88221",
+   "codeVisible": false
+  },
+  {
+   "name": "두산중공업",
+   "quantity": "1",
+   "profitRate": "-32.51",
+   "code": "034020",
+   "averagePrice": "3632",
+   "codeVisible": false
+  },
+  {
+   "name": "경북상호신용금고",
+   "quantity": "23",
+   "profitRate": "+3.60",
+   "code": "008050",
+   "averagePrice": "2569",
+   "codeVisible": false
+  },
+  {
+   "name": "옵티시스",
+   "quantity": "2",
+   "profitRate": "+53.91",
+   "code": "109080",
+   "averagePrice": "32232",
+   "codeVisible": false
+  },
+  {
+   "name": "테스",
+   "quantity": "62",
+   "profitRate": "+71.58",
+   "code": "095610",
+   "averagePrice": "2769",
+   "codeVisible": false
+  },
+  {
+   "name": "이스트아시아홀딩스",
+   "quantity": "1",
+   "profitRate": "-26.42",
+   "code": "900110",
+   "averagePrice": "1613",
+   "codeVisible": false
+  },
+  {
+   "name": "아시아퍼시픽3호선박투자회사",
+   "quantity": "17",
+   "profitRate": "-17.26",
+   "code": "081200",
+   "averagePrice": "26708",
+   "codeVisible": false
+  },
+  {
+   "name": "금비",
+   "quantity": "3",
+   "profitRate": "+49.65",
+   "code": "008870",
+   "averagePrice": "113268",
+   "codeVisible": false
+  }
+ ]
+}

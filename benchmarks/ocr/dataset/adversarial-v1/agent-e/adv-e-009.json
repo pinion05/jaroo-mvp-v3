@@ -1,0 +1,131 @@
+{
+ "id": "adv-e-009",
+ "broker": "hanwha",
+ "app": "하이투자증권",
+ "screen": "보유종목",
+ "image": "adv-e-009.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "한화(하이투자증권)풍 오렌지 헤더 + 흰 요약카드 + 라운드 카드 8개. 카드 메타에 \"평균단가\" 동의어, 평가금액, 평가손익을 함께 배치해 평가금액·평가손익을 distractors.quantity에 기록. 수익률은 부호 있는 색상 표기, 코드 미인쇄(codeVisible=false).",
+ "tags": [
+  "app-mock",
+  "hanwha",
+  "card-list",
+  "eval-amount-decoy",
+  "label-synonym"
+ ],
+ "rows": [
+  {
+   "name": "영진코퍼레이션",
+   "quantity": "13",
+   "profitRate": "+59.39",
+   "code": "053330",
+   "averagePrice": "46165",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "956,571",
+     "+356,426"
+    ]
+   }
+  },
+  {
+   "name": "한국대아진공",
+   "quantity": "140",
+   "profitRate": "+56.78",
+   "code": "029470",
+   "averagePrice": "29671",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,512,547",
+     "+2,358,607"
+    ]
+   }
+  },
+  {
+   "name": "코닉오토메이션",
+   "quantity": "2",
+   "profitRate": "+1.07",
+   "code": "391710",
+   "averagePrice": "25429",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "51,402",
+     "+544"
+    ]
+   }
+  },
+  {
+   "name": "엔지켐생명과학",
+   "quantity": "2",
+   "profitRate": "-18.38",
+   "code": "183490",
+   "averagePrice": "37015",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "60,423",
+     "-13,607"
+    ]
+   }
+  },
+  {
+   "name": "아모센스",
+   "quantity": "252",
+   "profitRate": "+27.24",
+   "code": "357580",
+   "averagePrice": "6896",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,211,167",
+     "+473,375"
+    ]
+   }
+  },
+  {
+   "name": "제노포커스",
+   "quantity": "2",
+   "profitRate": "+61.28",
+   "code": "187420",
+   "averagePrice": "41609",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "134,214",
+     "+50,996"
+    ]
+   }
+  },
+  {
+   "name": "한글과컴퓨터",
+   "quantity": "1",
+   "profitRate": "+30.55",
+   "code": "030520",
+   "averagePrice": "2227",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,907",
+     "+680"
+    ]
+   }
+  },
+  {
+   "name": "케이엠",
+   "quantity": "1",
+   "profitRate": "-5.87",
+   "code": "083550",
+   "averagePrice": "67075",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "63,138",
+     "-3,937"
+    ]
+   }
+  }
+ ]
+}

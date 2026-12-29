@@ -1,0 +1,166 @@
+{
+ "id": "adv-b-018",
+ "broker": "nh",
+ "rows": [
+  {
+   "name": "엔시트론",
+   "code": "101400",
+   "quantity": "377주",
+   "profitRate": "-1.80",
+   "averagePrice": "4,190원",
+   "codeVisible": true
+  },
+  {
+   "name": "에버다임",
+   "code": "041440",
+   "quantity": "16주",
+   "profitRate": "+27.18",
+   "averagePrice": "28,046원",
+   "codeVisible": false
+  },
+  {
+   "name": "에스씨디",
+   "code": "042110",
+   "quantity": "11주",
+   "profitRate": "+27.95",
+   "averagePrice": "73,046원",
+   "codeVisible": false
+  },
+  {
+   "name": "인스피언",
+   "code": "465480",
+   "quantity": "211주",
+   "profitRate": "+6.85",
+   "averagePrice": "71,547원",
+   "codeVisible": true
+  },
+  {
+   "name": "코오롱글로벌",
+   "code": "003070",
+   "quantity": "607주",
+   "profitRate": "-29.20",
+   "averagePrice": "83,300원",
+   "codeVisible": false
+  },
+  {
+   "name": "사조오양",
+   "code": "006090",
+   "quantity": "4주",
+   "profitRate": "-11.31",
+   "averagePrice": "57,765원",
+   "codeVisible": false
+  },
+  {
+   "name": "아이빔테크놀로지",
+   "code": "460470",
+   "quantity": "5주",
+   "profitRate": "-12.47",
+   "averagePrice": "56,390원",
+   "codeVisible": true
+  },
+  {
+   "name": "삼기에너지솔루션즈",
+   "code": "419050",
+   "quantity": "6주",
+   "profitRate": "-24.73",
+   "averagePrice": "74,985원",
+   "codeVisible": false
+  },
+  {
+   "name": "씨에스베어링",
+   "code": "297090",
+   "quantity": "1주",
+   "profitRate": "-19.55",
+   "averagePrice": "119,705원",
+   "codeVisible": false
+  },
+  {
+   "name": "일공공일안경콘택트",
+   "code": "032030",
+   "quantity": "7주",
+   "profitRate": "-31.02",
+   "averagePrice": "62,727원",
+   "codeVisible": false
+  },
+  {
+   "name": "이화산업",
+   "code": "000760",
+   "quantity": "20주",
+   "profitRate": "-9.91",
+   "averagePrice": "6,699원",
+   "codeVisible": false
+  },
+  {
+   "name": "트레이스",
+   "code": "052290",
+   "quantity": "29주",
+   "profitRate": "+52.17",
+   "averagePrice": "58,686원",
+   "codeVisible": false
+  },
+  {
+   "name": "휴먼이노텍",
+   "code": "013630",
+   "quantity": "15주",
+   "profitRate": "-25.66",
+   "averagePrice": "34,990원",
+   "codeVisible": false
+  },
+  {
+   "name": "한국투자파트너스",
+   "code": "019560",
+   "quantity": "1주",
+   "profitRate": "-27.84",
+   "averagePrice": "4,802원",
+   "codeVisible": true
+  },
+  {
+   "name": "기린보통주",
+   "code": "006070",
+   "quantity": "62주",
+   "profitRate": "-27.75",
+   "averagePrice": "54,382원",
+   "codeVisible": false
+  },
+  {
+   "name": "동원산업",
+   "code": "006040",
+   "quantity": "178주",
+   "profitRate": "-39.77",
+   "averagePrice": "39,103원",
+   "codeVisible": false
+  },
+  {
+   "name": "사조대림",
+   "code": "003960",
+   "quantity": "274주",
+   "profitRate": "-7.99",
+   "averagePrice": "60,985원",
+   "codeVisible": true
+  },
+  {
+   "name": "평화은행",
+   "code": "022870",
+   "quantity": "268주",
+   "profitRate": "+5.74",
+   "averagePrice": "8,674원",
+   "codeVisible": true
+  },
+  {
+   "name": "KB제30호스팩",
+   "code": "486630",
+   "quantity": "16주",
+   "profitRate": "-19.15",
+   "averagePrice": "65,880원",
+   "codeVisible": false
+  },
+  {
+   "name": "무한투자",
+   "code": "034510",
+   "quantity": "22주",
+   "profitRate": "-19.74",
+   "averagePrice": "129,369원",
+   "codeVisible": true
+  }
+ ]
+}

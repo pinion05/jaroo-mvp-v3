@@ -1,0 +1,197 @@
+{
+ "id": "adv-b-014",
+ "broker": "kiwoom",
+ "app": "키움증권",
+ "screen": "투자현황",
+ "image": "adv-b-014.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-b 밀집·저가독성 테이블",
+ "notes": "테마 fog; 2줄 행; 22행; 행높이 76px(1080 기준); 종목명 24px(1080 기준); 720×1600 저해상도 렌더; rate=color(1자리); 최소 대비 3.35:1",
+ "tags": [
+  "dense",
+  "low-contrast",
+  "two-line",
+  "zebra",
+  "low-res-720",
+  "rate-color",
+  "rows-22"
+ ],
+ "rows": [
+  {
+   "name": "크루셜텍",
+   "code": "114120",
+   "quantity": "160",
+   "profitRate": "+10.9",
+   "averagePrice": "83,545원",
+   "codeVisible": false
+  },
+  {
+   "name": "신한지주",
+   "code": "055550",
+   "quantity": "9",
+   "profitRate": "+14.1",
+   "averagePrice": "138,857원",
+   "codeVisible": false
+  },
+  {
+   "name": "유진종합개발",
+   "code": "023420",
+   "quantity": "18",
+   "profitRate": "-22.2",
+   "averagePrice": "6,979원",
+   "codeVisible": false
+  },
+  {
+   "name": "세방전지",
+   "code": "004490",
+   "quantity": "1,437",
+   "profitRate": "-24.2",
+   "averagePrice": "73,753원",
+   "codeVisible": false
+  },
+  {
+   "name": "위노바",
+   "code": "039790",
+   "quantity": "311",
+   "profitRate": "+13.3",
+   "averagePrice": "89,925원",
+   "codeVisible": false
+  },
+  {
+   "name": "씨크롭",
+   "code": "016970",
+   "quantity": "311",
+   "profitRate": "+2.6",
+   "averagePrice": "4,250원",
+   "codeVisible": false
+  },
+  {
+   "name": "태화쇼핑",
+   "code": "015880",
+   "quantity": "8",
+   "profitRate": "-10.4",
+   "averagePrice": "127,966원",
+   "codeVisible": false
+  },
+  {
+   "name": "아이크래프트",
+   "code": "052460",
+   "quantity": "12",
+   "profitRate": "-13.1",
+   "averagePrice": "58,975원",
+   "codeVisible": false
+  },
+  {
+   "name": "비트맥스",
+   "code": "377030",
+   "quantity": "13",
+   "profitRate": "+14.3",
+   "averagePrice": "24,845원",
+   "codeVisible": false
+  },
+  {
+   "name": "아이에이치큐",
+   "code": "003560",
+   "quantity": "16",
+   "profitRate": "+27.4",
+   "averagePrice": "50,609원",
+   "codeVisible": false
+  },
+  {
+   "name": "셀비온",
+   "code": "308430",
+   "quantity": "13",
+   "profitRate": "-22.1",
+   "averagePrice": "1,673원",
+   "codeVisible": false
+  },
+  {
+   "name": "인팩",
+   "code": "023810",
+   "quantity": "21",
+   "profitRate": "+20.8",
+   "averagePrice": "19,589원",
+   "codeVisible": false
+  },
+  {
+   "name": "선일옵트론",
+   "code": "014250",
+   "quantity": "22",
+   "profitRate": "-1.9",
+   "averagePrice": "6,504원",
+   "codeVisible": false
+  },
+  {
+   "name": "KEC",
+   "code": "092220",
+   "quantity": "19",
+   "profitRate": "-24.8",
+   "averagePrice": "5,641원",
+   "codeVisible": false
+  },
+  {
+   "name": "리켐",
+   "code": "131100",
+   "quantity": "9",
+   "profitRate": "-15.8",
+   "averagePrice": "56,900원",
+   "codeVisible": false
+  },
+  {
+   "name": "큐라클",
+   "code": "365270",
+   "quantity": "30",
+   "profitRate": "-10.0",
+   "averagePrice": "141,540원",
+   "codeVisible": false
+  },
+  {
+   "name": "아이엠아이티",
+   "code": "038100",
+   "quantity": "13",
+   "profitRate": "-29.4",
+   "averagePrice": "17,903원",
+   "codeVisible": false
+  },
+  {
+   "name": "케이씨씨글라스",
+   "code": "344820",
+   "quantity": "157",
+   "profitRate": "-8.2",
+   "averagePrice": "53,090원",
+   "codeVisible": false
+  },
+  {
+   "name": "루트로닉",
+   "code": "085370",
+   "quantity": "10",
+   "profitRate": "+37.9",
+   "averagePrice": "1,535원",
+   "codeVisible": false
+  },
+  {
+   "name": "이오플로우",
+   "code": "294090",
+   "quantity": "3",
+   "profitRate": "-8.9",
+   "averagePrice": "51,071원",
+   "codeVisible": false
+  },
+  {
+   "name": "일승",
+   "code": "333430",
+   "quantity": "6",
+   "profitRate": "+31.1",
+   "averagePrice": "8,961원",
+   "codeVisible": false
+  },
+  {
+   "name": "유아이엘",
+   "code": "049520",
+   "quantity": "6",
+   "profitRate": "-20.6",
+   "averagePrice": "83,660원",
+   "codeVisible": false
+  }
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "id": "adv-a-003",
+ "broker": "miraeasset",
+ "app": "미래에셋증권",
+ "screen": "투자현황",
+ "image": "adv-a-003.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-a 숫자 함정(거래량·금액 미끼)",
+ "notes": "style=paren rate=color summary=True avg=shown size=1080x2340",
+ "tags": [
+  "adversarial-v1",
+  "agent-a",
+  "paren",
+  "amount-trap"
+ ],
+ "rows": [
+  {
+   "name": "삼성 코스닥 150 TR ETN",
+   "quantity": "282",
+   "profitRate": "+48.5",
+   "code": "530118",
+   "averagePrice": "7921",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+1,083,355",
+     "7,921"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 단기선진하이일드(합성 H)",
+   "quantity": "248",
+   "profitRate": "-30.4",
+   "code": "182490",
+   "averagePrice": "4164",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-313,932",
+     "4,164"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 유로스탁스50(합성 H)",
+   "quantity": "28",
+   "profitRate": "+54.4",
+   "code": "195930",
+   "averagePrice": "5659",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+86,197",
+     "5,659"
+    ]
+   }
+  },
+  {
+   "name": "소리바다",
+   "quantity": "3",
+   "profitRate": "+48.0",
+   "code": "053110",
+   "averagePrice": "22620",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+32,572",
+     "22,620"
+    ]
+   }
+  },
+  {
+   "name": "미동앤씨네마",
+   "quantity": "1",
+   "profitRate": "-4.5",
+   "code": "161570",
+   "averagePrice": "3320",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-149",
+     "3,320"
+    ]
+   }
+  },
+  {
+   "name": "NICE",
+   "quantity": "28",
+   "profitRate": "+71.1",
+   "code": "034310",
+   "averagePrice": "66885",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+1,331,546",
+     "66,885"
+    ]
+   }
+  },
+  {
+   "name": "바이오스마트",
+   "quantity": "2",
+   "profitRate": "-16.9",
+   "code": "038460",
+   "averagePrice": "7692",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-2,593",
+     "7,692"
+    ]
+   }
+  },
+  {
+   "name": "시큐어소프트",
+   "quantity": "173",
+   "profitRate": "-29.7",
+   "code": "037060",
+   "averagePrice": "6571",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-337,851",
+     "6,571"
+    ]
+   }
+  },
+  {
+   "name": "사조대림",
+   "quantity": "1",
+   "profitRate": "+9.9",
+   "code": "003960",
+   "averagePrice": "140069",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+13,838",
+     "140,069"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 미국나스닥100(H)",
+   "quantity": "15",
+   "profitRate": "+66.3",
+   "code": "449190",
+   "averagePrice": "103976",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "+1,034,197",
+     "103,976"
+    ]
+   }
+  },
+  {
+   "name": "디엔에이링크",
+   "quantity": "13",
+   "profitRate": "-10.3",
+   "code": "127120",
+   "averagePrice": "20594",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "-27,602",
+     "20,594"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-22T05:40:33.983Z",
+  "sampleCount": 15,
+  "brokers": [
+    {
+      "id": "kiwoom",
+      "name": "키움증권",
+      "samples": 2,
+      "rows": 15
+    },
+    {
+      "id": "samsung",
+      "name": "삼성증권",
+      "samples": 1,
+      "rows": 9
+    },
+    {
+      "id": "miraeasset",
+      "name": "미래에셋증권",
+      "samples": 2,
+      "rows": 18
+    },
+    {
+      "id": "nh",
+      "name": "NH투자증권",
+      "samples": 1,
+      "rows": 9
+    },
+    {
+      "id": "toss",
+      "name": "토스증권",
+      "samples": 1,
+      "rows": 8
+    },
+    {
+      "id": "shinhan",
+      "name": "신한투자증권",
+      "samples": 2,
+      "rows": 39
+    },
+    {
+      "id": "kb",
+      "name": "KB증권",
+      "samples": 1,
+      "rows": 9
+    },
+    {
+      "id": "hantu",
+      "name": "한국투자증권",
+      "samples": 1,
+      "rows": 10
+    },
+    {
+      "id": "hanwha",
+      "name": "한화투자증권",
+      "samples": 1,
+      "rows": 8
+    },
+    {
+      "id": "db",
+      "name": "DB금융투자",
+      "samples": 1,
+      "rows": 8
+    },
+    {
+      "id": "kakaopay",
+      "name": "카카오페이증권",
+      "samples": 1,
+      "rows": 7
+    },
+    {
+      "id": "ebest",
+      "name": "이베스트투자증권",
+      "samples": 1,
+      "rows": 9
+    },
+    {
+      "id": "other",
+      "name": "기타",
+      "samples": 0,
+      "rows": 0
+    }
+  ],
+  "samples": [
+    {
+      "id": "db-001",
+      "broker": "db",
+      "truth": "synthetic/db-001.json",
+      "image": "synthetic/db-001.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "two_line"
+      ]
+    },
+    {
+      "id": "ebest-001",
+      "broker": "ebest",
+      "truth": "synthetic/ebest-001.json",
+      "image": "synthetic/ebest-001.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "table"
+      ]
+    },
+    {
+      "id": "hantu-001",
+      "broker": "hantu",
+      "truth": "synthetic/hantu-001.json",
+      "image": "synthetic/hantu-001.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "table"
+      ]
+    },
+    {
+      "id": "hanwha-001",
+      "broker": "hanwha",
+      "truth": "synthetic/hanwha-001.json",
+      "image": "synthetic/hanwha-001.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "two_line"
+      ]
+    },
+    {
+      "id": "kakaopay-001",
+      "broker": "kakaopay",
+      "truth": "synthetic/kakaopay-001.json",
+      "image": "synthetic/kakaopay-001.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "two_line"
+      ]
+    },
+    {
+      "id": "kb-001",
+      "broker": "kb",
+      "truth": "synthetic/kb-001.json",
+      "image": "synthetic/kb-001.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "table"
+      ]
+    },
+    {
+      "id": "kiwoom-001",
+      "broker": "kiwoom",
+      "truth": "synthetic/kiwoom-001.json",
+      "image": "synthetic/kiwoom-001.png",
+      "synthetic": true,
+      "rows": 7,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "volume"
+      ]
+    },
+    {
+      "id": "kiwoom-002",
+      "broker": "kiwoom",
+      "truth": "synthetic/kiwoom-002.json",
+      "image": "synthetic/kiwoom-002.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "volume"
+      ]
+    },
+    {
+      "id": "miraeasset-001",
+      "broker": "miraeasset",
+      "truth": "synthetic/miraeasset-001.json",
+      "image": "synthetic/miraeasset-001.png",
+      "synthetic": true,
+      "rows": 10,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "table"
+      ]
+    },
+    {
+      "id": "miraeasset-002",
+      "broker": "miraeasset",
+      "truth": "synthetic/miraeasset-002.json",
+      "image": "synthetic/miraeasset-002.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "table"
+      ]
+    },
+    {
+      "id": "nh-001",
+      "broker": "nh",
+      "truth": "synthetic/nh-001.json",
+      "image": "synthetic/nh-001.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "two_line"
+      ]
+    },
+    {
+      "id": "samsung-001",
+      "broker": "samsung",
+      "truth": "synthetic/samsung-001.json",
+      "image": "synthetic/samsung-001.png",
+      "synthetic": true,
+      "rows": 9,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "paren"
+      ]
+    },
+    {
+      "id": "shinhan-001",
+      "broker": "shinhan",
+      "truth": "synthetic/shinhan-001.json",
+      "image": "synthetic/shinhan-001.png",
+      "synthetic": true,
+      "rows": 19,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "two_line"
+      ]
+    },
+    {
+      "id": "shinhan-002",
+      "broker": "shinhan",
+      "truth": "synthetic/shinhan-002.json",
+      "image": "synthetic/shinhan-002.png",
+      "synthetic": true,
+      "rows": 20,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "two_line"
+      ]
+    },
+    {
+      "id": "toss-001",
+      "broker": "toss",
+      "truth": "synthetic/toss-001.json",
+      "image": "synthetic/toss-001.png",
+      "synthetic": true,
+      "rows": 8,
+      "tags": [
+        "synthetic",
+        "fixed",
+        "two_line"
+      ]
+    }
+  ]
+}

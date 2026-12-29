@@ -1,0 +1,390 @@
+{
+ "id": "adv-b-010",
+ "broker": "miraeasset",
+ "rows": [
+  {
+   "name": "피앤에스로보틱스",
+   "code": "460940",
+   "quantity": "3",
+   "profitRate": "-12.68",
+   "averagePrice": "1,656원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,446"
+    ],
+    "averagePrice": [
+     "1,446"
+    ]
+   }
+  },
+  {
+   "name": "유아이에너지",
+   "code": "050050",
+   "quantity": "4",
+   "profitRate": "+8.01",
+   "averagePrice": "55,049원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "59,458"
+    ],
+    "averagePrice": [
+     "59,458"
+    ]
+   }
+  },
+  {
+   "name": "삼성중공업",
+   "code": "010140",
+   "quantity": "177",
+   "profitRate": "+31.00",
+   "averagePrice": "58,452원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "76,572"
+    ],
+    "averagePrice": [
+     "76,572"
+    ]
+   }
+  },
+  {
+   "name": "세아홀딩스",
+   "code": "058650",
+   "quantity": "23",
+   "profitRate": "-17.84",
+   "averagePrice": "5,316원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,368"
+    ],
+    "averagePrice": [
+     "4,368"
+    ]
+   }
+  },
+  {
+   "name": "NICE",
+   "code": "034310",
+   "quantity": "51",
+   "profitRate": "-30.37",
+   "averagePrice": "54,104원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "37,673"
+    ],
+    "averagePrice": [
+     "37,673"
+    ]
+   }
+  },
+  {
+   "name": "메쎄이상",
+   "code": "408920",
+   "quantity": "366",
+   "profitRate": "-1.27",
+   "averagePrice": "2,898원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,861"
+    ],
+    "averagePrice": [
+     "2,861"
+    ]
+   }
+  },
+  {
+   "name": "에이비온",
+   "code": "203400",
+   "quantity": "916",
+   "profitRate": "-30.20",
+   "averagePrice": "74,235원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "51,816"
+    ],
+    "averagePrice": [
+     "51,816"
+    ]
+   }
+  },
+  {
+   "name": "그린손해보험보통주",
+   "code": "000470",
+   "quantity": "12",
+   "profitRate": "+29.21",
+   "averagePrice": "3,719원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,805"
+    ],
+    "averagePrice": [
+     "4,805"
+    ]
+   }
+  },
+  {
+   "name": "맵스리얼티1",
+   "code": "094800",
+   "quantity": "29",
+   "profitRate": "-21.80",
+   "averagePrice": "55,468원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "43,376"
+    ],
+    "averagePrice": [
+     "43,376"
+    ]
+   }
+  },
+  {
+   "name": "우성사료",
+   "code": "006980",
+   "quantity": "29",
+   "profitRate": "+21.28",
+   "averagePrice": "7,188원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,718"
+    ],
+    "averagePrice": [
+     "8,718"
+    ]
+   }
+  },
+  {
+   "name": "압타바이오",
+   "code": "293780",
+   "quantity": "4",
+   "profitRate": "+11.47",
+   "averagePrice": "126,666원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "141,195"
+    ],
+    "averagePrice": [
+     "141,195"
+    ]
+   }
+  },
+  {
+   "name": "한국코인",
+   "code": "007560",
+   "quantity": "282",
+   "profitRate": "-11.38",
+   "averagePrice": "83,112원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "73,654"
+    ],
+    "averagePrice": [
+     "73,654"
+    ]
+   }
+  },
+  {
+   "name": "미래에셋드림이호펀드",
+   "code": "034960",
+   "quantity": "16",
+   "profitRate": "+22.83",
+   "averagePrice": "73,160원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "89,862"
+    ],
+    "averagePrice": [
+     "89,862"
+    ]
+   }
+  },
+  {
+   "name": "닷밀",
+   "code": "464580",
+   "quantity": "77",
+   "profitRate": "-3.52",
+   "averagePrice": "30,294원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "29,228"
+    ],
+    "averagePrice": [
+     "29,228"
+    ]
+   }
+  },
+  {
+   "name": "정일이엔씨",
+   "code": "010810",
+   "quantity": "7",
+   "profitRate": "-26.42",
+   "averagePrice": "7,791원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,733"
+    ],
+    "averagePrice": [
+     "5,733"
+    ]
+   }
+  },
+  {
+   "name": "모다이노칩",
+   "code": "080420",
+   "quantity": "8",
+   "profitRate": "-23.77",
+   "averagePrice": "54,717원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "41,711"
+    ],
+    "averagePrice": [
+     "41,711"
+    ]
+   }
+  },
+  {
+   "name": "환인제약",
+   "code": "016580",
+   "quantity": "208",
+   "profitRate": "+41.62",
+   "averagePrice": "8,880원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "12,576"
+    ],
+    "averagePrice": [
+     "12,576"
+    ]
+   }
+  },
+  {
+   "name": "기신정기",
+   "code": "092440",
+   "quantity": "11",
+   "profitRate": "-8.60",
+   "averagePrice": "6,300원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,758"
+    ],
+    "averagePrice": [
+     "5,758"
+    ]
+   }
+  },
+  {
+   "name": "대동전자",
+   "code": "008110",
+   "quantity": "25",
+   "profitRate": "+26.12",
+   "averagePrice": "5,038원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,354"
+    ],
+    "averagePrice": [
+     "6,354"
+    ]
+   }
+  },
+  {
+   "name": "제닉",
+   "code": "123330",
+   "quantity": "291",
+   "profitRate": "+33.53",
+   "averagePrice": "8,551원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "11,418"
+    ],
+    "averagePrice": [
+     "11,418"
+    ]
+   }
+  },
+  {
+   "name": "제닉스로보틱스",
+   "code": "381620",
+   "quantity": "127",
+   "profitRate": "-11.72",
+   "averagePrice": "1,733원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,530"
+    ],
+    "averagePrice": [
+     "1,530"
+    ]
+   }
+  },
+  {
+   "name": "코렌",
+   "code": "078650",
+   "quantity": "722",
+   "profitRate": "-32.10",
+   "averagePrice": "7,240원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,916"
+    ],
+    "averagePrice": [
+     "4,916"
+    ]
+   }
+  },
+  {
+   "name": "선도전기",
+   "code": "007610",
+   "quantity": "241",
+   "profitRate": "-26.52",
+   "averagePrice": "43,508원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "31,970"
+    ],
+    "averagePrice": [
+     "31,970"
+    ]
+   }
+  },
+  {
+   "name": "메이슨캐피탈",
+   "code": "021880",
+   "quantity": "332",
+   "profitRate": "-8.58",
+   "averagePrice": "110,900원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "101,385"
+    ],
+    "averagePrice": [
+     "101,385"
+    ]
+   }
+  }
+ ]
+}

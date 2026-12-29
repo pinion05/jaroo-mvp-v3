@@ -1,0 +1,108 @@
+{
+ "id": "adv-c-019",
+ "broker": "shinhan",
+ "rows": [
+  {
+   "name": "유진산업",
+   "quantity": "3",
+   "profitRate": "-14.55",
+   "code": "018380",
+   "averagePrice": "54377",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,586,031",
+     "46,470"
+    ],
+    "averagePrice": [
+     "46,470"
+    ]
+   }
+  },
+  {
+   "name": "클로봇",
+   "quantity": "2",
+   "profitRate": "-4.18",
+   "code": "466100",
+   "averagePrice": "42861",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,405,881",
+     "41,070"
+    ],
+    "averagePrice": [
+     "41,070"
+    ]
+   }
+  },
+  {
+   "name": "메가스터디교육",
+   "quantity": "88",
+   "profitRate": "+4.31",
+   "code": "215200",
+   "averagePrice": "22302",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,040,400",
+     "23,260"
+    ],
+    "averagePrice": [
+     "23,260"
+    ]
+   }
+  },
+  {
+   "name": "신호전자통신",
+   "quantity": "2",
+   "profitRate": "-22.28",
+   "code": "008190",
+   "averagePrice": "51088",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,829,877",
+     "39,710"
+    ],
+    "averagePrice": [
+     "39,710"
+    ]
+   }
+  },
+  {
+   "name": "녹십자엠에스",
+   "quantity": "21",
+   "profitRate": "+65.56",
+   "code": "142280",
+   "averagePrice": "1770",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,296,680",
+     "2,930"
+    ],
+    "averagePrice": [
+     "2,930"
+    ]
+   }
+  },
+  {
+   "name": "휴켐스",
+   "quantity": "3",
+   "profitRate": "+27.15",
+   "code": "069260",
+   "averagePrice": "34278",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "9,173,284",
+     "43,580"
+    ],
+    "averagePrice": [
+     "43,580"
+    ]
+   }
+  }
+ ]
+}

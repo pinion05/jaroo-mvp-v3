@@ -1,0 +1,110 @@
+{
+ "id": "adv-d-014",
+ "broker": "kiwoom",
+ "rows": [
+  {
+   "name": "Okta, Inc.",
+   "quantity": "0.25",
+   "profitRate": "+0.00",
+   "ticker": "OKTA",
+   "averagePrice": "207.04",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,473,061"
+    ]
+   }
+  },
+  {
+   "name": "GENERAL ELECTRIC CO",
+   "quantity": "1.5",
+   "profitRate": "+12.40",
+   "ticker": "GE",
+   "averagePrice": "49.07",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,696,455"
+    ]
+   }
+  },
+  {
+   "name": "Salesforce, Inc.",
+   "quantity": "3.75",
+   "profitRate": "-3.18",
+   "ticker": "CRM",
+   "averagePrice": "692.57",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,865,896"
+    ]
+   }
+  },
+  {
+   "name": "NIKE, Inc.",
+   "quantity": "2.5",
+   "profitRate": "+32.98",
+   "ticker": "NKE",
+   "averagePrice": "536.85",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,021,183"
+    ]
+   }
+  },
+  {
+   "name": "EBAY INC",
+   "quantity": "0.8",
+   "profitRate": "+78.68",
+   "ticker": "EBAY",
+   "averagePrice": "612.29",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,558,886"
+    ]
+   }
+  },
+  {
+   "name": "BOEING CO",
+   "quantity": "0.75",
+   "profitRate": "-15.35",
+   "ticker": "BA",
+   "averagePrice": "776.85",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,281,014"
+    ]
+   }
+  },
+  {
+   "name": "WESTERN DIGITAL CORP",
+   "quantity": "0.8",
+   "profitRate": "+17.24",
+   "ticker": "WDC",
+   "averagePrice": "259.47",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,803,158"
+    ]
+   }
+  },
+  {
+   "name": "NIO Inc.",
+   "quantity": "5.25",
+   "profitRate": "+69.98",
+   "ticker": "NIO",
+   "averagePrice": "547.15",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,029,122"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,186 @@
+{
+ "id": "adv-a-005",
+ "broker": "toss",
+ "rows": [
+  {
+   "name": "케이아이엔엑스",
+   "quantity": "143",
+   "profitRate": "-25.50",
+   "code": "093320",
+   "averagePrice": "11306",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "541,587",
+     "1,940,109",
+     "11,306"
+    ]
+   }
+  },
+  {
+   "name": "세아홀딩스",
+   "quantity": "9",
+   "profitRate": "-24.60",
+   "code": "058650",
+   "averagePrice": "138692",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,777,276",
+     "1,497,873",
+     "138,692"
+    ]
+   }
+  },
+  {
+   "name": "RISE 미국양자컴퓨팅",
+   "quantity": "218",
+   "profitRate": "+42.60",
+   "code": "0018Z0",
+   "averagePrice": "6477",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,771,792",
+     "1,694,383",
+     "6,477"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 미국달러선물",
+   "quantity": "1",
+   "profitRate": "+57.57",
+   "code": "261240",
+   "averagePrice": "30388",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "644,196",
+     "36,465",
+     "30,388"
+    ]
+   }
+  },
+  {
+   "name": "KIWOOM 블루칩",
+   "quantity": "26",
+   "profitRate": "+32.26",
+   "code": "104520",
+   "averagePrice": "45880",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,088,254",
+     "1,431,456",
+     "45,880"
+    ]
+   }
+  },
+  {
+   "name": "동아정기",
+   "quantity": "1",
+   "profitRate": "+58.00",
+   "code": "012760",
+   "averagePrice": "7798",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,534,641",
+     "9,357",
+     "7,798"
+    ]
+   }
+  },
+  {
+   "name": "테이팩스",
+   "quantity": "1",
+   "profitRate": "+61.80",
+   "code": "055490",
+   "averagePrice": "5151",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,090,586",
+     "6,181",
+     "5,151"
+    ]
+   }
+  },
+  {
+   "name": "에스엔유",
+   "quantity": "142",
+   "profitRate": "+19.10",
+   "code": "080000",
+   "averagePrice": "4764",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,132,944",
+     "811,785",
+     "4,764"
+    ]
+   }
+  },
+  {
+   "name": "한양철강공업",
+   "quantity": "1",
+   "profitRate": "+11.00",
+   "code": "026930",
+   "averagePrice": "3703",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,514,616",
+     "4,443",
+     "3,703"
+    ]
+   }
+  },
+  {
+   "name": "제이엠티",
+   "quantity": "26",
+   "profitRate": "-24.10",
+   "code": "094970",
+   "averagePrice": "3466",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,533,822",
+     "108,139",
+     "3,466"
+    ]
+   }
+  },
+  {
+   "name": "기가레인",
+   "quantity": "160",
+   "profitRate": "+70.30",
+   "code": "049080",
+   "averagePrice": "68219",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,021,284",
+     "13,098,048",
+     "68,219"
+    ]
+   }
+  },
+  {
+   "name": "나이스정보통신",
+   "quantity": "1",
+   "profitRate": "+33.23",
+   "code": "036800",
+   "averagePrice": "29347",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,965,808",
+     "35,216",
+     "29,347"
+    ]
+   }
+  }
+ ]
+}

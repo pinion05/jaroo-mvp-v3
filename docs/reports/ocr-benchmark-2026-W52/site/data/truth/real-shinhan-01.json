@@ -1,0 +1,126 @@
+{
+ "id": "real-shinhan-01",
+ "broker": "shinhan",
+ "app": "신한 SOL증권",
+ "screen": "관심 · 보유종목(국내주식, 수익률 순)",
+ "image": "real-shinhan-01.jpg",
+ "synthetic": false,
+ "source": "실제 증권사 앱 캡처(사용자 제공 2026-12-23)",
+ "notes": "실제 캡처 — 신한 SOL증권 관심 탭의 보유종목. 카드형 2줄 행: [종목명 / (신)배지 / 코드+시장 / 현재가(색) / 거래량(N주) / 당일등락(▲▼ 금액 + 등락률%)] + [보유수량 평단(회색 \"N주 가격\") / 평가손익률(파랑 -%) / 평가손익금액]. **함정**: 거래량이 큰 글씨 \"N주\"로 강조(326,010주·10,252,168주), 당일 등락률(+1.22% 등 빨강)과 보유 수익률(-27.30% 등 파랑)이 같은 카드에 함께 있음 — 정답은 보유 수익률. 모든 보유 수익률이 음수(명시적 - 부호, 파랑). 맨 아래 하리지즈 카드는 이름·현재가만 보이고 잘려 있어 제외.",
+ "tags": [
+  "real",
+  "shinhan",
+  "volume-emphasized",
+  "two-rates-per-card",
+  "all-negative-rate",
+  "card-layout",
+  "code-visible"
+ ],
+ "rows": [
+  {
+   "name": "삼표시멘트",
+   "code": "038500",
+   "quantity": "1",
+   "profitRate": "-27.30",
+   "averagePrice": "7978",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "326,010",
+     "70",
+     "5,800"
+    ],
+    "averagePrice": [
+     "5,800",
+     "326,010",
+     "-2,178"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 반도체TOP10레버리지",
+   "code": "488080",
+   "quantity": "16",
+   "profitRate": "-28.81",
+   "averagePrice": "20157",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "10,252,168",
+     "805",
+     "14,350"
+    ],
+    "averagePrice": [
+     "14,350",
+     "10,252,168",
+     "-92,926"
+    ]
+   }
+  },
+  {
+   "name": "이뮨온시아",
+   "code": "424870",
+   "quantity": "1",
+   "profitRate": "-29.72",
+   "averagePrice": "3657",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "61,526",
+     "5",
+     "2,570"
+    ],
+    "averagePrice": [
+     "2,570",
+     "61,526",
+     "-1,087"
+    ]
+   }
+  },
+  {
+   "name": "LG전자",
+   "code": "066570",
+   "quantity": "2",
+   "profitRate": "-30.22",
+   "averagePrice": "231000",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,054,064",
+     "11,400",
+     "161,200"
+    ],
+    "averagePrice": [
+     "161,200",
+     "1,054,064",
+     "-139,600"
+    ]
+   }
+  },
+  {
+   "name": "테스",
+   "code": "095610",
+   "quantity": "99",
+   "profitRate": "-30.69",
+   "averagePrice": "145729",
+   "codeVisible": true,
+   "averagePriceVisible": true,
+   "distractors": {
+    "quantity": [
+     "385,867",
+     "12,500",
+     "101,000"
+    ],
+    "averagePrice": [
+     "101,000",
+     "385,867",
+     "-4,428,180"
+    ]
+   }
+  }
+ ]
+}

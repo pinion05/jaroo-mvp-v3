@@ -1,0 +1,164 @@
+{
+ "id": "adv-e-010",
+ "broker": "db",
+ "app": "DB모바일증권",
+ "screen": "보유종목",
+ "image": "adv-e-010.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "DB금융투자풍 딥그린 헤더 + 2단 리스트. 수익률은 무부호 색상 표기. 메타에 \"수량/평단/현재가\"를 넣어 현재가(평단×(1+수익률))를 평단 미끼(distractors.averagePrice)와 수량 미끼(distractors.quantity)로 기록. 코드 미인쇄(codeVisible=false).",
+ "tags": [
+  "app-mock",
+  "db",
+  "color-only-rate",
+  "current-price-decoy",
+  "label-synonym",
+  "two-line"
+ ],
+ "rows": [
+  {
+   "name": "SG충방",
+   "quantity": "9",
+   "profitRate": "+2.78",
+   "code": "001380",
+   "averagePrice": "35836",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "36,832"
+    ],
+    "averagePrice": [
+     "36,832"
+    ]
+   }
+  },
+  {
+   "name": "하이딥",
+   "quantity": "123",
+   "profitRate": "+7.17",
+   "code": "365590",
+   "averagePrice": "26283",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "28,167"
+    ],
+    "averagePrice": [
+     "28,167"
+    ]
+   }
+  },
+  {
+   "name": "HDC",
+   "quantity": "1",
+   "profitRate": "+8.67",
+   "code": "012630",
+   "averagePrice": "5897",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,408"
+    ],
+    "averagePrice": [
+     "6,408"
+    ]
+   }
+  },
+  {
+   "name": "코윈테크",
+   "quantity": "30",
+   "profitRate": "+52.47",
+   "code": "282880",
+   "averagePrice": "3328",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,074"
+    ],
+    "averagePrice": [
+     "5,074"
+    ]
+   }
+  },
+  {
+   "name": "위너지스",
+   "quantity": "2",
+   "profitRate": "+41.37",
+   "code": "026260",
+   "averagePrice": "114094",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "161,295"
+    ],
+    "averagePrice": [
+     "161,295"
+    ]
+   }
+  },
+  {
+   "name": "에스브이에이치",
+   "quantity": "13",
+   "profitRate": "+47.70",
+   "code": "046240",
+   "averagePrice": "7995",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "11,809"
+    ],
+    "averagePrice": [
+     "11,809"
+    ]
+   }
+  },
+  {
+   "name": "금강화섬",
+   "quantity": "10",
+   "profitRate": "+17.40",
+   "code": "010730",
+   "averagePrice": "56039",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "65,790"
+    ],
+    "averagePrice": [
+     "65,790"
+    ]
+   }
+  },
+  {
+   "name": "오상자이엘",
+   "quantity": "283",
+   "profitRate": "+55.00",
+   "code": "053980",
+   "averagePrice": "28346",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "43,936"
+    ],
+    "averagePrice": [
+     "43,936"
+    ]
+   }
+  },
+  {
+   "name": "삼성물산",
+   "quantity": "1",
+   "profitRate": "+29.22",
+   "code": "028260",
+   "averagePrice": "57441",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "74,225"
+    ],
+    "averagePrice": [
+     "74,225"
+    ]
+   }
+  }
+ ]
+}

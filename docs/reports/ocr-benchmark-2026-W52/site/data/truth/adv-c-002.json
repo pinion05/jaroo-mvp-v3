@@ -1,0 +1,142 @@
+{
+ "id": "adv-c-002",
+ "broker": "samsung",
+ "rows": [
+  {
+   "name": "엑스페릭스",
+   "quantity": "163",
+   "profitRate": "-9.24",
+   "code": "317770",
+   "averagePrice": "6932",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "805,316",
+     "6,290"
+    ],
+    "averagePrice": [
+     "6,290"
+    ]
+   }
+  },
+  {
+   "name": "CS홀딩스",
+   "quantity": "20",
+   "profitRate": "+26.67",
+   "code": "000590",
+   "averagePrice": "56348",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "253,817",
+     "71,380"
+    ],
+    "averagePrice": [
+     "71,380"
+    ]
+   }
+  },
+  {
+   "name": "아이드림",
+   "quantity": "466",
+   "profitRate": "+67.59",
+   "code": "066850",
+   "averagePrice": "19185",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,422,512",
+     "32,150"
+    ],
+    "averagePrice": [
+     "32,150"
+    ]
+   }
+  },
+  {
+   "name": "대한제지",
+   "quantity": "3",
+   "profitRate": "-17.76",
+   "code": "000530",
+   "averagePrice": "29584",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,954,027",
+     "24,330"
+    ],
+    "averagePrice": [
+     "24,330"
+    ]
+   }
+  },
+  {
+   "name": "경동인베스트",
+   "quantity": "106",
+   "profitRate": "+20.04",
+   "code": "012320",
+   "averagePrice": "31792",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,327,837",
+     "38,160"
+    ],
+    "averagePrice": [
+     "38,160"
+    ]
+   }
+  },
+  {
+   "name": "아이패밀리에스씨",
+   "quantity": "2",
+   "profitRate": "+44.30",
+   "code": "114840",
+   "averagePrice": "18153",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,435,915",
+     "26,190"
+    ],
+    "averagePrice": [
+     "26,190"
+    ]
+   }
+  },
+  {
+   "name": "우양",
+   "quantity": "484",
+   "profitRate": "+44.29",
+   "code": "103840",
+   "averagePrice": "1760",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "125,062",
+     "2,540"
+    ],
+    "averagePrice": [
+     "2,540"
+    ]
+   }
+  },
+  {
+   "name": "엠텍비젼",
+   "quantity": "1",
+   "profitRate": "+81.16",
+   "code": "074000",
+   "averagePrice": "25235",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,005,267",
+     "45,720"
+    ],
+    "averagePrice": [
+     "45,720"
+    ]
+   }
+  }
+ ]
+}
