@@ -38,6 +38,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { getKey } from "./llm.mjs";
+import { fetchCommunityDigest, serializeCommunityBlock, stockCode6, toneLabel, communityBase } from "./community-summary.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UNIVERSE_PATH = path.resolve(__dirname, "..", "..", "src/lib/data/instrument-universe.json");
@@ -231,6 +233,26 @@ export function newsStockEvidence(key, stock, sourceData = {}) {
   if (src.dataKey != null && sourceData[src.dataKey] == null) return null; // 오늘 가져오지 않은 소스
   return src.newsEvidence?.(stock, sourceData) ?? src.evidence?.(stock, sourceData) ?? null;
 }
+
+// ---------------------------------------------------------------- 커뮤니티 민심 ([커뮤니티] 증거)
+//
+// 토스증권 종목토론방 상위 종목의 LLM 요약(SOURCES.community, 모든 인격 에이전트의 공통 피드).
+// 보유 종목이 오늘 상위 목록에 있으면 민심·긍/부정 개수·키워드, 없으면 "상위 목록 없음" — 뉴스의 "언급 없음"처럼 사실대로.
+export function communityStockLine(s) {
+  if (!s) return null;
+  if (s.unavailable) return "수집 실패";
+  if (s.error) return "수집 실패";
+  if (s.noInfo || !s.n) return "요약 없음";
+  return `민심 ${toneLabel(s.tone)}(${s.sentiment.positive}/${s.sentiment.negative}) · ${s.keywords.slice(0, 2).join(" ")}`;
+}
+const evidenceCommunity = (h, d) => {
+  const s = (d?.communityStocks ?? []).find((x) => stockCode6(x.code) === stockCode6(h.code));
+  return s ? communityStockLine(s) : "상위 목록 없음";
+};
+const communityNewsEvidence = (stock, d) => {
+  const s = (d.communityStocks ?? []).find((x) => stockCode6(x.code) === stockCode6(stock.code));
+  return s && !s.unavailable ? communityStockLine(s) : null;
+};
 
 // ---------------------------------------------------------------- 라이브 어댑터 공용
 
@@ -674,10 +696,53 @@ export const SOURCES = {
       };
     },
   },
+  community: {
+    key: "community",
+    title: "커뮤니티 민심(토스증권 종목토론방)",
+    unit: "후보",
+    dataKey: "communityStocks",
+    evidenceLabel: "[커뮤니티]",
+    serialize: (d) => serializeCommunityBlock(d.communityStocks ?? [], { fetchedAt: d.communityMeta?.date }),
+    count: (d) => (d.communityStocks ?? []).filter((s) => !s.unavailable).length,
+    evidence: evidenceCommunity,
+    newsEvidence: communityNewsEvidence,
+    /** 토스증권 종목토론방 상위 종목(핫 TOP10 ∪ 실시간 인기 TOP10, 최대 20) — tossjongto(:18791)가 원문을,
+     *  community-summary.mjs 가 LLM 요약(프롬프트 v8·코드 가드·날짜별 캐시)을 맡는다(네이버 뉴스 50건과 같은 책임 분리).
+     *  모든 인격 에이전트의 공통 피드라 기본은 실패 시 빈 블록+사유로 턴을 지킨다 — COMMUNITY_SOURCE_REQUIRED=1 이면 throw. */
+    async fetch() {
+      const base = communityBase();
+      const logLines = [];
+      try {
+        const key = await getKey();
+        const digest = await fetchCommunityDigest({ key, base, log: (m) => logLines.push(m) });
+        const m = digest.meta;
+        // 뉴스 종목코드 표기용 이름표는 KR 6자리 코드만 — 미국 종목의 토스 내부 코드(AMX0230302004 등)는 티커가 아니다
+        const nameToCode = new Map(digest.stocks.filter((s) => /^A\d{6}$/.test(String(s.code))).map((s) => [s.name, stockCode6(s.code)]));
+        return {
+          sourceData: { communityStocks: digest.stocks, communityMeta: m },
+          nameToCode,
+          priceOf: null,
+          log: [
+            `커뮤니티 덤프: ${digest.stocks.length}종목 · LLM ${m.llmCalls}회(신규) · 캐시 ${m.cacheHits} · $${m.cost.toFixed(4)} · ${Math.round(m.elapsedMs / 1000)}초`,
+            ...logLines,
+          ].join("\n"),
+        };
+      } catch (e) {
+        if (process.env.COMMUNITY_SOURCE_REQUIRED === "1") throw e;
+        const reason = String(e?.message ?? e).slice(0, 200);
+        return {
+          sourceData: { communityStocks: [{ code: null, name: "커뮤니티 소스", unavailable: `수집 실패 — ${reason}` }], communityMeta: { error: reason } },
+          nameToCode: new Map(),
+          priceOf: null,
+          log: `커뮤니티 덤프: 수집 실패(빈 블록) — ${reason}`,
+        };
+      }
+    },
+  },
 };
 
 /** 보유 종목 증거 줄에 놓는 순서 — 앞 세 개는 데이터가 없어도 고정 문구로 나간다(기존 덤프 포맷·골든 불변) */
-export const EVIDENCE_LINE_ORDER = ["chart", "finance", "news", "volume", "drop", "disclosure", "surge", "largecap", "dividend"];
+export const EVIDENCE_LINE_ORDER = ["chart", "finance", "news", "volume", "drop", "disclosure", "surge", "largecap", "dividend", "community"];
 export const EVIDENCE_ALWAYS = new Set(["chart", "finance", "news"]);
 
 export const SOURCE_KEYS = Object.keys(SOURCES);

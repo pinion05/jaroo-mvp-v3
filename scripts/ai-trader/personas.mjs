@@ -7,7 +7,7 @@
 //
 // 스키마
 //   slug/name/emoji/type/tagline/quotes — 프로필·로그 식별자와 표시(이름·나이·직업 없음: 별명만)
-//   sources        발견·확인에 읽는 소스(sources.mjs 키). 순서 = 덤프 블록 순서. 뉴스는 공통 피드로 런타임이 맨 뒤에 붙인다.
+//   sources        발견·확인에 읽는 소스(sources.mjs 키). 순서 = 덤프 블록 순서. 커뮤니티 민심·뉴스는 공통 피드로 런타임이 맨 뒤에 붙인다.
 //   candidates     "previouslyStopped" — 계좌 원장에서 파생되는 후보 블록(본전이: 손절했던 종목 재매수)
 //   maxPositionPct 종목당 최대 비중(총자산 대비) — 실행 계층이 물리적으로 자른다(소심이: 아주 조금)
 //   rules          discipline.mjs evaluateRules 가 읽는 규칙. 카드 문장도 여기서 렌더링된다(수치 단일 소스).
@@ -237,9 +237,10 @@ export function getPersonaAgent(slug) {
   return a;
 }
 
-/** 인격 에이전트가 읽는 소스 — 자기 소스 + 공통 뉴스 피드("뉴스는 모두가 본다") */
+/** 인격 에이전트가 읽는 소스 — 자기 소스 + 공통 피드 2개(커뮤니티 민심 → "뉴스는 모두가 본다"가 맨 뒤).
+ *  커뮤니티(토스증권 종목토론방 상위 종목 LLM 요약, 2026-12-29)는 뉴스처럼 전원이 같은 블록을 보고 "community:번호"로 인용한다. */
 export function personaSources(agent) {
-  return normalizeSourceKeys([...agent.sources, "news"]);
+  return normalizeSourceKeys([...agent.sources, "community", "news"]);
 }
 
 /** 카드 — [누구인가][매수 조합][매도 · 손절 원칙][말투][판단 서사]. 규칙 문장은 discipline 이 렌더링한다. */

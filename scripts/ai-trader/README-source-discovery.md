@@ -38,7 +38,16 @@
 | `volume` | 거래량콕 · `volume-cok` | 평소(20일 평균) 거래량의 **배율 순** | `?top=30&sort=volume&min_vr=5&min_value=300` (krchart#1) |
 | `drop` | 급락콕 · `drop-cok` | **전일 대비 급락폭 순** | `?top=30&sort=change_asc&max_change=-5&min_value=300` (krchart#1) |
 | `disclosure` | 공시콕 · `disclosure-cok` | 공시 점수 호재 상위 25 + 악재 하위 10 | `DISCLOSURE_BASE_URL/api/scores/rank?top=25&days=10&min_score=1` + `sort=asc` (dart-disclosure-crawler `:8089`) |
+| `community` | (공통 피드 — 인격 에이전트 전원) | 토스증권 종목토론방 상위 20종목(핫 TOP10 ∪ 실시간 인기 TOP10)의 **LLM 민심 요약** | `COMMUNITY_BASE_URL/api/morning` → 종목별 `/api/comments?sort=RECENT&pages=5` (tossjongto `https://pop-os.tailcff214.ts.net:18791`) → `community-summary.mjs` 가 solar-mini 로 요약 |
 
+- **커뮤니티 민심(`community`, 2026-12-29)** — 네이버 뉴스 50건과 같은 책임 분리: tossjongto(Python, 단일 파일)는 **원문 게시글만** 제공하고,
+  LLM 요약은 jaroo 안 `community-summary.mjs` 가 한다. `personaSources()` 가 `[..., "community", "news"]` 로 붙여 **모든 인격 에이전트 덤프의
+  공통 블록**(뉴스 바로 앞)이 되고, 보유 종목 증거 줄엔 `[커뮤니티] 민심 공포(10/20) · 키워드`, 뉴스 종목 확인 줄엔 같은 형식으로 붙는다.
+  - 프롬프트 `prompts/community-sentiment.txt`(10회 튜닝 최종안 v8) + 코드 가드 4개(무투자 분기·키워드 3개/금지어·key_event 채움·tone 계산).
+  - 캐시 `output/community-summary-cache/<KST 날짜>/<subjectId>.json` — 글 해시 일치 또는 TTL(`COMMUNITY_CACHE_TTL_MIN` 180분) 내 재사용 → 같은 날 11인 턴이 돌아도 LLM 은 종목당 1회.
+  - 비용 실측(2026-12-29): 20종목·55건씩 **$0.0019·약 2분(콜드)**, 캐시 히트 시 0원·수백 ms. 추론 모델(deepseek-v4.1-flash)로 돌리면 종목당 $0.01·2분이라
+    기본은 `upstage/solar-mini-4-5`(reasoning 끔·2,000 토큰) — `AI_TRADER_COMMUNITY_MODEL` 로 바꿀 수 있다.
+  - 실패 정책: 기본은 **빈 블록 + 사유**(공통 피드라 턴을 죽이지 않는다), `COMMUNITY_SOURCE_REQUIRED=1` 이면 throw. 맥미니 일일 턴도 tailnet HTTPS 게이트(18791)로 조회한다.
 - 거래량·급락 덤프의 각 행: `거래량 배율 vr20배 · 평균 초과 N일 연속 · 전일 ±x% · 거래대금 · 종가 · 추세 · 대표 패턴`.
   `vr20` = 최근 봉 거래량 ÷ 직전 20봉 평균(krchart#1). 기준은 2026-12-01 전종목 실측 — 배율 5배 이상·
   거래대금 3억 이상 54종목, −5% 이하·3억 이상은 날마다 다르다(`sources.mjs` 의 `VOLUME_PARAMS`·`DROP_PARAMS`).

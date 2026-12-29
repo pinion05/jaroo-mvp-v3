@@ -40,7 +40,7 @@ const dumpOf = (key, holdings = FIX.holdings) =>
 // ---------------------------------------------------------------- 레지스트리 구조
 
 test("레지스트리 — 모든 항목이 계약 필드를 갖고 title·dataKey 는 고유하다", () => {
-  assert.deepEqual(SOURCE_KEYS, ["chart", "news", "finance", "volume", "drop", "disclosure", "surge", "largecap", "dividend"]);
+  assert.deepEqual(SOURCE_KEYS, ["chart", "news", "finance", "volume", "drop", "disclosure", "surge", "largecap", "dividend", "community"]);
   const uniq = (f) => new Set(SOURCE_KEYS.map((k) => f(SOURCES[k]))).size === SOURCE_KEYS.length;
   for (const key of SOURCE_KEYS) {
     const s = SOURCES[key];
@@ -74,6 +74,37 @@ test("모르는 소스는 후보를 나열하며 throw — 조용한 재무 폴�
 test("흥미 지시문 단위 — 뉴스만 '기사', 나머지는 '후보'", () => {
   assert.equal(SOURCES.news.unit, "기사");
   for (const key of SOURCE_KEYS.filter((k) => k !== "news")) assert.equal(SOURCES[key].unit, "후보", key);
+});
+
+test("커뮤니티 소스 — 블록 결정성·보유 증거·뉴스 종목 확인·실패 블록", () => {
+  const src = SOURCES.community;
+  const rows = [
+    { code: "A005930", name: "삼성전자", hotRank: 1, recentCommentCount: 438, fluctuation: 1.8, n: 100,
+      sentiment: { positive: 10, negative: 64, neutral: 26 }, tone: "fear", summary: "외국인 매도·음봉 불만이 우세하다.", keywords: ["외국인 매도", "자사주", "117~119만원"],
+      bull: [{ point: "저가 매수 의지", posts: [{ idx: 11 }, { idx: 47 }] }], bear: [{ point: "외국인 매도 압박", posts: [{ idx: 4 }, { idx: 26 }] }], key_event: "12/25 자사주 매입 예정" },
+    { code: "US19990122001", name: "엔비디아", rtRank: 4, n: 0, noInfo: true, sentiment: { positive: 0, negative: 0, neutral: 0 }, tone: "neutral", summary: "투자 정보 없음.", keywords: ["투자정보없음"], bull: [], bear: [], key_event: "없음" },
+  ];
+  const d = { communityStocks: rows, communityMeta: { date: "2026-12-29" } };
+  const text = src.serialize(d);
+  assert.equal(src.serialize(JSON.parse(JSON.stringify(d))), text, "같은 입력 → 같은 바이트");
+  assert.ok(text.startsWith("커뮤니티 민심 — 토스증권 종목토론방 상위 종목 · 각 종목 최신 글을 LLM 으로 요약(비공식 API·익명 조회) · 수집 2026-12-29\n\n[1] 삼성전자(005930) · 핫 1위 · 최근 댓글 438 · 등락 +1.8% · 민심 공포(긍정 10·부정 64·중립 26 / 100건)\n요약: 외국인 매도·음봉 불만이 우세하다."), text.slice(0, 200));
+  assert.match(text, /키워드: 외국인 매도 · 자사주 · 117~119만원\n강세: 저가 매수 의지 \/ 약세: 외국인 매도 압박\n사건: 12\/25 자사주 매입 예정/);
+  assert.match(text, /\[2\] 엔비디아\(US19990122001\) · 인기 4위 · 투자 관련 글 0건 — 민심 요약 없음/);
+  assert.equal(src.count(d), 2);
+  const h = { code: "005930", name: "삼성전자" };
+  assert.equal(src.evidence(h, d), "민심 공포(10/64) · 외국인 매도 자사주");
+  assert.equal(src.evidence({ code: "000001", name: "A" }, d), "상위 목록 없음");
+  assert.equal(src.newsEvidence({ code: "005930", name: "삼성전자" }, d), "민심 공포(10/64) · 외국인 매도 자사주");
+  assert.equal(src.newsEvidence({ code: "000001", name: "A" }, d), null);
+  assert.equal(src.newsEvidence({ code: "005930", name: "삼성전자" }, {}), null, "오늘 가져오지 않은 소스는 null");
+  const fail = src.serialize({ communityStocks: [{ code: null, name: "커뮤니티 소스", unavailable: "수집 실패 — HTTP 502" }] });
+  assert.equal(fail, "(커뮤니티 소스 수집 실패 — HTTP 502)");
+  assert.equal(src.count({ communityStocks: [{ unavailable: "x" }] }), 0, "실패 플레이스홀더는 개수에서 뺀다");
+  // 보유 섹션 증거 줄 — 라벨은 [커뮤니티], 커뮤니티 데이터가 없으면 줄 자체가 없다
+  const holdings = withEvidence([{ code: "005930", name: "삼성전자", quantity: 1, avgPriceKrw: 80000, currentPriceKrw: 80817, openedAt: "2026-12-15" }], d);
+  assert.match(serializeHoldingsSection(holdings, "2026-12-29"), /\[커뮤니티\] 민심 공포\(10\/64\) · 외국인 매도 자사주/);
+  const noCommunity = withEvidence([{ code: "005930", name: "삼성전자", quantity: 1, avgPriceKrw: 80000, currentPriceKrw: 80817, openedAt: "2026-12-15" }], {});
+  assert.doesNotMatch(serializeHoldingsSection(noCommunity, "2026-12-29"), /커뮤니티/);
 });
 
 // ---------------------------------------------------------------- 캐릭터→소스 조합 (이 테스트가 shotgun surgery 를 막는다)
@@ -265,7 +296,7 @@ test("보유 증거 줄 — 차트·재무·뉴스 고정 3표시는 유지, 거
 
 test("CLI — 기본 출력은 공백 구분 키 목록, --labels 는 레거시 key=라벨", () => {
   const cli = (...a) => execFileSync(process.execPath, [path.join(__dirname, "..", "sources.mjs"), ...a], { encoding: "utf8" });
-  assert.equal(cli().trim(), "chart news finance volume drop disclosure surge largecap dividend");
+  assert.equal(cli().trim(), "chart news finance volume drop disclosure surge largecap dividend community");
   assert.equal(cli("--labels"), "chart=차트콕\nnews=뉴스콕\nfinance=재무콕\nvolume=거래량콕\ndrop=급락콕\ndisclosure=공시콕\n");
   const json = JSON.parse(cli("--json"));
   assert.deepEqual(json.map((x) => x.key), SOURCE_KEYS);

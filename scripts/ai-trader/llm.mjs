@@ -55,15 +55,20 @@ export async function getKey() {
   throw new Error("OPENROUTER_API_KEY 없음 — 환경변수 또는 프로젝트 .env.local 에 설정(deepscan·OCR과 같은 회사 키)");
 }
 
-/** chat(key, messages, {label, temperature}) → { content, usage, cost }
+/** chat(key, messages, {label, temperature, model, reasoning, maxTokens}) → { content, usage, cost }.
+ *  model 은 이 호출만 바꾼다(기본 MODEL). reasoning=false 는 provider 의 추론 파라미터를 뺀다 — 비추론 모델
+ *  (solar-mini 등)용. maxTokens 기본 65536 — 추론 모델은 추론 토큰도 이 한도를 쓰니 좁히면 본문이 비니까 주의.
  *  usage 캐시 필드는 provider별 이름 차이를 흡수한다. temperature 기본값 0.6 — 실험만 바꾼다. */
-export async function chat(key, messages, { label = "llm", temperature = 0.6, retries = 2, retryDelayMs = null } = {}) {
+export async function chat(key, messages, { label = "llm", temperature = 0.6, retries = 2, retryDelayMs = null, model = null, reasoning = true, maxTokens = 65536 } = {}) {
+  const extra = reasoning
+    ? PROVIDER.extra
+    : Object.fromEntries(Object.entries(PROVIDER.extra).filter(([k]) => k !== "reasoning" && k !== "reasoning_effort"));
   let j = null;
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(PROVIDER.url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}`, ...PROVIDER.headers },
-      body: JSON.stringify({ model: MODEL, messages, temperature, max_tokens: 65536, ...PROVIDER.extra }),
+      body: JSON.stringify({ model: model ?? MODEL, messages, temperature, max_tokens: maxTokens, ...extra }),
       signal: AbortSignal.timeout(15 * 60 * 1000),
     }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
     if (res.ok) { j = await res.json(); break; }
