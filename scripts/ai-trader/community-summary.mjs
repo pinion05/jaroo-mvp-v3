@@ -79,7 +79,7 @@ export function cleanKeywords(list, name) {
   for (const k of (Array.isArray(list) ? list : [])) {
     const s = String(k ?? "").trim();
     if (!s || s.length > 24 || s === name) continue;
-    if (/^[\d.,%~:\s원]+$/.test(s)) continue; // 가격·비율 조각("713", "100%")은 사실이 아니라 숫자 조각이다
+    if (/^[\d.,%~:\s원만억]+$/.test(s)) continue; // 가격·비율 조각("713", "100%", "4만원")은 사실이 아니라 숫자 조각이다
     if (KEYWORD_BANNED.some((re) => re.test(s))) continue;
     if (out.some((x) => x.includes(s) || s.includes(x))) continue; // 한 사실 쪼개기·중복
     out.push(s);
@@ -304,7 +304,7 @@ export function serializeCommunityBlock(stocks, { fetchedAt = null } = {}) {
     const rank = s.hotRank ? `핫 ${s.hotRank}위` : s.rtRank ? `인기 ${s.rtRank}위` : "-";
     const base = `[${i + 1}] ${s.name}(${stockCode6(s.code)}) · ${rank}${s.recentCommentCount != null ? ` · 최근 댓글 ${s.recentCommentCount}` : ""}${fmtPct(s.fluctuation)}${s.risk ? " · 리스크" : ""}`;
     if (s.error) return `${base} · 수집 실패(${s.error})`;
-    if (s.noInfo || !s.n) return `${base} · 투자 관련 글 ${s.n}건 — 민심 요약 없음`;
+    if (s.noInfo || !s.n) return `${base} · ${s.n ? `게시글 ${s.n}건 중 투자 언급 없음` : "게시글 없음"} — 민심 요약 없음`;
     const { positive: P, negative: N, neutral: Z } = s.sentiment;
     return [
       `${base} · 민심 ${toneLabel(s.tone)}(긍정 ${P}·부정 ${N}·중립 ${Z} / ${s.n}건)`,

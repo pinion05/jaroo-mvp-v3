@@ -13,7 +13,7 @@ import path from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource, normalizeSourceKeys, mergeSourceResults, fetchSources, completeChartLookup, completeCommunityLookup, screenerRank, volumeStats, CHART_SCREENER_PARAMS } from "../sources.mjs";
+import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource, normalizeSourceKeys, mergeSourceResults, fetchSources, completeChartLookup, completeCommunityLookup, communityLookupTargets, serializeCommunityLookupSection, screenerRank, volumeStats, CHART_SCREENER_PARAMS } from "../sources.mjs";
 import { applyGuards } from "../community-summary.mjs";
 import { PERSONAS, getPersonaSources } from "../turns.mjs";
 import { PERSONA_AGENTS, personaSources } from "../personas.mjs";
@@ -91,7 +91,7 @@ test("커뮤니티 소스 — 블록 결정성·보유 증거·뉴스 종목 확
   assert.equal(src.serialize(JSON.parse(JSON.stringify(d))), text, "같은 입력 → 같은 바이트");
   assert.ok(text.startsWith("커뮤니티 민심 — 토스증권 종목토론방 상위 종목 · 각 종목 최신 글을 LLM 으로 요약(비공식 API·익명 조회) · 수집 2026-12-29\n\n[1] 삼성전자(005930) · 핫 1위 · 최근 댓글 438 · 등락 +1.8% · 민심 공포(긍정 10·부정 64·중립 26 / 100건)\n요약: 외국인 매도·음봉 불만이 우세하다."), text.slice(0, 200));
   assert.match(text, /키워드: 외국인 매도 · 자사주 · 117~119만원\n강세: 저가 매수 의지 \/ 약세: 외국인 매도 압박\n사건: 12\/25 자사주 매입 예정/);
-  assert.match(text, /\[2\] 엔비디아\(US19990122001\) · 인기 4위 · 투자 관련 글 0건 — 민심 요약 없음/);
+  assert.match(text, /\[2\] 엔비디아\(US19990122001\) · 인기 4위 · 게시글 없음 — 민심 요약 없음/);
   assert.equal(src.count(d), 2);
   const h = { code: "005930", name: "삼성전자" };
   assert.equal(src.evidence(h, d), "민심 공포(10/64) · 외국인 매도 자사주");
@@ -517,4 +517,34 @@ test("커뮤니티 조회 — 타 소스 종목(뉴스·보유)을 tossjongto �
   assert.equal(SOURCES.community.evidence({ code: "005930", name: "삼성전자" }, sd), "민심 공포(10/20) · 외국인 매도 자사주", "핫 피드가 우선");
   assert.equal(await completeCommunityLookup({}, ["000660"], { key: "k" }), 0, "커뮤니티 소스를 받지 않은 턴이면 아무것도 안 한다");
   await fs.rm(tmp, { recursive: true, force: true });
+});
+
+test("커뮤니티 조회 대상·섹션 — 보유 → 자기 소스 후보(소스당 8) → 뉴스 종목, 덤프에 보이는 줄", () => {
+  const sourceData = {
+    volumeRows: FIX.volumeRows.slice(0, 10).map((r, i) => ({ ...r, no: i + 1 })),
+    chartRows: [{ symbol: FIX.volumeRows[0].symbol, no: 1 }, { symbol: "093320", no: 2 }], // 첫 행은 거래량과 겹침 → 한 번만
+    communityStocks: [],
+  };
+  const holdings = [{ code: "005930", name: "삼성전자" }];
+  const newsStocks = [{ code: "093320", name: "케이아이엔엑스", articleNos: [1, 2, 3] }, { code: "005380", name: "현대차", articleNos: [4] }];
+  const t = communityLookupTargets({ sourceData, sources: ["volume", "chart", "community", "news"], holdings, newsStocks, max: 12 });
+  assert.deepEqual(t[0], { code: "005930", why: "보유" }, "보유가 최우선");
+  assert.equal(t[1].why, "[거래량] 1위"); assert.equal(t[1].code, String(FIX.volumeRows[0].symbol).toUpperCase());
+  assert.equal(t.filter((x) => x.code === t[1].code).length, 1, "거래량·차트에 같은 종목이면 한 번");
+  const iVol2 = t.findIndex((x) => x.why === "[거래량] 2위"), iChart = t.findIndex((x) => x.code === "093320");
+  assert.ok(iChart > iVol2, "자기 소스는 선언 순서(거래량 → 차트)");
+  assert.equal(t[iChart].why, "[차트] 2위", "여러 소스에 있으면 처음 등장한 이유(why)를 쓴다");
+  assert.deepEqual(t.at(-1), { code: "005380", why: "뉴스 1건" }, "뉴스 종목은 자기 소스 뒤에(언급 많은 순)");
+  assert.equal(t.length, 5);
+  const sec = serializeCommunityLookupSection([
+    { code: "A" + t[1].code, name: FIX.volumeRows[0].name ?? "X", n: 55, sentiment: { positive: 30, negative: 5, neutral: 20 }, tone: "euphoria", keywords: ["실적", "수주"], summary: "실적 기대 우세.", key_event: "12/30 실적" },
+    { code: "A005930", name: "삼성전자", n: 0, noInfo: true, sentiment: { positive: 0, negative: 0, neutral: 0 }, tone: "neutral", keywords: ["투자정보없음"], summary: "투자 정보 없음.", key_event: "없음" },
+  ], t);
+  assert.ok(sec.startsWith("## 커뮤니티 민심 — 내 후보·보유 종목 조회\n타 소스(내 후보·보유·뉴스)에서 고른 종목을 토스증권 종목토론방 민심으로 돌려본 줄이다(LLM 요약·비공식 API·최신 글 기준). 사실이고 사고 파는 건 네가 정한다. 인용은 community:조회N.\n"));
+  assert.match(sec, /\[조회 1\] .*\(.*\) · \[거래량\] 1위 · 민심 과열\(긍정 30·부정 5 \/ 55건\) · 실적 · 수주 · 사건: 12\/30 실적\n  요약: 실적 기대 우세\./);
+  assert.match(sec, /\[조회 2\] 삼성전자\(005930\) · 보유 · 게시글 없음 — 민심 없음/);
+  assert.match(serializeCommunityLookupSection([], t), /\(오늘 조회 결과 없음\)/);
+  const dump = buildDump({ sources: ["volume", "community"], sourceData: { volumeRows: [], communityStocks: [] }, holdings: [], asOf: AS_OF, extraBlocks: [sec] });
+  assert.ok(dump.text.includes("## 커뮤니티 민심 — 내 후보·보유 종목 조회"), "extraBlocks 로 덤프에 싣는다(보유 0 계좌에서도 보인다)");
+  assert.ok(dump.text.indexOf("[조회 1]") < dump.text.indexOf("## 보유 종목"), "보유 섹션 앞");
 });

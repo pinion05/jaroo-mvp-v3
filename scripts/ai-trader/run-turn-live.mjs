@@ -25,7 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDump, withEvidence, serializeNewsStocksSection } from "./dump-builder.mjs";
 import { getKey } from "./llm.mjs";
-import { fetchSources, getSource, j, fetchHigh52w, extractNewsStocks, completeChartLookup, completeCommunityLookup } from "./sources.mjs";
+import { fetchSources, getSource, j, fetchHigh52w, extractNewsStocks, completeChartLookup, completeCommunityLookup, communityLookupTargets, serializeCommunityLookupSection } from "./sources.mjs";
 import { runInterestTurn, validateInterest, buildDecisionTail, runDecisionTurn, validateDecision, applyDirectives, getPersonaSources } from "./turns.mjs";
 import { PERSONA_AGENTS, personaSources } from "./personas.mjs";
 import { buildEpisodes, positionSignals, evaluateRules, deepscanBudget, deepscanTriggerMet, addTradingDays } from "./discipline.mjs";
@@ -173,7 +173,9 @@ if (agent && newsStocks.stocks.length) {
 // 커뮤니티를 자기 소스로 가진 트레이더(탑승이·메뚜기)만: 뉴스 종목·보유 종목 중 핫 피드 밖인 종목을 tossjongto 에 넣어
 // 그 종목의 민심 요약을 채운다(차트 실시간 분석과 같은 조회 패턴) → 보유 증거 줄·[뉴스 종목 — 내 소스로 확인] 줄에 붙는다.
 if (sourceKeys.includes("community")) {
-  await completeCommunityLookup(sourceData, [...newsStocks.stocks.map((s) => s.code), ...holdings.map((h) => h.code)], { log });
+  const targets = communityLookupTargets({ sourceData, sources: sourceKeys, holdings, newsStocks: newsStocks.stocks });
+  await completeCommunityLookup(sourceData, targets, { log });
+  extraBlocks.push(serializeCommunityLookupSection(sourceData.communityLookup, targets));
 }
 
 const dump = buildDump({

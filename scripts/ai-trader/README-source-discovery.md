@@ -46,8 +46,10 @@
   - **메뚜기(테마 순환형)** `["surge", "community"]` — 오늘 개미가 어디에 몰리는지(핫 순위)로 대장주·2등주, '과열'은 끝물 신호
   - 나머지 9인은 뉴스 공통만 본다(`personaSources()` = `[자기 소스, "news"]`). 배치를 바꾸려면 `personas.mjs` 의 `sources` 만.
   - **조회(lookup) 모드** — 패턴분석기(krchart `/api/analyze?symbol=`)의 `completeChartLookup` 과 같은 자리. 커뮤니티를 가진 트레이더의 턴에서
-    뉴스 종목·보유 종목 코드를 tossjongto `/api/lookup?codes=` 에 넣어(KR 6자리는 ISIN 유도·네트워크 0회, 이름은 아카이브→검색) 그 종목의 민심만 요약한다 →
-    `completeCommunityLookup(sourceData, codes)` → 보유 증거 줄 `[커뮤니티] 민심 공포(10/20) · 키워드` / `[뉴스 종목 — 내 소스로 확인]` 줄. 상한 `COMMUNITY_LOOKUP_MAX` 16.
+    `communityLookupTargets()` 로 뽑은 코드(**보유 → 자기 소스 후보 각 8 → 뉴스 종목**, 상한 24·`COMMUNITY_LOOKUP_MAX`)를 tossjongto `/api/lookup?codes=` 에 넣어
+    (KR 6자리는 ISIN 유도·네트워크 0회, 이름은 아카이브→검색) 그 종목의 민심만 요약한다 → `completeCommunityLookup(sourceData, targets)` → `sourceData.communityLookup`.
+    보이는 곳은 셋: **`[커뮤니티 민심 — 내 후보·보유 종목 조회]` 섹션**(줄당 tone·긍/부정·키워드·사건·요약, 인용 `community:조회N`) / 보유 증거 줄 `[커뮤니티] 민심 공포(10/20) · 키워드` /
+    `[뉴스 종목 — 내 소스로 확인]` 줄. 섹션을 넣은 이유: 2026-12-29 첫 드라이런에서 보유 0 계좌엔 조회 결과가 보일 자리가 없어 7픽이 전부 `volume:N` 만 인용했다.
   - 프롬프트 `prompts/community-sentiment.txt`(10회 튜닝 최종안 v8) + 코드 가드 4개(무투자 분기·키워드 3개/금지어·key_event 채움·tone 계산).
   - 캐시 `output/community-summary-cache/<KST 날짜>/<subjectId>.json` — 글 해시 일치 또는 TTL(`COMMUNITY_CACHE_TTL_MIN` 180분) 내 재사용 → 같은 날 여러 턴이 돌아도 LLM 은 종목당 1회. 핫 피드에 있는 종목은 조회에서 요약 전에 제외.
   - 비용 실측(2026-12-29): 핫 20종목·55건씩 **$0.0019·약 2분(콜드)**, 조회 4종목 **8초·$0.00014**(캐시 3·LLM 1), 캐시 히트만이면 0원·수십 ms. 추론 모델(deepseek-v4.1-flash)로 돌리면 종목당 $0.01·2분이라

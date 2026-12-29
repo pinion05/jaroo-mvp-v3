@@ -258,17 +258,63 @@ const communityNewsEvidence = (stock, d) => {
   const s = findCommunityStock(d, stock.code);
   return s && !s.unavailable ? communityStockLine(s) : null;
 };
-/** 조회 상한 — 뉴스 종목(≤12)·보유 종목을 더해도 이 안에서 끝난다(종목당 약 $0.0001·수 초) */
-export const COMMUNITY_LOOKUP_MAX = Number(process.env.COMMUNITY_LOOKUP_MAX) > 0 ? Math.round(Number(process.env.COMMUNITY_LOOKUP_MAX)) : 16;
+/** 조회 상한(환경변수 오버라이드) — 기본은 COMMUNITY_LOOKUP_DEFAULT_MAX. 종목당 약 $0.0001·수 초 */
+export const COMMUNITY_LOOKUP_MAX = Number(process.env.COMMUNITY_LOOKUP_MAX) > 0 ? Math.round(Number(process.env.COMMUNITY_LOOKUP_MAX)) : 0;
+
+/** 조회 상한 기본 24 — 보유(≤~6) + 자기 소스 후보(소스당 8) + 뉴스 종목(채우기). 종목당 약 $0.0001. */
+export const COMMUNITY_LOOKUP_DEFAULT_MAX = 24;
+
+/**
+ * 커뮤니티 조회 대상 코드(순서 = 우선순위) — 보유 종목 → 자기 소스 후보(각 소스 상위 8) → 뉴스 종목(언급 많은 순).
+ * "타 소스에서 뽑은 종목을 tossjongto 에 넣어 민심을 본다"의 대상 선정. [{code, why}] — why 는 덤프 줄에 그대로 붙는다.
+ */
+export function communityLookupTargets({ sourceData = {}, sources = [], holdings = [], newsStocks = [], max = COMMUNITY_LOOKUP_DEFAULT_MAX } = {}) {
+  const out = [];
+  const why = new Map();
+  const push = (code, reason) => {
+    const c = String(code ?? "").trim().toUpperCase();
+    if (!c || why.has(c) || !/^[0-9A-Z._-]{1,12}$/.test(c)) return;
+    why.set(c, reason);
+    out.push(c);
+  };
+  for (const h of holdings) push(h.code, "보유");
+  for (const key of sources) {
+    if (key === "community" || key === "news") continue;
+    const src = SOURCES[key];
+    if (!src) continue;
+    const rows = sourceData[src.dataKey] ?? [];
+    rows.slice(0, 8).forEach((r, i) => push(r.symbol ?? r.code, `${src.evidenceLabel} ${r.no ?? i + 1}위`));
+  }
+  for (const s of newsStocks) push(s.code, `뉴스 ${s.articleNos.length}건`);
+  return out.slice(0, max).map((code) => ({ code, why: why.get(code) }));
+}
+
+/**
+ * [커뮤니티 민심 — 내 후보·보유 종목 조회] 블록 — 조회 결과를 줄당 1~2줄로. 보유가 0인 계좌에서도 증거 줄 밖에 보일 자리가 없어서
+ * 이 섹션이 필요하다(2026-12-29 드라이런: 7픽이 전부 volume:N 만 인용). 인용은 "community:조회N".
+ */
+export function serializeCommunityLookupSection(lookup, targets = []) {
+  const head = "## 커뮤니티 민심 — 내 후보·보유 종목 조회";
+  const rows = (lookup ?? []).filter((s) => s && !s.error && !s.unavailable);
+  if (!rows.length) return `${head}\n(오늘 조회 결과 없음)`;
+  const whyOf = (s) => targets.find((t) => stockCode6(t.code) === stockCode6(s.code))?.why ?? null;
+  const lines = rows.map((s, i) => {
+    const base = `[조회 ${i + 1}] ${s.name}(${stockCode6(s.code)})${whyOf(s) ? ` · ${whyOf(s)}` : ""}`;
+    if (s.noInfo || !s.n) return `${base} · ${s.n ? `게시글 ${s.n}건 중 투자 언급 없음` : "게시글 없음"} — 민심 없음`;
+    const { positive: P, negative: N } = s.sentiment;
+    return `${base} · 민심 ${toneLabel(s.tone)}(긍정 ${P}·부정 ${N} / ${s.n}건) · ${s.keywords.join(" · ")}${s.key_event && s.key_event !== "없음" ? ` · 사건: ${s.key_event}` : ""}\n  요약: ${s.summary}`;
+  });
+  return [head, "타 소스(내 후보·보유·뉴스)에서 고른 종목을 토스증권 종목토론방 민심으로 돌려본 줄이다(LLM 요약·비공식 API·최신 글 기준). 사실이고 사고 파는 건 네가 정한다. 인용은 community:조회N.", ...lines].join("\n");
+}
 
 /**
  * 패턴분석기의 completeChartLookup 과 같은 자리 — 커뮤니티를 자기 소스로 가진 트레이더가
  * 타 소스(뉴스 종목·보유 종목)에서 뽑은 코드를 tossjongto /api/lookup 에 넣어 민심 요약을 채운다.
  * sourceData.communityLookup 에 추가(핫 피드에 이미 있는 종목은 제외). 커뮤니티 소스를 가져오지 않은 턴이면 0.
  */
-export async function completeCommunityLookup(sourceData, codes, { key = null, log = () => {}, limit = COMMUNITY_LOOKUP_MAX, base = communityBase(), cacheDir = null, date = kstDate() } = {}) {
+export async function completeCommunityLookup(sourceData, codes, { key = null, log = () => {}, limit = Math.max(COMMUNITY_LOOKUP_MAX, COMMUNITY_LOOKUP_DEFAULT_MAX), base = communityBase(), cacheDir = null, date = kstDate() } = {}) {
   if (!Array.isArray(sourceData?.communityStocks)) return 0;
-  const wanted = [...new Set((codes ?? []).map((c) => String(c ?? "").trim().toUpperCase()).filter((c) => /^[0-9A-Z._-]{1,12}$/.test(c)))].slice(0, limit);
+  const wanted = [...new Set((codes ?? []).map((c) => String((typeof c === "object" ? c?.code : c) ?? "").trim().toUpperCase()).filter((c) => /^[0-9A-Z._-]{1,12}$/.test(c)))].slice(0, limit);
   if (!wanted.length) return 0;
   const have = new Set([...sourceData.communityStocks, ...(sourceData.communityLookup ?? [])].map((s) => s.subjectId).filter(Boolean));
   const { lookup, meta } = await fetchCommunityDigest({ key, hot: false, codes: wanted, exclude: [...have], log, base, date, ...(cacheDir ? { cacheDir } : {}) });

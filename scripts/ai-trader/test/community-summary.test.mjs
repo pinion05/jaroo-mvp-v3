@@ -69,5 +69,7 @@ test("블록 직렬화 — 수집 실패·빈 목록·noInfo 축약", () => {
   assert.equal(serializeCommunityBlock([]), "", "레지스트리 계약: 빈 데이터 → 빈 블록");
   assert.equal(serializeCommunityBlock([{ unavailable: "수집 실패 — HTTP 502" }]), "(커뮤니티 소스 수집 실패 — HTTP 502)");
   const s = serializeCommunityBlock([{ code: "A038500", name: "삼표시멘트", hotRank: 4, n: 0, noInfo: true, sentiment: { positive: 0, negative: 0, neutral: 0 }, tone: "neutral", keywords: [], summary: "", bull: [], bear: [], key_event: "없음" }]);
-  assert.match(s, /\[1\] 삼표시멘트\(038500\) · 핫 4위 · 투자 관련 글 0건 — 민심 요약 없음/);
+  assert.match(s, /\[1\] 삼표시멘트\(038500\) · 핫 4위 · 게시글 없음 — 민심 요약 없음/);
+  assert.deepEqual(cleanKeywords(["4만원", "3만원", "상한가"], "X"), ["상한가"], "만원 단위 가격 조각도 제외");
+  assert.deepEqual(cleanKeywords(["4만원", "3만원", "상한가"], "X"), ["상한가"], "만원 단위 가격 조각도 제외");
 });
