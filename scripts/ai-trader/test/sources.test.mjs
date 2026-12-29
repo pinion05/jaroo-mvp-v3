@@ -10,9 +10,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
+import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource, normalizeSourceKeys, mergeSourceResults, fetchSources, completeChartLookup, screenerRank, volumeStats, CHART_SCREENER_PARAMS } from "../sources.mjs";
+import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource, normalizeSourceKeys, mergeSourceResults, fetchSources, completeChartLookup, completeCommunityLookup, screenerRank, volumeStats, CHART_SCREENER_PARAMS } from "../sources.mjs";
+import { applyGuards } from "../community-summary.mjs";
 import { PERSONAS, getPersonaSources } from "../turns.mjs";
 import { PERSONA_AGENTS, personaSources } from "../personas.mjs";
 import { buildDump, collectEvidence, serializeHoldingsSection, withEvidence } from "../dump-builder.mjs";
@@ -477,4 +479,42 @@ test("스크리너 종합 점수·거래량 통계 식 — krchart 와 같다(�
   assert.deepEqual(volumeStats(Array.from({ length: 21 }, () => ({ volume: 100 }))), [1, 0], "평균과 같으면 초과 아님");
   // 22봉 100 → 3봉 150: 마지막 봉 기준 직전 20봉 평균 105 → 1.43배, 최근 3봉이 각각 자기 직전 20봉 평균(105·107.5·100)을 넘는다
   assert.deepEqual(volumeStats([...Array.from({ length: 22 }, () => ({ volume: 100 })), ...Array.from({ length: 3 }, () => ({ volume: 150 }))]), [1.43, 3]);
+});
+
+
+test("커뮤니티 조회 — 타 소스 종목(뉴스·보유)을 tossjongto 에 넣어 민심 채우기(캐시 히트·LLM 신규·미해결·핫 중복 제외)", async () => {
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "community-lookup-"));
+  // SK하이닉스는 캐시에 이미 있음 → LLM 0회. 케이아이엔엑스는 캐시 없음 → LLM 1회(스텁). 핫 피드의 삼성전자는 제외. 999999 는 미해결.
+  const cachedSummary = { ...applyGuards({ sentiment: { positive: 12, negative: 3, neutral: 40 }, summary: "HBM 호조 기대.", keywords: ["HBM", "업황"] }, 55, { name: "SK하이닉스" }) };
+  await fs.mkdir(path.join(tmp, AS_OF), { recursive: true });
+  await fs.writeFile(path.join(tmp, AS_OF, "KR7000660001.json"), JSON.stringify({ cachedAt: new Date().toISOString(), hash: "abc", n: 55, model: "test", summary: cachedSummary }));
+  const llmJson = { noise_idx: [], noise_ratio: 0.2, sentiment: { positive: 30, negative: 5, neutral: 20 }, catalysts: [{ idx: 1, event: "12/30 실적 발표", type: "event" }],
+    summary: "실적 발표 기대감.", keywords: ["실적", "발표"], bull: [{ point: "실적 기대", posts: [{ idx: 1 }] }], bear: [], key_event: "없음" };
+  const routes = {
+    "^https://comm/api/lookup\\?codes=": { results: [
+      { code: "005930", stockCode: "A005930", subjectId: "KR7005930003", name: "삼성전자", found: true },
+      { code: "000660", stockCode: "A000660", subjectId: "KR7000660001", name: "SK하이닉스", found: true },
+      { code: "093320", stockCode: "A093320", subjectId: "KR7093320000", name: "케이아이엔엑스", found: true },
+      { code: "999999", stockCode: null, subjectId: null, name: null, found: false },
+    ] },
+    "^https://comm/api/comments": { comments: Array.from({ length: 22 }, (_, i) => ({ id: `c${i}`, title: "", text: `글 ${i}`, like: i, createdAt: null })), totalCount: 22 },
+    "^https://openrouter\\.ai/api/v1/chat/completions": { choices: [{ message: { content: "```json\n" + JSON.stringify(llmJson) + "\n```" } }], usage: { prompt_tokens: 1000, completion_tokens: 100, cost: 0.0001 } },
+  };
+  const logs = [];
+  const sd = { communityStocks: [{ code: "A005930", name: "삼성전자", subjectId: "KR7005930003", n: 50, sentiment: { positive: 10, negative: 20, neutral: 20 }, tone: "fear", keywords: ["외국인 매도", "자사주"], summary: "x", bull: [], bear: [], key_event: "없음" }] };
+  const { result, calls } = await withFetch(routes, async () => completeCommunityLookup(sd, ["000660", "093320", "005930", "999999", "005930", "bad code"], { key: "test-key", base: "https://comm", cacheDir: tmp, date: AS_OF, log: (l) => logs.push(l) }));
+  assert.equal(result, 2, "핫 피드에 이미 있는 삼성전자·미해결 999999·잘못된 코드는 제외하고 2종목");
+  assert.deepEqual(sd.communityLookup.map((x) => [x.code, x.name, x.cache]), [["A000660", "SK하이닉스", "ttl"], ["A093320", "케이아이엔엑스", "new"]], "캐시 히트(ttl)와 LLM 신규(new)");
+  assert.equal(sd.communityLookup[1].key_event, "12/30 실적 발표", "신규 분석은 코드 가드를 거친다");
+  assert.equal(calls.filter((u) => u.includes("/api/lookup?codes=")).length, 1, "조회는 배치 1회");
+  assert.equal(calls.filter((u) => u.includes("chat/completions")).length, 1, "캐시 히트 종목은 LLM 을 부르지 않는다: " + calls.filter((u) => u.includes("chat")).join(" | "));
+  assert.ok(calls.some((u) => u.includes("subjectId=KR7093320000")) && !calls.some((u) => u.includes("subjectId=KR7000660001")), "TTL 내 캐시 종목은 댓글 조회도 생략");
+  assert.match(logs.at(-1), /커뮤니티 조회: 2종목\(LLM 1회 · 캐시 1 · \$0\.0001 · \d+초\) — 뉴스·보유 종목 4개 · 핫\/기존 1개 제외 · 미해결 1/);
+  // 증거 줄 — 보유 종목·뉴스 종목 확인 모두 조회 결과를 읽는다
+  assert.equal(SOURCES.community.evidence({ code: "000660", name: "SK하이닉스" }, sd), "민심 과열(12/3) · HBM 업황");
+  assert.equal(SOURCES.community.evidence({ code: "093320", name: "케이아이엔엑스" }, sd), "민심 과열(30/5) · 실적 발표");
+  assert.equal(SOURCES.community.newsEvidence({ code: "000660", name: "SK하이닉스" }, sd), "민심 과열(12/3) · HBM 업황");
+  assert.equal(SOURCES.community.evidence({ code: "005930", name: "삼성전자" }, sd), "민심 공포(10/20) · 외국인 매도 자사주", "핫 피드가 우선");
+  assert.equal(await completeCommunityLookup({}, ["000660"], { key: "k" }), 0, "커뮤니티 소스를 받지 않은 턴이면 아무것도 안 한다");
+  await fs.rm(tmp, { recursive: true, force: true });
 });

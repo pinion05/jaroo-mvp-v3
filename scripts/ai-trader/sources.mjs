@@ -39,7 +39,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getKey } from "./llm.mjs";
-import { fetchCommunityDigest, serializeCommunityBlock, stockCode6, toneLabel, communityBase } from "./community-summary.mjs";
+import { fetchCommunityDigest, serializeCommunityBlock, stockCode6, toneLabel, communityBase, kstDate } from "./community-summary.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UNIVERSE_PATH = path.resolve(__dirname, "..", "..", "src/lib/data/instrument-universe.json");
@@ -236,7 +236,7 @@ export function newsStockEvidence(key, stock, sourceData = {}) {
 
 // ---------------------------------------------------------------- 커뮤니티 민심 ([커뮤니티] 증거)
 //
-// 토스증권 종목토론방 상위 종목의 LLM 요약(SOURCES.community, 모든 인격 에이전트의 공통 피드).
+// 토스증권 종목토론방 상위 종목의 LLM 요약(SOURCES.community — 탑승이·메뚜기의 자기 소스) + 타 소스 종목 조회(communityLookup).
 // 보유 종목이 오늘 상위 목록에 있으면 민심·긍/부정 개수·키워드, 없으면 "상위 목록 없음" — 뉴스의 "언급 없음"처럼 사실대로.
 export function communityStockLine(s) {
   if (!s) return null;
@@ -245,14 +245,40 @@ export function communityStockLine(s) {
   if (s.noInfo || !s.n) return "요약 없음";
   return `민심 ${toneLabel(s.tone)}(${s.sentiment.positive}/${s.sentiment.negative}) · ${s.keywords.slice(0, 2).join(" ")}`;
 }
+/** 보유/뉴스 종목의 커뮤니티 요약 — 핫 피드(communityStocks) 먼저, 없으면 조회 결과(communityLookup, 타 소스 종목을 tossjongto 에 넣어 받은 것) */
+const findCommunityStock = (d, code) => {
+  const c = stockCode6(code);
+  return (d?.communityStocks ?? []).find((x) => stockCode6(x.code) === c) ?? (d?.communityLookup ?? []).find((x) => stockCode6(x.code) === c) ?? null;
+};
 const evidenceCommunity = (h, d) => {
-  const s = (d?.communityStocks ?? []).find((x) => stockCode6(x.code) === stockCode6(h.code));
+  const s = findCommunityStock(d, h.code);
   return s ? communityStockLine(s) : "상위 목록 없음";
 };
 const communityNewsEvidence = (stock, d) => {
-  const s = (d.communityStocks ?? []).find((x) => stockCode6(x.code) === stockCode6(stock.code));
+  const s = findCommunityStock(d, stock.code);
   return s && !s.unavailable ? communityStockLine(s) : null;
 };
+/** 조회 상한 — 뉴스 종목(≤12)·보유 종목을 더해도 이 안에서 끝난다(종목당 약 $0.0001·수 초) */
+export const COMMUNITY_LOOKUP_MAX = Number(process.env.COMMUNITY_LOOKUP_MAX) > 0 ? Math.round(Number(process.env.COMMUNITY_LOOKUP_MAX)) : 16;
+
+/**
+ * 패턴분석기의 completeChartLookup 과 같은 자리 — 커뮤니티를 자기 소스로 가진 트레이더가
+ * 타 소스(뉴스 종목·보유 종목)에서 뽑은 코드를 tossjongto /api/lookup 에 넣어 민심 요약을 채운다.
+ * sourceData.communityLookup 에 추가(핫 피드에 이미 있는 종목은 제외). 커뮤니티 소스를 가져오지 않은 턴이면 0.
+ */
+export async function completeCommunityLookup(sourceData, codes, { key = null, log = () => {}, limit = COMMUNITY_LOOKUP_MAX, base = communityBase(), cacheDir = null, date = kstDate() } = {}) {
+  if (!Array.isArray(sourceData?.communityStocks)) return 0;
+  const wanted = [...new Set((codes ?? []).map((c) => String(c ?? "").trim().toUpperCase()).filter((c) => /^[0-9A-Z._-]{1,12}$/.test(c)))].slice(0, limit);
+  if (!wanted.length) return 0;
+  const have = new Set([...sourceData.communityStocks, ...(sourceData.communityLookup ?? [])].map((s) => s.subjectId).filter(Boolean));
+  const { lookup, meta } = await fetchCommunityDigest({ key, hot: false, codes: wanted, exclude: [...have], log, base, date, ...(cacheDir ? { cacheDir } : {}) });
+  const added = lookup.filter((s) => !have.has(s.subjectId));
+  sourceData.communityLookup = [...(sourceData.communityLookup ?? []), ...added];
+  const resolved = meta.lookedUp;
+  const skipped = meta.excluded ?? 0; // 조회 전에 거른 핫 피드·기존 조회 종목
+  log(`커뮤니티 조회: ${added.length}종목(LLM ${meta.llmCalls}회 · 캐시 ${meta.cacheHits} · $${meta.cost.toFixed(4)} · ${Math.round(meta.elapsedMs / 1000)}초) — 뉴스·보유 종목 ${wanted.length}개${skipped ? ` · 핫/기존 ${skipped}개 제외` : ""}${resolved < wanted.length - skipped ? ` · 미해결 ${wanted.length - skipped - resolved}` : ""}`);
+  return added.length;
+}
 
 // ---------------------------------------------------------------- 라이브 어댑터 공용
 
@@ -708,7 +734,8 @@ export const SOURCES = {
     newsEvidence: communityNewsEvidence,
     /** 토스증권 종목토론방 상위 종목(핫 TOP10 ∪ 실시간 인기 TOP10, 최대 20) — tossjongto(:18791)가 원문을,
      *  community-summary.mjs 가 LLM 요약(프롬프트 v8·코드 가드·날짜별 캐시)을 맡는다(네이버 뉴스 50건과 같은 책임 분리).
-     *  모든 인격 에이전트의 공통 피드라 기본은 실패 시 빈 블록+사유로 턴을 지킨다 — COMMUNITY_SOURCE_REQUIRED=1 이면 throw. */
+     *  공통 피드가 아니라 **커뮤니티를 자기 소스로 가진 트레이더(탑승이·메뚜기)**만 싣는다. 타 소스 종목의 민심은 completeCommunityLookup.
+     *  실패 시 기본은 빈 블록+사유로 턴을 지킨다 — COMMUNITY_SOURCE_REQUIRED=1 이면 throw. */
     async fetch() {
       const base = communityBase();
       const logLines = [];

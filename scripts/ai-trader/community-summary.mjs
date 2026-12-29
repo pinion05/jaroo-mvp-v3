@@ -3,10 +3,16 @@
 // 최신 게시글을 받아 LLM 으로 요약하고, 결과를 날짜별 캐시에 남긴다. 네이버 뉴스 50건이
 // "크롤러(:13020)는 원문만, LLM 해석은 jaroo"로 나뉘 것과 같은 책임 분리다.
 //
-//   tossjongto(:18791, raw JSON)  →  이 모듈(fetch+LLM+캐시)  →  sources.mjs SOURCES.community  →  덤프 블록
+//   tossjongto(:18791, raw JSON)  →  이 모듈(fetch+LLM+캐시)  →  sources.mjs SOURCES.community  →  탑승이·메뚜기 덤프 블록
+//
+// 두 가지 경로(둘 다 같은 캐시·가드를 쓴다)
+//   A. 핫 피드   — 커뮤니티를 "자기 소스"로 가진 트레이더(탑승이·메뚜기)의 덤프 블록. 공통 피드가 아니다.
+//   B. 조회(lookup) — 패턴분석기(krchart /api/analyze?symbol=)처럼, 타 소스(뉴스 종목·보유 종목)에서 뽑은 코드를
+//      tossjongto /api/lookup 에 넣어 그 종목의 민심만 가져온다 → 보유 종목 증거 줄·[뉴스 종목 — 내 소스로 확인] 줄에 붙는다.
 //
 // 데이터 흐름
 //   1) GET /api/morning            아침 브리핑(핫 TOP10 ∪ 실시간 인기 TOP10, 최대 20종목). 없으면 /api/hot 으로 폴백.
+//   1b) GET /api/lookup?codes=     코드 → subjectId(KR 은 ISIN 유도)·종목명·오늘 핫/인기 순위 (조회 경로)
 //   2) GET /api/comments?subjectId&sort=RECENT&pages=N   종목별 최신 글 N×11건(중복 제거)
 //   3) LLM 요약 — prompts/community-sentiment.txt(10회 튜닝 최종안 v8, solar-mini 용이지만 상위 모델에도 무해)
 //   4) 코드 가드 — 무투자 분기 강제 · 키워드 3개·금지어 제거 · key_event 채움 · tone 코드 계산
@@ -18,7 +24,7 @@
 //   COMMUNITY_CACHE_TTL_MIN (같은 날 같은 종목 재요약 없이 재사용, 기본 180) · COMMUNITY_LLM_CONCURRENCY (기본 3)
 //   AI_TRADER_COMMUNITY_MODEL (요약 모델, 기본 upstage/solar-mini-4-5) · COMMUNITY_SOURCE_REQUIRED=1 (실패 시 throw, 기본은 빈 블록)
 //
-// CLI: node scripts/ai-trader/community-summary.mjs [--pages 5] [--limit 3] [--refresh] [--json]
+// CLI: node scripts/ai-trader/community-summary.mjs [--pages 5] [--limit 3] [--refresh] [--json] [--codes 005930,NVDA (핫 피드 없이 조회만)]
 
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -143,6 +149,24 @@ export async function fetchTopStocks(base = communityBase()) {
   }));
 }
 
+/** 코드 일괄 조회 → 커뮤니티 종목(틀은 핫 피드와 같다). 못 찾은 코드는 빠진다. */
+export async function lookupStocks(base, codes) {
+  const list = [...new Set((codes ?? []).map((c) => String(c ?? "").trim().toUpperCase()).filter((c) => /^[0-9A-Z._-]{1,12}$/.test(c)))];
+  if (!list.length) return [];
+  const out = [];
+  for (let i = 0; i < list.length; i += 40) {
+    const d = await jget(`${base}/api/lookup?codes=${list.slice(i, i + 40).map(encodeURIComponent).join(",")}`, 45000);
+    for (const r of d?.results ?? []) {
+      if (!r?.found || !r.subjectId) continue;
+      out.push({
+        subjectId: r.subjectId, code: r.stockCode || r.code, name: r.name || r.code, order: out.length + 1,
+        hotRank: r.hotRank ?? null, rtRank: r.rtRank ?? null, recentCommentCount: null, fluctuation: null, risk: false, lookedUp: true,
+      });
+    }
+  }
+  return out;
+}
+
 export async function fetchComments(base, subjectId, pages) {
   // 캐시 미스 시 tossjongto 가 Toss 에서 순차 조회한다 — 미국 종목은 30초를 넘기는 경우가 있었다(2026-12-29 실측) → 60초·1회 재시도
   const url = `${base}/api/comments?subjectType=STOCK&subjectId=${encodeURIComponent(subjectId)}&sort=RECENT&pages=${pages}`;
@@ -193,14 +217,28 @@ export async function fetchCommunityDigest({
   ttlMin = int(process.env.COMMUNITY_CACHE_TTL_MIN, 180), concurrency = int(process.env.COMMUNITY_LLM_CONCURRENCY, 3),
   model = process.env.AI_TRADER_COMMUNITY_MODEL ?? COMMUNITY_MODEL, refresh = false, limit = null, log = () => {},
   cacheDir = CACHE_DIR, date = kstDate(), now = new Date(),
+  hot = true, codes = [], exclude = [],
 } = {}) {
   const t0 = Date.now();
-  const meta = { date, base, model, requested: 0, summarized: 0, llmCalls: 0, cacheHits: 0, cost: 0, promptTokens: 0, completionTokens: 0 };
-  let top = await fetchTopStocks(base);
+  const meta = { date, base, model, requested: 0, summarized: 0, llmCalls: 0, cacheHits: 0, cost: 0, promptTokens: 0, completionTokens: 0, lookedUp: 0 };
   const seen = new Set();
+  let top = hot ? await fetchTopStocks(base) : [];
   top = top.filter((s) => s.subjectId && /^[A-Z]{2}[A-Z0-9]{8,14}$/.test(s.subjectId) && !seen.has(s.subjectId) && seen.add(s.subjectId));
   if (limit) top = top.slice(0, limit);
   top = top.slice(0, maxStocks);
+  if (codes.length) {
+    // 조회 경로 — 핫 피드에 이미 있는 종목(subjectId)은 요약 자체를 하지 않는다(중복 LLM 방지)
+    const skip = new Set([...seen, ...exclude.filter(Boolean)]);
+    let dropped = 0;
+    const extra = (await lookupStocks(base, codes)).filter((s) => {
+      if (skip.has(s.subjectId)) { dropped++; return false; }
+      skip.add(s.subjectId);
+      return true;
+    });
+    top = [...top, ...extra];
+    meta.lookedUp = extra.length;
+    meta.excluded = dropped;
+  }
   meta.requested = top.length;
   const template = await fs.readFile(PROMPT_PATH, "utf8");
   let llmKey = key;
@@ -248,7 +286,8 @@ export async function fetchCommunityDigest({
     return { ...s, ...summary, n: comments.length, totalCount, model: rec.model, cost, cachedAt: rec.cachedAt, cache: "new" };
   });
   meta.elapsedMs = Date.now() - t0;
-  return { stocks, meta };
+  const lookup = stocks.filter((s) => s.lookedUp);
+  return { stocks: stocks.filter((s) => !s.lookedUp), lookup, all: stocks, meta };
 }
 
 // ---------------------------------------------------------------- 직렬화 (덤프 블록 — 결정적)
@@ -284,12 +323,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   const flag = (n) => args.includes(n);
   const val = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
+  const codes = val("--codes", "") ? val("--codes", "").split(",").map((s) => s.trim()).filter(Boolean) : [];
   const digest = await fetchCommunityDigest({
     pages: int(val("--pages", process.env.COMMUNITY_PAGES), 5), limit: int(val("--limit", null), null), refresh: flag("--refresh"),
+    hot: !flag("--codes") && codes.length === 0 ? true : !flag("--lookup-only"), codes,
     log: (m) => console.error(`[community] ${m}`),
   });
   const out = flag("--json")
     ? JSON.stringify(digest, null, 2)
-    : `${serializeCommunityBlock(digest.stocks, { fetchedAt: `${digest.meta.date} ${kstClock()}` })}\n\n-- meta: ${JSON.stringify(digest.meta)}`;
+    : `${serializeCommunityBlock([...digest.stocks, ...digest.lookup], { fetchedAt: `${digest.meta.date} ${kstClock()}` })}\n\n-- meta: ${JSON.stringify(digest.meta)}`;
   process.stdout.write(`${out}\n`);
 }
