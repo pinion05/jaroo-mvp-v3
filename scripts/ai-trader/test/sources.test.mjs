@@ -14,7 +14,7 @@ import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { EVIDENCE_LINE_ORDER, SOURCES, SOURCE_KEYS, getSource, normalizeSourceKeys, mergeSourceResults, fetchSources, completeChartLookup, completeCommunityLookup, communityLookupTargets, serializeCommunityLookupSection, screenerRank, volumeStats, CHART_SCREENER_PARAMS } from "../sources.mjs";
-import { applyGuards } from "../community-summary.mjs";
+import { applyGuards, fetchCommunityDigest } from "../community-summary.mjs";
 import { PERSONAS, getPersonaSources } from "../turns.mjs";
 import { PERSONA_AGENTS, personaSources } from "../personas.mjs";
 import { buildDump, collectEvidence, serializeHoldingsSection, withEvidence } from "../dump-builder.mjs";
@@ -315,7 +315,7 @@ async function withFetch(routes, fn) {
     calls.push(String(url));
     const hit = Object.entries(routes).find(([re]) => new RegExp(re).test(String(url)));
     if (!hit) return new Response(JSON.stringify({ error: "no route" }), { status: 404 });
-    const val = typeof hit[1] === "function" ? hit[1](String(url)) : hit[1];
+    const val = typeof hit[1] === "function" ? await hit[1](String(url)) : hit[1]; // async 라우트(지연 흉내) 지원
     return new Response(typeof val === "string" ? val : JSON.stringify(val), { status: 200, headers: { "content-type": typeof val === "string" ? "text/plain" : "application/json" } });
   };
   try { return { result: await fn(), calls }; } finally { globalThis.fetch = orig; }
@@ -547,4 +547,22 @@ test("커뮤니티 조회 대상·섹션 — 보유 → 자기 소스 후보(소
   const dump = buildDump({ sources: ["volume", "community"], sourceData: { volumeRows: [], communityStocks: [] }, holdings: [], asOf: AS_OF, extraBlocks: [sec] });
   assert.ok(dump.text.includes("## 커뮤니티 민심 — 내 후보·보유 종목 조회"), "extraBlocks 로 덤프에 싣는다(보유 0 계좌에서도 보인다)");
   assert.ok(dump.text.indexOf("[조회 1]") < dump.text.indexOf("## 보유 종목"), "보유 섹션 앞");
+});
+
+test("커뮤니티 시간 예산 — 넘기면 시작하지 않은 종목은 건너뛴다(턴 타임아웃 보호)", async () => {
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "community-budget-"));
+  const hot = { report: { report: { stocks: Array.from({ length: 6 }, (_, i) => ({ subjectId: `KR70000000${i}`, code: `A0000000${i}`, name: `주식${i}`, hotRank: i + 1 })) } } };
+  let chatCalls = 0;
+  const routes = {
+    "/api/morning": hot,
+    "/api/comments": async () => { await new Promise((r) => setTimeout(r, 8)); return { comments: [{ id: "c1", title: "", text: "글", like: 0, createdAt: null }], totalCount: 1 }; }, // 종목당 8ms — 예산 1ms면 첫 종목만 시작
+    "chat/completions": () => { chatCalls++; return { choices: [{ message: { content: '{"sentiment":{"positive":1,"negative":1},"summary":"s","keywords":["k"],"bull":[],"bear":[],"key_event":"없음"}' } }], usage: { prompt_tokens: 10, completion_tokens: 5, cost: 0 } }; },
+  };
+  const { result } = await withFetch(routes, async () => fetchCommunityDigest({ key: "k", base: "http://x", cacheDir: tmp, date: AS_OF, concurrency: 1, budgetMs: 1, log: () => {} }));
+  assert.ok(result.stocks.length <= 1, "예산 1ms → 시작한 것(≤1)만 끝까지, 나머지는 건너뜀");
+  assert.equal(result.stocks.length + result.meta.skipped, 6); assert.equal(result.meta.requested, 6);
+  assert.equal(chatCalls, result.stocks.length, "건너뛴 종목은 LLM 도 부르지 않는다");
+  const { result: r2 } = await withFetch(routes, async () => fetchCommunityDigest({ key: "k", base: "http://x", cacheDir: tmp, date: AS_OF, concurrency: 3, budgetMs: 60000, log: () => {} }));
+  assert.equal(r2.stocks.length, 6); assert.equal(r2.meta.skipped, 0); assert.equal(chatCalls, 6, "여유 예산에서는 전부 요약");
+  await fs.rm(tmp, { recursive: true, force: true });
 });

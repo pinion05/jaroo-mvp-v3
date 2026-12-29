@@ -22,6 +22,7 @@
 //   COMMUNITY_BASE_URL (기본 https://pop-os.tailcff214.ts.net:18791 · tailnet HTTPS 게이트)
 //   COMMUNITY_PAGES (종목당 페이지, 11건/페이지, 기본 5) · COMMUNITY_MAX_STOCKS (기본 20)
 //   COMMUNITY_CACHE_TTL_MIN (같은 날 같은 종목 재요약 없이 재사용, 기본 180) · COMMUNITY_LLM_CONCURRENCY (기본 3)
+//   COMMUNITY_HOT_BUDGET_MS(180000) · COMMUNITY_LOOKUP_BUDGET_MS(240000) — 시간 예산, 넘기면 시작 안 한 종목은 건너뜀(턴 타임아웃 보호)
 //   AI_TRADER_COMMUNITY_MODEL (요약 모델, 기본 upstage/solar-mini-4-5) · COMMUNITY_SOURCE_REQUIRED=1 (실패 시 throw, 기본은 빈 블록)
 //
 // CLI: node scripts/ai-trader/community-summary.mjs [--pages 5] [--limit 3] [--refresh] [--json] [--codes 005930,NVDA (핫 피드 없이 조회만)]
@@ -200,13 +201,24 @@ async function writeCache(file, obj) {
   await fs.writeFile(file, JSON.stringify(obj));
 }
 
-async function pool(items, concurrency, worker) {
+/** 동시 실행 워커 풀. budgetMs 를 넘기면 아직 시작하지 않은 종목은 null(건너뜀) — 시작한 종목은 끝까지 한다. */
+async function pool(items, concurrency, worker, { t0 = Date.now(), budgetMs = 0, onSkip = () => {} } = {}) {
   const results = new Array(items.length);
   let next = 0;
-  const run = async () => { while (next < items.length) { const i = next++; results[i] = await worker(items[i], i); } };
+  const run = async () => {
+    while (next < items.length) {
+      const i = next++;
+      if (budgetMs && Date.now() - t0 > budgetMs) { onSkip(items[i]); results[i] = null; continue; }
+      results[i] = await worker(items[i], i);
+    }
+  };
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, run));
   return results;
 }
+
+/** 시간 예산 — Toss 업스트림이 느려도 턴 타임아웃(일일 스크립트 900초)을 침범하지 않게 한다. 시작한 종목은 끝까지. */
+export const HOT_BUDGET_MS = Number(process.env.COMMUNITY_HOT_BUDGET_MS) > 0 ? Number(process.env.COMMUNITY_HOT_BUDGET_MS) : 180_000;
+export const LOOKUP_BUDGET_MS = Number(process.env.COMMUNITY_LOOKUP_BUDGET_MS) > 0 ? Number(process.env.COMMUNITY_LOOKUP_BUDGET_MS) : 240_000;
 
 /**
  * 상위 종목 목록 → 종목별 요약(캐시 우선). 반환 { stocks, meta }.
@@ -217,10 +229,11 @@ export async function fetchCommunityDigest({
   ttlMin = int(process.env.COMMUNITY_CACHE_TTL_MIN, 180), concurrency = int(process.env.COMMUNITY_LLM_CONCURRENCY, 3),
   model = process.env.AI_TRADER_COMMUNITY_MODEL ?? COMMUNITY_MODEL, refresh = false, limit = null, log = () => {},
   cacheDir = CACHE_DIR, date = kstDate(), now = new Date(),
-  hot = true, codes = [], exclude = [],
+  hot = true, codes = [], exclude = [], budgetMs = null,
 } = {}) {
   const t0 = Date.now();
-  const meta = { date, base, model, requested: 0, summarized: 0, llmCalls: 0, cacheHits: 0, cost: 0, promptTokens: 0, completionTokens: 0, lookedUp: 0 };
+  const budget = budgetMs ?? (hot ? HOT_BUDGET_MS : LOOKUP_BUDGET_MS);
+  const meta = { date, base, model, requested: 0, summarized: 0, llmCalls: 0, cacheHits: 0, cost: 0, promptTokens: 0, completionTokens: 0, lookedUp: 0, skipped: 0 };
   const seen = new Set();
   let top = hot ? await fetchTopStocks(base) : [];
   top = top.filter((s) => s.subjectId && /^[A-Z]{2}[A-Z0-9]{8,14}$/.test(s.subjectId) && !seen.has(s.subjectId) && seen.add(s.subjectId));
@@ -242,7 +255,7 @@ export async function fetchCommunityDigest({
   meta.requested = top.length;
   const template = await fs.readFile(PROMPT_PATH, "utf8");
   let llmKey = key;
-  const stocks = await pool(top, concurrency, async (s) => {
+  const stocks = (await pool(top, concurrency, async (s) => {
     const file = path.join(cacheDir, date, `${s.subjectId}.json`);
     const cached = refresh ? null : await readCache(file);
     if (cached?.summary && Date.now() - Date.parse(cached.cachedAt) < ttlMin * 60_000) {
@@ -284,7 +297,8 @@ export async function fetchCommunityDigest({
     await writeCache(file, rec).catch((e) => log(`캐시 저장 실패 ${s.name}: ${e.message}`));
     meta.summarized++;
     return { ...s, ...summary, n: comments.length, totalCount, model: rec.model, cost, cachedAt: rec.cachedAt, cache: "new" };
-  });
+  }, { t0, budgetMs: budget, onSkip: () => { meta.skipped++; } })).filter(Boolean);
+  if (meta.skipped) log(`시간 예산 ${Math.round(budget / 1000)}초 소진 — 시작하지 않은 ${meta.skipped}종목 건너뜀`);
   meta.elapsedMs = Date.now() - t0;
   const lookup = stocks.filter((s) => s.lookedUp);
   return { stocks: stocks.filter((s) => !s.lookedUp), lookup, all: stocks, meta };

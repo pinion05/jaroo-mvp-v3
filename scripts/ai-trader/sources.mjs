@@ -322,7 +322,7 @@ export async function completeCommunityLookup(sourceData, codes, { key = null, l
   sourceData.communityLookup = [...(sourceData.communityLookup ?? []), ...added];
   const resolved = meta.lookedUp;
   const skipped = meta.excluded ?? 0; // 조회 전에 거른 핫 피드·기존 조회 종목
-  log(`커뮤니티 조회: ${added.length}종목(LLM ${meta.llmCalls}회 · 캐시 ${meta.cacheHits} · $${meta.cost.toFixed(4)} · ${Math.round(meta.elapsedMs / 1000)}초) — 뉴스·보유 종목 ${wanted.length}개${skipped ? ` · 핫/기존 ${skipped}개 제외` : ""}${resolved < wanted.length - skipped ? ` · 미해결 ${wanted.length - skipped - resolved}` : ""}`);
+  log(`커뮤니티 조회: ${added.length}종목(LLM ${meta.llmCalls}회 · 캐시 ${meta.cacheHits} · $${meta.cost.toFixed(4)} · ${Math.round(meta.elapsedMs / 1000)}초) — 뉴스·보유 종목 ${wanted.length}개${skipped ? ` · 핫/기존 ${skipped}개 제외` : ""}${meta.skipped ? ` · 시간 예산으로 ${meta.skipped}개 건너뜀` : ""}${resolved < wanted.length - skipped - meta.skipped ? ` · 미해결 ${wanted.length - skipped - meta.skipped - resolved}` : ""}`);
   return added.length;
 }
 
@@ -796,7 +796,7 @@ export const SOURCES = {
           nameToCode,
           priceOf: null,
           log: [
-            `커뮤니티 덤프: ${digest.stocks.length}종목 · LLM ${m.llmCalls}회(신규) · 캐시 ${m.cacheHits} · $${m.cost.toFixed(4)} · ${Math.round(m.elapsedMs / 1000)}초`,
+            `커뮤니티 덤프: ${digest.stocks.length}종목 · LLM ${m.llmCalls}회(신규) · 캐시 ${m.cacheHits}${m.skipped ? ` · 시간 예산으로 ${m.skipped}종목 건너뜀` : ""} · $${m.cost.toFixed(4)} · ${Math.round(m.elapsedMs / 1000)}초`,
             ...logLines,
           ].join("\n"),
         };
