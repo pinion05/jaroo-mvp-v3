@@ -21,7 +21,12 @@ const NAVER_STOCK_BASIC_URL_PREFIX = 'https://m.stock.naver.com/api/stock/';
 const NAVER_STOCK_PRICE_PATH_SUFFIX = '/price?page=1&pageSize=1';
 const NAVER_STOCK_INTEGRATION_PATH_SUFFIX = '/integration';
 const DEFAULT_NAVER_CURRENT_QUOTES_TIMEOUT_MS = 20_000;
-const DEFAULT_NAVER_CURRENT_QUOTES_CONCURRENCY = 4;
+// 네이버 현재가는 코드당 1 요청이라 소요 시간 ≈ ⌈코드 수 / 동시성⌉ × 왕복 시간(RTT) 이다.
+// 운영 서버(Railway, 해외 리전)에서 네이버까지 RTT ≈ 250ms — 11인 원장(108종목)을 동시성 4로
+// 받으면 27 라운드 ≈ 7.5초 걸렸다(2026-12-29 실측). 16으로 올리면 7 라운드 ≈ 2초.
+// 네이버 부하는 웹 프록시(/api/quotes/current)의 단기 캐시가 사용자·폴링 요청을 묶어 상쇄한다.
+// 바꾸려면 NAVER_CURRENT_QUOTES_CONCURRENCY 환경 변수로 덮어쓴다.
+const DEFAULT_NAVER_CURRENT_QUOTES_CONCURRENCY = 16;
 const CURRENT_QUOTES_DIR = path.dirname(fileURLToPath(import.meta.url));
 const KR_EXCHANGE_PRODUCT_UNIVERSE_PATH = path.resolve(
   CURRENT_QUOTES_DIR,

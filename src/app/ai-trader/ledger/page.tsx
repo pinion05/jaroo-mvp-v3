@@ -7,6 +7,12 @@ import { BookOpen, ChevronDown, CircleDollarSign, MessageCircle, RefreshCw } fro
 import { JarooShell } from '@/components/jaroo-shell'
 import { PersonaRoster } from '@/components/ai-trader-persona-roster'
 import { isPersonaSlug, traderProfilePath } from '@/lib/ai-trader/trader-profile-path'
+import {
+  collectLedgerQuoteSymbols,
+  isSameSymbolSet,
+  readCachedLedgerQuoteSymbols,
+  writeCachedLedgerQuoteSymbols,
+} from '@/lib/ai-trader/ledger-quote-symbols'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
@@ -136,6 +142,10 @@ function dayHeadlineRationale(group: DayGroup): string | null {
 // 시세는 홈 화면과 같은 프록시(/api/quotes/current → crawler → 네이버 금융)를 쓴다.
 // 장중(평일 09:00~15:30 KST)엔 15초마다 자동 갱신, 장 밖에는 종가를 1회만 조회한다.
 // 원장 스냅샷은 하루 1회 동기화되지만 평가손익은 보유 수량×평단(스냅샷) × 현재가(실시간)라서 프론트에서 바로 계산된다.
+//
+// 수익률 첫 로드(2026-12-29): 보유 108종목 시세가 prod 에서 7.5초 걸렸고 그 전에 원장(1MB)까지 순차로
+// 기다렸다. (1) 종목 목록은 지난 방문 것을 localStorage 에서 먼저 꺼내 원장과 병렬로 시세를 시작하고,
+// (2) 첫 요청은 ?stale=1 로 서버 캐시의 옛 값(≤5분)을 즉시 받아 뒤에서 갱신한다 — 폴링·새로고침은 옛 값을 쓰지 않는다.
 
 type CurrentQuote = { code?: string | null; price?: number | null; asOf?: string | null; status?: string | null }
 type QuoteMap = Record<string, CurrentQuote>
@@ -331,19 +341,32 @@ export default function AiTraderLedgerPage() {
   const [quotesLoadedAt, setQuotesLoadedAt] = useState<number | null>(null)
   const [quotesFailed, setQuotesFailed] = useState(false)
 
-  const quoteSymbols = useMemo(
-    () => [...new Set((data?.traders ?? []).flatMap((t) => (t.positions ?? []).map((p) => p.symbol)))],
-    [data],
-  )
+  // 원장 기준 실제 종목 집합(정렬) — 원장이 도착한 뒤에만 채운다
+  const ledgerQuoteSymbols = useMemo(() => collectLedgerQuoteSymbols(data?.traders ?? []), [data])
+  // 시세 요청 대상 — 마운트에서는 지난 방문 목록, 원장 도착 뒤에는 실제 집합
+  const [quoteSymbols, setQuoteSymbols] = useState<string[]>([])
+  useEffect(() => {
+    const cached = readCachedLedgerQuoteSymbols()
+    if (cached.length > 0) setQuoteSymbols(cached)
+  }, [])
+  useEffect(() => {
+    if (!data) return
+    writeCachedLedgerQuoteSymbols(ledgerQuoteSymbols)
+    // 같은 집합이면 진행 중인 요청을 끊지 않는다(effect 의존성 바뀜 방지)
+    setQuoteSymbols((prev) => (isSameSymbolSet(prev, ledgerQuoteSymbols) ? prev : ledgerQuoteSymbols))
+  }, [data, ledgerQuoteSymbols])
 
   const loadQuotes = useCallback(
-    async (signal?: AbortSignal) => {
+    async (signal?: AbortSignal, allowStale = false) => {
       if (quoteSymbols.length === 0) return
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), QUOTES_FETCH_TIMEOUT_MS)
       signal?.addEventListener('abort', () => controller.abort(), { once: true })
       try {
-        const res = await fetch(`/api/quotes/current?codes=${quoteSymbols.join(',')}`, { cache: 'no-store', signal: controller.signal })
+        const res = await fetch(`/api/quotes/current?codes=${quoteSymbols.join(',')}${allowStale ? '&stale=1' : ''}`, {
+          cache: 'no-store',
+          signal: controller.signal,
+        })
         const body = await res.json()
         const items = (body?.data?.items ?? []) as CurrentQuote[]
         const ok = items.filter((item) => item.status === 'ok' && typeof item.price === 'number' && item.code)
@@ -366,7 +389,7 @@ export default function AiTraderLedgerPage() {
   useEffect(() => {
     if (quoteSymbols.length === 0) return
     const controller = new AbortController()
-    void loadQuotes(controller.signal)
+    void loadQuotes(controller.signal, true) // 첫 요청 — 서버 캐시의 옛 값을 즉시 받아도 된다
     if (!isKrxMarketOpen()) return () => controller.abort() // 장 밖: 종가 1회만
     const timer = setInterval(() => {
       if (!isKrxMarketOpen()) {
