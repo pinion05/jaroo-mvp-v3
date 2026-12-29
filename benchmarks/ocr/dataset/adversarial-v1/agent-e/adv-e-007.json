@@ -1,0 +1,137 @@
+{
+ "id": "adv-e-007",
+ "broker": "kb",
+ "app": "KB모바일증권",
+ "screen": "보유종목",
+ "image": "adv-e-007.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "KB M-able풍 옐로 헤더 + 표. 열 순서를 [종목명, 평균단가, 손익률, 수량]으로 뒤섞어 수량이 맨 오른쪽에 오게 함. 이름 아래 메타에 코드와 \"매입금액\"을 회색으로 넣어 매입금액을 distractors.quantity에 기록. 수익률은 부호 있는 색상 표기.",
+ "tags": [
+  "app-mock",
+  "kb",
+  "shuffled-columns",
+  "purchase-amount-decoy",
+  "label-synonym",
+  "table"
+ ],
+ "rows": [
+  {
+   "name": "퍼스텍",
+   "quantity": "1",
+   "profitRate": "+46.78",
+   "code": "010820",
+   "averagePrice": "31826",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "31,826"
+    ]
+   }
+  },
+  {
+   "name": "디아이",
+   "quantity": "2",
+   "profitRate": "+14.13",
+   "code": "003160",
+   "averagePrice": "28794",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "57,588"
+    ]
+   }
+  },
+  {
+   "name": "이노진",
+   "quantity": "12",
+   "profitRate": "-1.10",
+   "code": "344860",
+   "averagePrice": "2846",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "34,152"
+    ]
+   }
+  },
+  {
+   "name": "유진증권",
+   "quantity": "4",
+   "profitRate": "+58.90",
+   "code": "001200",
+   "averagePrice": "15358",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "61,432"
+    ]
+   }
+  },
+  {
+   "name": "화성밸브",
+   "quantity": "3",
+   "profitRate": "-15.90",
+   "code": "039610",
+   "averagePrice": "126395",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "379,185"
+    ]
+   }
+  },
+  {
+   "name": "큐앤에스",
+   "quantity": "2",
+   "profitRate": "+37.13",
+   "code": "052880",
+   "averagePrice": "80232",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "160,464"
+    ]
+   }
+  },
+  {
+   "name": "미창석유공업",
+   "quantity": "1",
+   "profitRate": "+1.44",
+   "code": "003650",
+   "averagePrice": "11004",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "11,004"
+    ]
+   }
+  },
+  {
+   "name": "코스모스피엘씨",
+   "quantity": "271",
+   "profitRate": "+43.88",
+   "code": "053170",
+   "averagePrice": "5342",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,447,682"
+    ]
+   }
+  },
+  {
+   "name": "동미전기공업",
+   "quantity": "21",
+   "profitRate": "+36.41",
+   "code": "008330",
+   "averagePrice": "67414",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,415,694"
+    ]
+   }
+  }
+ ]
+}

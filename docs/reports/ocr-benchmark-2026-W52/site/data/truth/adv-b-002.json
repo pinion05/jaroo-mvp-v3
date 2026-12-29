@@ -1,0 +1,266 @@
+{
+ "id": "adv-b-002",
+ "broker": "shinhan",
+ "rows": [
+  {
+   "name": "피케이엘",
+   "code": "039870",
+   "quantity": "969",
+   "profitRate": "+17.62",
+   "averagePrice": "85,284",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,556,846"
+    ]
+   }
+  },
+  {
+   "name": "이엠텍",
+   "code": "091120",
+   "quantity": "2,004",
+   "profitRate": "+5.33",
+   "averagePrice": "60,080",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,004,009"
+    ]
+   }
+  },
+  {
+   "name": "SGA",
+   "code": "049470",
+   "quantity": "22",
+   "profitRate": "+39.65",
+   "averagePrice": "85,669",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,652,279"
+    ]
+   }
+  },
+  {
+   "name": "엠아이큐브솔루션",
+   "code": "373170",
+   "quantity": "242",
+   "profitRate": "-10.57",
+   "averagePrice": "3,053",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,901,701"
+    ]
+   }
+  },
+  {
+   "name": "파트론",
+   "code": "091700",
+   "quantity": "8",
+   "profitRate": "+32.58",
+   "averagePrice": "1,825",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "742,191"
+    ]
+   }
+  },
+  {
+   "name": "이녹스",
+   "code": "088390",
+   "quantity": "21",
+   "profitRate": "+30.69",
+   "averagePrice": "8,562",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "280,071"
+    ]
+   }
+  },
+  {
+   "name": "태광",
+   "code": "023160",
+   "quantity": "2",
+   "profitRate": "-11.44",
+   "averagePrice": "14,869",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,458,418"
+    ]
+   }
+  },
+  {
+   "name": "보람상호신용금고",
+   "code": "008160",
+   "quantity": "17",
+   "profitRate": "+25.40",
+   "averagePrice": "28,355",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,107,395"
+    ]
+   }
+  },
+  {
+   "name": "티브로드 한빛방송",
+   "code": "043890",
+   "quantity": "5",
+   "profitRate": "-20.52",
+   "averagePrice": "65,672",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,861,769"
+    ]
+   }
+  },
+  {
+   "name": "남화산업",
+   "code": "111710",
+   "quantity": "64",
+   "profitRate": "-27.08",
+   "averagePrice": "121,221",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,918,783"
+    ]
+   }
+  },
+  {
+   "name": "에코마이스터",
+   "code": "064510",
+   "quantity": "21",
+   "profitRate": "+16.53",
+   "averagePrice": "56,054",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,261,021"
+    ]
+   }
+  },
+  {
+   "name": "와이엔텍",
+   "code": "067900",
+   "quantity": "22",
+   "profitRate": "-11.33",
+   "averagePrice": "3,819",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,482,588"
+    ]
+   }
+  },
+  {
+   "name": "클리오",
+   "code": "237880",
+   "quantity": "322",
+   "profitRate": "-3.88",
+   "averagePrice": "61,640",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,132,348"
+    ]
+   }
+  },
+  {
+   "name": "KJ프리텍",
+   "code": "083470",
+   "quantity": "8",
+   "profitRate": "+56.12",
+   "averagePrice": "5,391",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,179,875"
+    ]
+   }
+  },
+  {
+   "name": "글로벌텍스프리",
+   "code": "204620",
+   "quantity": "913",
+   "profitRate": "-33.44",
+   "averagePrice": "3,595",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,307,385"
+    ]
+   }
+  },
+  {
+   "name": "일신",
+   "code": "012540",
+   "quantity": "325",
+   "profitRate": "+3.31",
+   "averagePrice": "1,863",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,469,029"
+    ]
+   }
+  },
+  {
+   "name": "아이비김영",
+   "code": "339950",
+   "quantity": "6",
+   "profitRate": "+4.39",
+   "averagePrice": "25,426",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,609,519"
+    ]
+   }
+  },
+  {
+   "name": "아이넥스",
+   "code": "008440",
+   "quantity": "1",
+   "profitRate": "-31.00",
+   "averagePrice": "5,152",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,714,489"
+    ]
+   }
+  },
+  {
+   "name": "코세스",
+   "code": "089890",
+   "quantity": "51",
+   "profitRate": "+10.28",
+   "averagePrice": "137,737",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,350,509"
+    ]
+   }
+  },
+  {
+   "name": "시큐센",
+   "code": "232830",
+   "quantity": "25",
+   "profitRate": "+8.10",
+   "averagePrice": "78,045",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,645,530"
+    ]
+   }
+  }
+ ]
+}

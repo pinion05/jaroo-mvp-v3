@@ -1,0 +1,128 @@
+{
+ "id": "adv-d-003",
+ "broker": "miraeasset",
+ "app": "미래에셋증권",
+ "screen": "미국 주식 보유종목",
+ "image": "adv-d-003.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 table / 1080x2400 / 8행 / 수익률 형식 plus(2자리) / 미국주식 단독($ 가격·영문명+티커·소수점 수량) / 라벨: Name, Shares, Avg Price, Return",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-plus",
+  "table",
+  "rows-8",
+  "1080x2400",
+  "us-stock",
+  "usd",
+  "en-or-mixed-header"
+ ],
+ "rows": [
+  {
+   "name": "PayPal Holdings, Inc.",
+   "quantity": "0.25",
+   "profitRate": "+12.40",
+   "ticker": "PYPL",
+   "averagePrice": "324.31",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,176,010"
+    ]
+   }
+  },
+  {
+   "name": "Infosys Ltd",
+   "quantity": "1.5",
+   "profitRate": "-3.18",
+   "ticker": "INFY",
+   "averagePrice": "689.78",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,107,052"
+    ]
+   }
+  },
+  {
+   "name": "DEERE & CO",
+   "quantity": "3.75",
+   "profitRate": "-2.68",
+   "ticker": "DE",
+   "averagePrice": "579.76",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,273,333"
+    ]
+   }
+  },
+  {
+   "name": "Snap Inc",
+   "quantity": "12.25",
+   "profitRate": "+17.89",
+   "ticker": "SNAP",
+   "averagePrice": "166.08",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,537,761"
+    ]
+   }
+  },
+  {
+   "name": "Cloudflare, Inc.",
+   "quantity": "3.2",
+   "profitRate": "+3.36",
+   "ticker": "NET",
+   "averagePrice": "94.36",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,935,990"
+    ]
+   }
+  },
+  {
+   "name": "Salesforce, Inc.",
+   "quantity": "7.75",
+   "profitRate": "+5.41",
+   "ticker": "CRM",
+   "averagePrice": "386.42",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,364,313"
+    ]
+   }
+  },
+  {
+   "name": "Coinbase Global, Inc.",
+   "quantity": "2.25",
+   "profitRate": "+82.20",
+   "ticker": "COIN",
+   "averagePrice": "455.75",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,079,152"
+    ]
+   }
+  },
+  {
+   "name": "Strategy Inc",
+   "quantity": "1.25",
+   "profitRate": "+69.43",
+   "ticker": "MSTR",
+   "averagePrice": "354.59",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,702,085"
+    ]
+   }
+  }
+ ]
+}

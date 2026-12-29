@@ -1,0 +1,130 @@
+{
+ "id": "adv-c-019",
+ "broker": "shinhan",
+ "app": "신한 SOL증권",
+ "screen": "보유종목",
+ "image": "adv-c-019.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "상단 요약 카드 3개 + 하단 표 6행(행 높이 들쭉날쭉); 표 각주에 종목코드 표시; 상단 프로모션 배너(신규 고객 이벤트·수수료 0원); 라이트; 라벨 pixel11/본문 bold·숫자 serifbold; 세미그레이 광택+대각선 글레어; 전체 2.5° 회전; PNG; 수익률 표기 signed·소수 2자리; 자동맞춤 배율 1.62",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "table",
+  "light",
+  "rate-signed",
+  "glare",
+  "summary3",
+  "summary3-table",
+  "ragged-rows",
+  "promo-banner",
+  "rotated-whole",
+  "volume-trap",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "유진산업",
+   "quantity": "3",
+   "profitRate": "-14.55",
+   "code": "018380",
+   "averagePrice": "54377",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,586,031",
+     "46,470"
+    ],
+    "averagePrice": [
+     "46,470"
+    ]
+   }
+  },
+  {
+   "name": "클로봇",
+   "quantity": "2",
+   "profitRate": "-4.18",
+   "code": "466100",
+   "averagePrice": "42861",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,405,881",
+     "41,070"
+    ],
+    "averagePrice": [
+     "41,070"
+    ]
+   }
+  },
+  {
+   "name": "메가스터디교육",
+   "quantity": "88",
+   "profitRate": "+4.31",
+   "code": "215200",
+   "averagePrice": "22302",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,040,400",
+     "23,260"
+    ],
+    "averagePrice": [
+     "23,260"
+    ]
+   }
+  },
+  {
+   "name": "신호전자통신",
+   "quantity": "2",
+   "profitRate": "-22.28",
+   "code": "008190",
+   "averagePrice": "51088",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,829,877",
+     "39,710"
+    ],
+    "averagePrice": [
+     "39,710"
+    ]
+   }
+  },
+  {
+   "name": "녹십자엠에스",
+   "quantity": "21",
+   "profitRate": "+65.56",
+   "code": "142280",
+   "averagePrice": "1770",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,296,680",
+     "2,930"
+    ],
+    "averagePrice": [
+     "2,930"
+    ]
+   }
+  },
+  {
+   "name": "휴켐스",
+   "quantity": "3",
+   "profitRate": "+27.15",
+   "code": "069260",
+   "averagePrice": "34278",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "9,173,284",
+     "43,580"
+    ],
+    "averagePrice": [
+     "43,580"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "id": "adv-e-002",
+ "broker": "samsung",
+ "rows": [
+  {
+   "name": "씨앤지하이테크",
+   "quantity": "2",
+   "profitRate": "+55.9",
+   "code": "264660",
+   "averagePrice": "5451",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "+6,094"
+    ]
+   }
+  },
+  {
+   "name": "프로비타",
+   "quantity": "101",
+   "profitRate": "-10.6",
+   "code": "014420",
+   "averagePrice": "7753",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "-83,004"
+    ]
+   }
+  },
+  {
+   "name": "깨끗한나라",
+   "quantity": "19",
+   "profitRate": "+18.3",
+   "code": "004540",
+   "averagePrice": "42295",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "+147,060"
+    ]
+   }
+  },
+  {
+   "name": "방림",
+   "quantity": "28",
+   "profitRate": "-0.1",
+   "code": "003610",
+   "averagePrice": "31649",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "-886"
+    ]
+   }
+  },
+  {
+   "name": "하나마이크론",
+   "quantity": "2",
+   "profitRate": "-1.2",
+   "code": "067310",
+   "averagePrice": "3065",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "-74"
+    ]
+   }
+  },
+  {
+   "name": "동성화인텍",
+   "quantity": "1",
+   "profitRate": "+12.4",
+   "code": "033500",
+   "averagePrice": "6119",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "+759"
+    ]
+   }
+  },
+  {
+   "name": "삼진화학",
+   "quantity": "2",
+   "profitRate": "+22.7",
+   "code": "003500",
+   "averagePrice": "21357",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "+9,696"
+    ]
+   }
+  },
+  {
+   "name": "동서",
+   "quantity": "1",
+   "profitRate": "+47.7",
+   "code": "026960",
+   "averagePrice": "6305",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "+3,007"
+    ]
+   }
+  },
+  {
+   "name": "지엘팜텍",
+   "quantity": "253",
+   "profitRate": "-17.8",
+   "code": "204840",
+   "averagePrice": "16134",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "-726,579"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "id": "adv-a-008",
+ "broker": "hantu",
+ "app": "한국투자증권",
+ "screen": "투자현황",
+ "image": "adv-a-008.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-a 숫자 함정(거래량·금액 미끼)",
+ "notes": "style=volume_list rate=space summary=True avg=shown size=1080x2340",
+ "tags": [
+  "adversarial-v1",
+  "agent-a",
+  "volume_list",
+  "volume-trap"
+ ],
+ "rows": [
+  {
+   "name": "롯데케미칼",
+   "quantity": "28",
+   "profitRate": "-4.60",
+   "code": "011170",
+   "averagePrice": "29178",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,655,676주",
+     "265,567백만",
+     "29,528"
+    ]
+   }
+  },
+  {
+   "name": "하나 레버리지 천연가스 선물 ETN(H)",
+   "quantity": "2",
+   "profitRate": "+73.50",
+   "code": "700031",
+   "averagePrice": "11912",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,708,243주",
+     "270,824백만",
+     "12,262"
+    ]
+   }
+  },
+  {
+   "name": "이롬텍",
+   "quantity": "31",
+   "profitRate": "+0.10",
+   "code": "045400",
+   "averagePrice": "3233",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "911,940주",
+     "91,194백만",
+     "3,583"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 200타겟위클리커버드콜",
+   "quantity": "2",
+   "profitRate": "+1.85",
+   "code": "0104N0",
+   "averagePrice": "58614",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,518,687주",
+     "451,868백만",
+     "58,964"
+    ]
+   }
+  },
+  {
+   "name": "테스",
+   "quantity": "126",
+   "profitRate": "-25.10",
+   "code": "095610",
+   "averagePrice": "57122",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,805,091주",
+     "680,509백만",
+     "57,472"
+    ]
+   }
+  },
+  {
+   "name": "대유플러스",
+   "quantity": "28",
+   "profitRate": "+84.70",
+   "code": "000300",
+   "averagePrice": "12438",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,706,028주",
+     "470,602백만",
+     "12,788"
+    ]
+   }
+  },
+  {
+   "name": "HANARO 코스닥150",
+   "quantity": "14",
+   "profitRate": "-6.80",
+   "code": "304770",
+   "averagePrice": "6993",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,736,925주",
+     "273,692백만",
+     "7,343"
+    ]
+   }
+  },
+  {
+   "name": "한투 인버스금선물 ETN",
+   "quantity": "26",
+   "profitRate": "+21.60",
+   "code": "570056",
+   "averagePrice": "42129",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,077,474주",
+     "707,747백만",
+     "42,479"
+    ]
+   }
+  }
+ ]
+}

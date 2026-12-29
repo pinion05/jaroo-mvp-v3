@@ -1,0 +1,144 @@
+{
+ "id": "adv-a-015",
+ "broker": "samsung",
+ "app": "삼성증권",
+ "screen": "보유종목",
+ "image": "adv-a-015.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-a 숫자 함정(거래량·금액 미끼)",
+ "notes": "style=volume_list rate=signed summary=True avg=hidden(매입금액 미끼) size=1080x2400",
+ "tags": [
+  "adversarial-v1",
+  "agent-a",
+  "volume_list",
+  "volume-trap"
+ ],
+ "rows": [
+  {
+   "name": "한양(1신)",
+   "quantity": "27",
+   "profitRate": "-17.41",
+   "code": "008690",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,687,098",
+     "368,709백만",
+     "125,424",
+     "3,376,998"
+    ],
+    "averagePrice": [
+     "3,376,998"
+    ]
+   }
+  },
+  {
+   "name": "아이디스",
+   "quantity": "14",
+   "profitRate": "+79.77",
+   "code": "143160",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,385,477",
+     "838,547백만",
+     "19,434",
+     "267,176"
+    ],
+    "averagePrice": [
+     "267,176"
+    ]
+   }
+  },
+  {
+   "name": "KODEX TDF2060액티브 적격",
+   "quantity": "26",
+   "profitRate": "-34.92",
+   "code": "0082V0",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,901,131",
+     "290,113백만",
+     "2,578",
+     "57,928"
+    ],
+    "averagePrice": [
+     "57,928"
+    ]
+   }
+  },
+  {
+   "name": "키움 코스닥 150 TR ETN",
+   "quantity": "185",
+   "profitRate": "+67.20",
+   "code": "760008",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,621,486",
+     "262,148백만",
+     "87,556",
+     "16,133,110"
+    ],
+    "averagePrice": [
+     "16,133,110"
+    ]
+   }
+  },
+  {
+   "name": "엠젠플러스",
+   "quantity": "9",
+   "profitRate": "+10.48",
+   "code": "032790",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,835,276",
+     "583,527백만",
+     "37,220",
+     "331,830"
+    ],
+    "averagePrice": [
+     "331,830"
+    ]
+   }
+  },
+  {
+   "name": "국일제지",
+   "quantity": "4",
+   "profitRate": "-13.40",
+   "code": "078130",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "370,037",
+     "37,003백만",
+     "68,749",
+     "273,596"
+    ],
+    "averagePrice": [
+     "273,596"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 유로스탁스레버리지(합성 H)",
+   "quantity": "20",
+   "profitRate": "+52.10",
+   "code": "225050",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,963,706",
+     "296,370백만",
+     "37,275",
+     "738,500"
+    ],
+    "averagePrice": [
+     "738,500"
+    ]
+   }
+  }
+ ]
+}

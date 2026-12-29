@@ -1,0 +1,150 @@
+{
+ "id": "adv-e-004",
+ "broker": "nh",
+ "app": "NH모바일증권 / 나무",
+ "screen": "보유종목",
+ "image": "adv-e-004.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "NH 나무풍 그린 헤더 + 민트 요약카드 + 2단 리스트. 수익률은 부호 없이 색상(빨강+/파랑-)만 사용. 메타에 \"수량/평단\" 동의어와 평가금액을 함께 넣어 평가금액을 distractors.quantity에 기록. 코드 미인쇄(codeVisible=false).",
+ "tags": [
+  "app-mock",
+  "nh",
+  "color-only-rate",
+  "eval-amount-decoy",
+  "label-synonym",
+  "two-line"
+ ],
+ "rows": [
+  {
+   "name": "한국코아",
+   "quantity": "144",
+   "profitRate": "+53.56",
+   "code": "010150",
+   "averagePrice": "25424",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,621,918"
+    ]
+   }
+  },
+  {
+   "name": "한신코퍼레이션",
+   "quantity": "8",
+   "profitRate": "+2.00",
+   "code": "037120",
+   "averagePrice": "7436",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "60,678"
+    ]
+   }
+  },
+  {
+   "name": "큐리언트",
+   "quantity": "87",
+   "profitRate": "+19.19",
+   "code": "115180",
+   "averagePrice": "2793",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "289,621"
+    ]
+   }
+  },
+  {
+   "name": "다스코",
+   "quantity": "2",
+   "profitRate": "-9.09",
+   "code": "058730",
+   "averagePrice": "3981",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,238"
+    ]
+   }
+  },
+  {
+   "name": "고려화학",
+   "quantity": "2",
+   "profitRate": "+16.92",
+   "code": "010110",
+   "averagePrice": "27197",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "63,597"
+    ]
+   }
+  },
+  {
+   "name": "이론테크놀로지",
+   "quantity": "138",
+   "profitRate": "+43.08",
+   "code": "034980",
+   "averagePrice": "3235",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "638,752"
+    ]
+   }
+  },
+  {
+   "name": "시공테크",
+   "quantity": "6",
+   "profitRate": "+23.00",
+   "code": "020710",
+   "averagePrice": "43463",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "320,757"
+    ]
+   }
+  },
+  {
+   "name": "뉴엔AI",
+   "quantity": "1",
+   "profitRate": "-16.20",
+   "code": "463020",
+   "averagePrice": "5177",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,338"
+    ]
+   }
+  },
+  {
+   "name": "현대종합금융",
+   "quantity": "169",
+   "profitRate": "-18.79",
+   "code": "011880",
+   "averagePrice": "41406",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,682,762"
+    ]
+   }
+  },
+  {
+   "name": "한익스프레스",
+   "quantity": "26",
+   "profitRate": "+4.70",
+   "code": "014130",
+   "averagePrice": "3278",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "89,234"
+    ]
+   }
+  }
+ ]
+}

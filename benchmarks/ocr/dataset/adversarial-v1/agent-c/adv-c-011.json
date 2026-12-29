@@ -1,0 +1,130 @@
+{
+ "id": "adv-c-011",
+ "broker": "kakaopay",
+ "app": "카카오페이증권",
+ "screen": "내 투자",
+ "image": "adv-c-011.jpg",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "2열 카드 그리드 6장; 리본 2·배지 1; 거래량 2·평가금액 2 추가줄(카드 높이 들쭉날쭉); 상단 프로모션 배너(신규 고객 이벤트·최대 500만원); 다크 테마; 라벨 pixel9/본문 bold·숫자 serifbold; 세미그레이 광택+대각선 글레어; 워터마크 '카카오페이증권'; JPEG q52+블러 0.4; 수익률 표기 arrow·소수 1자리; 자동맞춤 배율 1.38",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "cards",
+  "dark",
+  "rate-arrow",
+  "glare",
+  "card-grid",
+  "ragged-rows",
+  "ribbon-badge",
+  "watermark",
+  "promo-banner",
+  "banner-big-number",
+  "jpeg",
+  "blur",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "코스온",
+   "quantity": "135",
+   "profitRate": "+61.0",
+   "code": "069110",
+   "averagePrice": "15067",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "24,260",
+     "4,223,101"
+    ],
+    "averagePrice": [
+     "24,260"
+    ]
+   }
+  },
+  {
+   "name": "디에스케이",
+   "quantity": "7",
+   "profitRate": "-8.7",
+   "code": "109740",
+   "averagePrice": "34206",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "31,230"
+    ],
+    "averagePrice": [
+     "31,230"
+    ]
+   }
+  },
+  {
+   "name": "Tesla, Inc.",
+   "quantity": "3.11",
+   "profitRate": "+45.7",
+   "ticker": "TSLA",
+   "averagePrice": "273.76",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$398.87",
+     "$1,240.49"
+    ],
+    "averagePrice": [
+     "$398.87"
+    ]
+   }
+  },
+  {
+   "name": "현대오토넷보통주",
+   "quantity": "25",
+   "profitRate": "-13.7",
+   "code": "042100",
+   "averagePrice": "8281",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,150",
+     "8,246,509"
+    ],
+    "averagePrice": [
+     "7,150"
+    ]
+   }
+  },
+  {
+   "name": "ORACLE CORP",
+   "quantity": "1.81",
+   "profitRate": "+40.5",
+   "ticker": "ORCL",
+   "averagePrice": "402.91",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$566.09"
+    ],
+    "averagePrice": [
+     "$566.09"
+    ]
+   }
+  },
+  {
+   "name": "한솔피엔에스",
+   "quantity": "3",
+   "profitRate": "+14.3",
+   "code": "010420",
+   "averagePrice": "4526",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,170",
+     "15,510"
+    ],
+    "averagePrice": [
+     "5,170"
+    ]
+   }
+  }
+ ]
+}

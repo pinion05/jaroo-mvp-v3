@@ -1,0 +1,22 @@
+{"ev":"balance-before","v":"{\"bal\":3846,\"left\":384}","w":1794550857370}
+{"ev":"tap","v":"{\"ok\":true,\"w\":1794550862002}","w":1794550862011}
+{"ev":"inventory+2s","v":"{\"bars\":[{\"cls\":\"deepscan-loading-screen-module__qxuVpG__narrativeStatus deepscan-loading-screen-module__qx\",\"y\":631,\"w\":81,\"h\":21,\"top\":\"deepscan-loading-screen-module__qxuVpG__\"}],\"txt\":\"미래에셋생명 085620 · KOSPI · 보유 10주 17,750원 현재가 기준 -33% 상세 결과 준비 완료 완료 3시간 전에 분석한 결과를 그대로 보여드려요 · 10크레딧을 아꼈어요 다시 분석하기 2026년 11월 13일 세 분석가가 종목을 차례로 살펴보고 있어요 저장해둔 분석 결과를 불러왔어요. 아래 결과 카드가 바로 이어집니다. 오늘 장 기준 · \"}","w":1794550864286}
+{"ev":"poll","v":"{\"rel\":10,\"brief\":false,\"t3\":false,\"rec\":false,\"concl\":false,\"guide\":false,\"done\":0,\"sk\":22,\"skv\":7,\"h\":1000,\"empty\":false}","w":1794550874446}
+{"ev":"poll","v":"{\"rel\":20,\"brief\":false,\"t3\":false,\"rec\":false,\"concl\":false,\"guide\":false,\"done\":0,\"sk\":22,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550884607}
+{"ev":"poll","v":"{\"rel\":30,\"brief\":false,\"t3\":false,\"rec\":false,\"concl\":false,\"guide\":false,\"done\":2,\"sk\":22,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550894764}
+{"ev":"poll","v":"{\"rel\":40,\"brief\":false,\"t3\":false,\"rec\":false,\"concl\":false,\"guide\":false,\"done\":2,\"sk\":22,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550904922}
+{"ev":"poll","v":"{\"rel\":50,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550915081}
+{"ev":"poll","v":"{\"rel\":60,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550925238}
+{"ev":"poll","v":"{\"rel\":70,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550935397}
+{"ev":"poll","v":"{\"rel\":80,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550945555}
+{"ev":"poll","v":"{\"rel\":90,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550955712}
+{"ev":"poll","v":"{\"rel\":100,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550965870}
+{"ev":"poll","v":"{\"rel\":110,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550976028}
+{"ev":"poll","v":"{\"rel\":120,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550986185}
+{"ev":"poll","v":"{\"rel\":130,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794550996343}
+{"ev":"poll","v":"{\"rel\":140,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794551006501}
+{"ev":"poll","v":"{\"rel\":150,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794551016659}
+{"ev":"poll","v":"{\"rel\":160,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794551026817}
+{"ev":"poll","v":"{\"rel\":170,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794551036975}
+{"ev":"poll","v":"{\"rel\":180,\"brief\":false,\"t3\":true,\"rec\":true,\"concl\":false,\"guide\":false,\"done\":6,\"sk\":24,\"skv\":12,\"h\":1000,\"empty\":false}","w":1794551047133}
+{"ev":"balance-after","v":"{\"bal\":3846,\"left\":384}","w":1794551049072}

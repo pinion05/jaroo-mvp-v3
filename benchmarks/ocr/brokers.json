@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "brokers": [
+    { "id": "kiwoom", "name": "키움증권", "app": "영웅문 모바일 / 키움증권 앱", "platform": "both", "notes": "거래량이 크고 파랗게 강조돼 보유수량과 혼동되기 쉬움(2026-12-22 회의 언급)" },
+    { "id": "samsung", "name": "삼성증권", "app": "삼성증권 MTS", "platform": "both", "notes": "손익금액 뒤 괄호로 무부호 수익률 표기 예: -13,263 (6.8%)" },
+    { "id": "miraeasset", "name": "미래에셋증권", "app": "미래에셋 MTS", "platform": "both", "notes": "매입가격·평가손익·수익률 열, 미국 주식 $" },
+    { "id": "nh", "name": "NH투자증권", "app": "NH모바일증권 / 나무", "platform": "both", "notes": "무부호 색상 수익률" },
+    { "id": "toss", "name": "토스증권", "app": "토스", "platform": "both", "notes": "큰 볼드 종목명, 보유수량·평단은 부제목 한 줄" },
+    { "id": "shinhan", "name": "신한투자증권", "app": "신한 SOL증권", "platform": "both", "notes": "행이 빽빡한 2단 레이아웃 — 20개 중 3개만 읽힌 사례(2026-12-22 회의)" },
+    { "id": "kb", "name": "KB증권", "app": "KB모바일증권", "platform": "both", "notes": "평균단가·손익률 열" },
+    { "id": "hantu", "name": "한국투자증권", "app": "한국투자증권 MTS", "platform": "both", "notes": "표 형태 — 가장 잘 읽힌다는 보고(2026-12-22 회의)" },
+    { "id": "hanwha", "name": "한화투자증권", "app": "하이투자증권", "platform": "both", "notes": "보유수량·평균단가·수익률" },
+    { "id": "db", "name": "DB금융투자", "app": "DB모바일증권", "platform": "both", "notes": "무부호 수익률 + 색상" },
+    { "id": "kakaopay", "name": "카카오페이증권", "app": "카카오페이증권", "platform": "both", "notes": "심플 리스트" },
+    { "id": "ebest", "name": "이베스트투자증권", "app": "이베스트 MTS", "platform": "both", "notes": "표 형태" },
+    { "id": "other", "name": "기타", "app": "", "platform": "both", "notes": "앱의 brokerOptions '기타'" }
+  ]
+}

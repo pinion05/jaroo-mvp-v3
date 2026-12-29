@@ -1,0 +1,134 @@
+{
+ "id": "adv-e-015",
+ "broker": "nh",
+ "rows": [
+  {
+   "name": "스톰이앤에프",
+   "quantity": "1",
+   "profitRate": "+0.00",
+   "code": "043680",
+   "averagePrice": "71500",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "71,500"
+    ],
+    "averagePrice": [
+     "71,500"
+    ]
+   }
+  },
+  {
+   "name": "케미그라스",
+   "quantity": "2",
+   "profitRate": "+0.00",
+   "code": "021090",
+   "averagePrice": "12340",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "12,340"
+    ],
+    "averagePrice": [
+     "12,340"
+    ]
+   }
+  },
+  {
+   "name": "에이프로테크놀로지",
+   "quantity": "1",
+   "profitRate": "+0.00",
+   "code": "045470",
+   "averagePrice": "98500",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "98,500"
+    ],
+    "averagePrice": [
+     "98,500"
+    ]
+   }
+  },
+  {
+   "name": "신일산업",
+   "quantity": "30",
+   "profitRate": "+12.48",
+   "code": "002700",
+   "averagePrice": "45600",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "51,291"
+    ],
+    "averagePrice": [
+     "51,291"
+    ]
+   }
+  },
+  {
+   "name": "비츠로넥스텍",
+   "quantity": "2",
+   "profitRate": "+4.15",
+   "code": "488900",
+   "averagePrice": "24800",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "25,829"
+    ],
+    "averagePrice": [
+     "25,829"
+    ]
+   }
+  },
+  {
+   "name": "환인제약",
+   "quantity": "7",
+   "profitRate": "-3.21",
+   "code": "016580",
+   "averagePrice": "87200",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "84,401"
+    ],
+    "averagePrice": [
+     "84,401"
+    ]
+   }
+  },
+  {
+   "name": "바이오리더스",
+   "quantity": "120",
+   "profitRate": "+0.00",
+   "code": "142760",
+   "averagePrice": "15300",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "15,300"
+    ],
+    "averagePrice": [
+     "15,300"
+    ]
+   }
+  },
+  {
+   "name": "EDGC",
+   "quantity": "45",
+   "profitRate": "-8.76",
+   "code": "245620",
+   "averagePrice": "32100",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "29,288"
+    ],
+    "averagePrice": [
+     "29,288"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "id": "adv-c-001",
+ "broker": "kiwoom",
+ "app": "키움증권",
+ "screen": "보유종목",
+ "image": "adv-c-001.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "2열 카드 그리드 10장; 리본 2·배지 2; 거래량 큰 숫자 7장; 라이트; 라벨 pixel11/본문 bold·숫자 serifbold; 세미그레이 광택+대각선 글레어; 워터마크 '키움증권'; 전체 2.3° 회전; PNG; 수익률 표기 mix·소수 2자리; 자동맞춤 배율 1.08",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "cards",
+  "light",
+  "rate-mix",
+  "glare",
+  "card-grid",
+  "ragged-rows",
+  "ribbon-badge",
+  "watermark",
+  "rotated-whole",
+  "volume-trap",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "진성티이씨",
+   "quantity": "4",
+   "profitRate": "-29.83",
+   "code": "036890",
+   "averagePrice": "27950",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "19,610",
+     "5,749,149"
+    ],
+    "averagePrice": [
+     "19,610"
+    ]
+   }
+  },
+  {
+   "name": "지투알",
+   "quantity": "10",
+   "profitRate": "+38.98",
+   "code": "035000",
+   "averagePrice": "87517",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "121,630"
+    ],
+    "averagePrice": [
+     "121,630"
+    ]
+   }
+  },
+  {
+   "name": "계양전기",
+   "quantity": "1",
+   "profitRate": "+52.93",
+   "code": "012200",
+   "averagePrice": "6791",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "10,390",
+     "4,309,183"
+    ],
+    "averagePrice": [
+     "10,390"
+    ]
+   }
+  },
+  {
+   "name": "MICROSOFT CORP",
+   "quantity": "5.51",
+   "profitRate": "-0.77",
+   "ticker": "MSFT",
+   "averagePrice": "22.27",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$22.10",
+     "4,060,709"
+    ],
+    "averagePrice": [
+     "$22.10"
+    ]
+   }
+  },
+  {
+   "name": "원익테라세미콘",
+   "quantity": "4",
+   "profitRate": "-22.98",
+   "code": "123100",
+   "averagePrice": "9394",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,240"
+    ],
+    "averagePrice": [
+     "7,240"
+    ]
+   }
+  },
+  {
+   "name": "태평양금속",
+   "quantity": "1",
+   "profitRate": "+12.62",
+   "code": "011920",
+   "averagePrice": "2537",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,860",
+     "9,398,445"
+    ],
+    "averagePrice": [
+     "2,860"
+    ]
+   }
+  },
+  {
+   "name": "우신시스템",
+   "quantity": "2",
+   "profitRate": "+66.31",
+   "code": "017370",
+   "averagePrice": "42253",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "70,270",
+     "8,986,962"
+    ],
+    "averagePrice": [
+     "70,270"
+    ]
+   }
+  },
+  {
+   "name": "필에너지",
+   "quantity": "229",
+   "profitRate": "+58.20",
+   "code": "378340",
+   "averagePrice": "26484",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "41,900"
+    ],
+    "averagePrice": [
+     "41,900"
+    ]
+   }
+  },
+  {
+   "name": "엔플렉스",
+   "quantity": "355",
+   "profitRate": "-3.97",
+   "code": "040130",
+   "averagePrice": "12747",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "12,240",
+     "7,126,877"
+    ],
+    "averagePrice": [
+     "12,240"
+    ]
+   }
+  },
+  {
+   "name": "Mastercard Inc",
+   "quantity": "0.74",
+   "profitRate": "-18.12",
+   "ticker": "MA",
+   "averagePrice": "79.70",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$65.26",
+     "708,162"
+    ],
+    "averagePrice": [
+     "$65.26"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "adv-c-007",
+ "broker": "hantu",
+ "rows": [
+  {
+   "name": "카스",
+   "quantity": "3",
+   "profitRate": "+56.60",
+   "code": "016920",
+   "averagePrice": "4062",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,166,699",
+     "6,360"
+    ],
+    "averagePrice": [
+     "6,360"
+    ]
+   }
+  },
+  {
+   "name": "포스코강판",
+   "quantity": "2",
+   "profitRate": "-5.59",
+   "code": "058430",
+   "averagePrice": "54005",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,111,971",
+     "50,990"
+    ],
+    "averagePrice": [
+     "50,990"
+    ]
+   }
+  },
+  {
+   "name": "대한해운",
+   "quantity": "28",
+   "profitRate": "+38.12",
+   "code": "005880",
+   "averagePrice": "46938",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,284,417",
+     "64,830"
+    ],
+    "averagePrice": [
+     "64,830"
+    ]
+   }
+  },
+  {
+   "name": "태창기업보통주",
+   "quantity": "324",
+   "profitRate": "-1.56",
+   "code": "007490",
+   "averagePrice": "66792",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,362,070",
+     "65,750"
+    ],
+    "averagePrice": [
+     "65,750"
+    ]
+   }
+  },
+  {
+   "name": "에이치케이",
+   "quantity": "2",
+   "profitRate": "+8.09",
+   "code": "044780",
+   "averagePrice": "50397",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,238,971",
+     "54,470"
+    ],
+    "averagePrice": [
+     "54,470"
+    ]
+   }
+  },
+  {
+   "name": "휴메딕스",
+   "quantity": "3",
+   "profitRate": "-23.07",
+   "code": "200670",
+   "averagePrice": "21582",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,781,054",
+     "16,600"
+    ],
+    "averagePrice": [
+     "16,600"
+    ]
+   }
+  },
+  {
+   "name": "우리이티아이",
+   "quantity": "66",
+   "profitRate": "+33.80",
+   "code": "082850",
+   "averagePrice": "85594",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,916,538",
+     "114,520"
+    ],
+    "averagePrice": [
+     "114,520"
+    ]
+   }
+  },
+  {
+   "name": "삼목강업",
+   "quantity": "13",
+   "profitRate": "+7.34",
+   "code": "158380",
+   "averagePrice": "22921",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,520,442",
+     "24,600"
+    ],
+    "averagePrice": [
+     "24,600"
+    ]
+   }
+  },
+  {
+   "name": "와이엠씨",
+   "quantity": "21",
+   "profitRate": "+4.84",
+   "code": "155650",
+   "averagePrice": "6478",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,147,270",
+     "6,790"
+    ],
+    "averagePrice": [
+     "6,790"
+    ]
+   }
+  }
+ ]
+}

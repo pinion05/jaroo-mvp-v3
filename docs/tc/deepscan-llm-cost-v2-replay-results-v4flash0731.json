@@ -1,0 +1,96 @@
+{
+  "summary": {
+    "startedAtKst": "2026-11-11T06:15:42.865Z",
+    "budgetCapUsd": 0.5,
+    "totalSpentUsd": 0.0009,
+    "calls": 3,
+    "failures": 0,
+    "byModel": {
+      "deepseek/deepseek-v4-flash-0731": {
+        "calls": 3,
+        "totalCostUsd": 0.0009,
+        "totalPromptTokens": 566,
+        "totalCompletionTokens": 3061,
+        "totalReasoningTokens": 2797,
+        "avgLatencyMs": 856,
+        "jsonOkAll": true,
+        "schemaOkAll": true,
+        "impliedInPricePerM": 0.1345
+      }
+    }
+  },
+  "results": [
+    {
+      "member": "momentum",
+      "model": "deepseek/deepseek-v4-flash-0731",
+      "originalModel": "deepseek/deepseek-v4-flash",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 938,
+      "provider": "Wafer",
+      "cost": 0.00011354,
+      "costDetails": {
+        "upstream_inference_cost": 0.00011354,
+        "upstream_inference_prompt_cost": 0.00002338,
+        "upstream_inference_completions_cost": 0.00009016
+      },
+      "promptTokens": 167,
+      "completionTokens": 392,
+      "reasoningTokens": 271,
+      "jsonOk": true,
+      "schemaOk": true,
+      "score": 50,
+      "confidence": "low",
+      "reasonText": "제공된 공유/멤버 컨텍스트가 모두 비어 있어 최근 수익률, 현재가 대비 종가, 시장 국면 등 평가에 필요한 정보가 전혀 없습니다. 데이터 부족으로 시장 타이밍을 판단할 수 없어 중립(50)으로 설정합니다.",
+      "rawPrefix": "{\n  \"score\": 50,\n  \"reason\": \"제공된 공유/멤버 컨텍스트가 모두 비어 있어 최근 수익률, 현재가 대비 종가, 시장 국면 등 평가에 필요한 정보가 전혀 없습니다. 데이터 부족으로 시장 타이밍을 판단할 수 없어 중립(50)으로 설정합니다.\",\n  \"confidence\":  \"low\",\n  \"warnings\": [\"데이터 부족으로 신뢰도가"
+    },
+    {
+      "member": "trend",
+      "model": "deepseek/deepseek-v4-flash-0731",
+      "originalModel": "deepseek/deepseek-v4.1-flash-1017",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 428,
+      "provider": "Cohere",
+      "cost": 0.0005663,
+      "costDetails": {
+        "upstream_inference_cost": 0.0005663,
+        "upstream_inference_prompt_cost": 0.00002982,
+        "upstream_inference_completions_cost": 0.00053648
+      },
+      "promptTokens": 213,
+      "completionTokens": 1916,
+      "reasoningTokens": 1882,
+      "jsonOk": true,
+      "schemaOk": true,
+      "score": 0,
+      "confidence": "high",
+      "reasonText": "no",
+      "rawPrefix": "{\n  \"score\": 0,\n  \"reason\": \"no\"\n  ,\n  \"confidence\":  \"high\"\n}"
+    },
+    {
+      "member": "valuation",
+      "model": "deepseek/deepseek-v4-flash-0731",
+      "originalModel": "deepseek/deepseek-v4-flash",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 1201,
+      "provider": "Venice",
+      "cost": 0.00021996,
+      "costDetails": {
+        "upstream_inference_cost": 0.00021996,
+        "upstream_inference_prompt_cost": 0.00002418,
+        "upstream_inference_completions_cost": 0.00019578
+      },
+      "promptTokens": 186,
+      "completionTokens": 753,
+      "reasoningTokens": 644,
+      "jsonOk": true,
+      "schemaOk": true,
+      "score": 50,
+      "confidence": "low",
+      "reasonText": "P/E 20배는 중립적 수준이나, 현재 주가, 컨센서스 목표가, 성장률 등 추가 정보가 없어 평가가 불확실함.",
+      "rawPrefix": "{\n  \"score\": 50,\n  \"reason\": \"P/E 20배는 중립적 수준이나, 현재 주가, 컨센서스 목표가, 성장률 등 추가 정보가 없어 평가가 불확실함.\",\n  \"confidence\":  \"low\",\n  \"warnings\": [\n    \"현재 주가 및 컨센서스 목표가 정보 부재\",\n    \"성장률 및 업종 평균 배수 정보 부재\"\n  ]\n}"
+    }
+  ]
+}

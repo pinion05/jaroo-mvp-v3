@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-23T04:43:59.715Z",
+  "sampleCount": 11,
+  "brokers": [
+    {
+      "id": "kiwoom",
+      "name": "키움증권",
+      "samples": 1,
+      "rows": 2
+    },
+    {
+      "id": "samsung",
+      "name": "삼성증권",
+      "samples": 0,
+      "rows": 0
+    },
+    {
+      "id": "miraeasset",
+      "name": "미래에셋증권",
+      "samples": 0,
+      "rows": 0
+    },
+    {
+      "id": "nh",
+      "name": "NH투자증권",
+      "samples": 1,
+      "rows": 2
+    },
+    {
+      "id": "toss",
+      "name": "토스증권",
+      "samples": 1,
+      "rows": 7
+    },
+    {
+      "id": "shinhan",
+      "name": "신한투자증권",
+      "samples": 2,
+      "rows": 10
+    },
+    {
+      "id": "kb",
+      "name": "KB증권",
+      "samples": 0,
+      "rows": 0
+    },
+    {
+      "id": "hantu",
+      "name": "한국투자증권",
+      "samples": 0,
+      "rows": 0
+    },
+    {
+      "id": "hanwha",
+      "name": "한화투자증권",
+      "samples": 0,
+      "rows": 0
+    },
+    {
+      "id": "db",
+      "name": "DB금융투자",
+      "samples": 0,
+      "rows": 0
+    },
+    {
+      "id": "kakaopay",
+      "name": "카카오페이증권",
+      "samples": 0,
+      "rows": 0
+    },
+    {
+      "id": "ebest",
+      "name": "이베스트투자증권",
+      "samples": 0,
+      "rows": 0
+    },
+    {
+      "id": "other",
+      "name": "기타",
+      "samples": 6,
+      "rows": 19
+    }
+  ],
+  "samples": [
+    {
+      "id": "real-kiwoom-01",
+      "broker": "kiwoom",
+      "truth": "kiwoom/real-kiwoom-01.json",
+      "image": "kiwoom/real-kiwoom-01.webp",
+      "synthetic": false,
+      "rows": 2,
+      "tags": [
+        "real",
+        "kiwoom",
+        "two-line-rows",
+        "summary-header"
+      ]
+    },
+    {
+      "id": "real-nh-01",
+      "broker": "nh",
+      "truth": "nh/real-nh-01.json",
+      "image": "nh/real-nh-01.webp",
+      "synthetic": false,
+      "rows": 2,
+      "tags": [
+        "real",
+        "nh",
+        "low-resolution",
+        "card-layout"
+      ]
+    },
+    {
+      "id": "real-other-01",
+      "broker": "other",
+      "truth": "other/real-other-01.json",
+      "image": "other/real-other-01.png",
+      "synthetic": false,
+      "rows": 4,
+      "tags": [
+        "real",
+        "other",
+        "no-quantity-column",
+        "summary-header"
+      ]
+    },
+    {
+      "id": "real-other-02",
+      "broker": "other",
+      "truth": "other/real-other-02.json",
+      "image": "other/real-other-02.jpg",
+      "synthetic": false,
+      "rows": 1,
+      "tags": [
+        "real",
+        "other",
+        "us-stock",
+        "single-row"
+      ]
+    },
+    {
+      "id": "real-other-03",
+      "broker": "other",
+      "truth": "other/real-other-03.json",
+      "image": "other/real-other-03.webp",
+      "synthetic": false,
+      "rows": 4,
+      "tags": [
+        "real",
+        "other",
+        "two-line-rows",
+        "duplicate-names"
+      ]
+    },
+    {
+      "id": "real-other-04",
+      "broker": "other",
+      "truth": "other/real-other-04.json",
+      "image": "other/real-other-04.png",
+      "synthetic": false,
+      "rows": 3,
+      "tags": [
+        "real",
+        "other",
+        "us-stock",
+        "dual-currency-rate"
+      ]
+    },
+    {
+      "id": "real-other-05",
+      "broker": "other",
+      "truth": "other/real-other-05.json",
+      "image": "other/real-other-05.webp",
+      "synthetic": false,
+      "rows": 1,
+      "tags": [
+        "real",
+        "other",
+        "summary-header",
+        "single-row"
+      ]
+    },
+    {
+      "id": "real-other-06",
+      "broker": "other",
+      "truth": "other/real-other-06.json",
+      "image": "other/real-other-06.jpeg",
+      "synthetic": false,
+      "rows": 6,
+      "tags": [
+        "real",
+        "other",
+        "no-average-price",
+        "truncated-name"
+      ]
+    },
+    {
+      "id": "real-shinhan-01",
+      "broker": "shinhan",
+      "truth": "shinhan/real-shinhan-01.json",
+      "image": "shinhan/real-shinhan-01.jpg",
+      "synthetic": false,
+      "rows": 5,
+      "tags": [
+        "real",
+        "shinhan",
+        "volume-emphasized",
+        "two-rates-per-card",
+        "all-negative-rate",
+        "card-layout",
+        "code-visible"
+      ]
+    },
+    {
+      "id": "real-shinhan-02",
+      "broker": "shinhan",
+      "truth": "shinhan/real-shinhan-02.json",
+      "image": "shinhan/real-shinhan-02.jpg",
+      "synthetic": false,
+      "rows": 5,
+      "tags": [
+        "real",
+        "shinhan",
+        "volume-emphasized",
+        "two-rates-per-card",
+        "all-negative-rate",
+        "alphanumeric-code",
+        "wrapped-name",
+        "selected-card-highlight",
+        "code-visible"
+      ]
+    },
+    {
+      "id": "real-toss-01",
+      "broker": "toss",
+      "truth": "toss/real-toss-01.json",
+      "image": "toss/real-toss-01.jpeg",
+      "synthetic": false,
+      "rows": 7,
+      "tags": [
+        "real",
+        "toss",
+        "color-sign-only",
+        "no-average-price"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+ "id": "adv-e-013",
+ "broker": "kakaopay",
+ "app": "카카오페이증권",
+ "screen": "보유주식",
+ "image": "adv-e-013.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "극단1: 종목 2개뿐인 화면에 화면 중간(872~1780px)을 차지하는 거대한 옐로 프로모션 배너(\"최대 500만원\", \"수수료 0원\")를 배치. 배너 숫자는 정답 rows에 넣지 않음. 종목 행은 색상 수익률 + 평가금액 미끼.",
+ "tags": [
+  "extreme",
+  "promo-banner",
+  "only-2-rows",
+  "color-only-rate",
+  "eval-amount-decoy"
+ ],
+ "rows": [
+  {
+   "name": "동국제약",
+   "quantity": "1",
+   "profitRate": "-26.34",
+   "code": "086450",
+   "averagePrice": "7173",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,284"
+    ]
+   }
+  },
+  {
+   "name": "나노신소재",
+   "quantity": "1",
+   "profitRate": "+6.15",
+   "code": "121600",
+   "averagePrice": "51015",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "54,152"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "id": "adv-d-018",
+ "broker": "toss",
+ "rows": [
+  {
+   "name": "크라운해태홀딩스",
+   "quantity": "29",
+   "profitRate": "-3.18",
+   "code": "005740",
+   "averagePrice": "7763",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,522,457"
+    ]
+   }
+  },
+  {
+   "name": "쌍용양회공업",
+   "quantity": "2",
+   "profitRate": "+12.40",
+   "code": "003410",
+   "averagePrice": "89378",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,111,819"
+    ]
+   }
+  },
+  {
+   "name": "Walmart Inc.",
+   "quantity": "0.25",
+   "profitRate": "+59.75",
+   "ticker": "WMT",
+   "averagePrice": "548.64",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,533,799"
+    ]
+   }
+  },
+  {
+   "name": "알앤엘바이오보통주",
+   "quantity": "25",
+   "profitRate": "-31.66",
+   "code": "003190",
+   "averagePrice": "24540",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,432,965"
+    ]
+   }
+  },
+  {
+   "name": "LINDE PLC",
+   "quantity": "1.5",
+   "profitRate": "+54.99",
+   "ticker": "LIN",
+   "averagePrice": "506.42",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,876,250"
+    ]
+   }
+  },
+  {
+   "name": "사조산업",
+   "quantity": "115",
+   "profitRate": "-12.10",
+   "code": "007160",
+   "averagePrice": "93702",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,601,493"
+    ]
+   }
+  },
+  {
+   "name": "(주)코크렙제II호기업구조조정부동산투자",
+   "quantity": "28",
+   "profitRate": "+79.26",
+   "code": "070540",
+   "averagePrice": "83207",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,735,746"
+    ]
+   }
+  },
+  {
+   "name": "Dell Technologies Inc.",
+   "quantity": "3.75",
+   "profitRate": "+7.63",
+   "ticker": "DELL",
+   "averagePrice": "155.05",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,067,026"
+    ]
+   }
+  }
+ ]
+}

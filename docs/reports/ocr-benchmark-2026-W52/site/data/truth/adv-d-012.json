@@ -1,0 +1,123 @@
+{
+ "id": "adv-d-012",
+ "broker": "ebest",
+ "rows": [
+  {
+   "name": "대양글로벌",
+   "quantity": "1000",
+   "profitRate": "+12.40",
+   "code": "040180",
+   "averagePrice": "6181",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,331,431"
+    ]
+   }
+  },
+  {
+   "name": "BlackRock, Inc.",
+   "quantity": "0.25",
+   "profitRate": "-3.18",
+   "ticker": "BLK",
+   "averagePrice": "222.21",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,053,255"
+    ]
+   }
+  },
+  {
+   "name": "흥국화재",
+   "quantity": "1250",
+   "profitRate": "+43.98",
+   "code": "000540",
+   "averagePrice": "3198",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "698,848"
+    ]
+   }
+  },
+  {
+   "name": "GENERAL DYNAMICS CORP",
+   "quantity": "1.5",
+   "profitRate": "+75.91",
+   "ticker": "GD",
+   "averagePrice": "381.59",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,738,933"
+    ]
+   }
+  },
+  {
+   "name": "Unity Software Inc.",
+   "quantity": "3.75",
+   "profitRate": "+42.18",
+   "ticker": "U",
+   "averagePrice": "870.90",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,512,615"
+    ]
+   }
+  },
+  {
+   "name": "(주)삼애실업(1신)",
+   "quantity": "1",
+   "profitRate": "-9.21",
+   "code": "009330",
+   "averagePrice": "46790",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,397,715"
+    ]
+   }
+  },
+  {
+   "name": "에이프로젠 H&G",
+   "quantity": "20",
+   "profitRate": "-19.99",
+   "code": "109960",
+   "averagePrice": "26729",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,025,277"
+    ]
+   }
+  },
+  {
+   "name": "동북아13호선박투자",
+   "quantity": "4",
+   "profitRate": "+77.68",
+   "code": "083380",
+   "averagePrice": "4982",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,468,131"
+    ]
+   }
+  },
+  {
+   "name": "마이다스전환형이호펀드",
+   "quantity": "259",
+   "profitRate": "-31.57",
+   "code": "038310",
+   "averagePrice": "32524",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,347,031"
+    ]
+   }
+  }
+ ]
+}

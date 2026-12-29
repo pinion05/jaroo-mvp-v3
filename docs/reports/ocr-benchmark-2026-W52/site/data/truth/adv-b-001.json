@@ -1,0 +1,312 @@
+{
+ "id": "adv-b-001",
+ "broker": "miraeasset",
+ "rows": [
+  {
+   "name": "나무가",
+   "code": "190510",
+   "quantity": "28주",
+   "profitRate": "-23.51",
+   "averagePrice": "4,824원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,690",
+     "72,021"
+    ],
+    "averagePrice": [
+     "3,690"
+    ]
+   }
+  },
+  {
+   "name": "한솔시큐어",
+   "code": "070300",
+   "quantity": "14주",
+   "profitRate": "-41.12",
+   "averagePrice": "18,660원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "10,987",
+     "5,943,095"
+    ],
+    "averagePrice": [
+     "10,987"
+    ]
+   }
+  },
+  {
+   "name": "영풍정밀",
+   "code": "036560",
+   "quantity": "92주",
+   "profitRate": "-20.11",
+   "averagePrice": "78,527원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "62,735",
+     "517,673"
+    ],
+    "averagePrice": [
+     "62,735"
+    ]
+   }
+  },
+  {
+   "name": "태웅",
+   "code": "044490",
+   "quantity": "10주",
+   "profitRate": "-19.78",
+   "averagePrice": "7,528원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,039",
+     "1,297,043"
+    ],
+    "averagePrice": [
+     "6,039"
+    ]
+   }
+  },
+  {
+   "name": "비씨엔씨",
+   "code": "146320",
+   "quantity": "2,300주",
+   "profitRate": "+0.74",
+   "averagePrice": "139,203원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "140,233",
+     "3,176,327"
+    ],
+    "averagePrice": [
+     "140,233"
+    ]
+   }
+  },
+  {
+   "name": "일공공일안경콘택트",
+   "code": "032030",
+   "quantity": "13주",
+   "profitRate": "+40.44",
+   "averagePrice": "146,134원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "205,231",
+     "9,392,779"
+    ],
+    "averagePrice": [
+     "205,231"
+    ]
+   }
+  },
+  {
+   "name": "뉴젠비아이티",
+   "code": "054650",
+   "quantity": "24주",
+   "profitRate": "+13.33",
+   "averagePrice": "52,059원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "58,998",
+     "5,028,878"
+    ],
+    "averagePrice": [
+     "58,998"
+    ]
+   }
+  },
+  {
+   "name": "Airbnb, Inc.",
+   "ticker": "ABNB",
+   "quantity": "15주",
+   "profitRate": "+28.95",
+   "averagePrice": "$114.89",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$148.15",
+     "10,877,361"
+    ],
+    "averagePrice": [
+     "$148.15"
+    ]
+   }
+  },
+  {
+   "name": "EXXON MOBIL CORP",
+   "ticker": "XOM",
+   "quantity": "12주",
+   "profitRate": "+31.35",
+   "averagePrice": "$625.21",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$821.21",
+     "1,181,963"
+    ],
+    "averagePrice": [
+     "$821.21"
+    ]
+   }
+  },
+  {
+   "name": "Apple Inc.",
+   "ticker": "AAPL",
+   "quantity": "22주",
+   "profitRate": "-32.93",
+   "averagePrice": "$645.57",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$432.98",
+     "8,385,049"
+    ],
+    "averagePrice": [
+     "$432.98"
+    ]
+   }
+  },
+  {
+   "name": "FEDEX CORP",
+   "ticker": "FDX",
+   "quantity": "19주",
+   "profitRate": "+48.15",
+   "averagePrice": "$738.75",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$1,094.46",
+     "11,296,404"
+    ],
+    "averagePrice": [
+     "$1,094.46"
+    ]
+   }
+  },
+  {
+   "name": "Merck & Co., Inc.",
+   "ticker": "MRK",
+   "quantity": "11주",
+   "profitRate": "+50.18",
+   "averagePrice": "$474.21",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$712.17",
+     "322,308"
+    ],
+    "averagePrice": [
+     "$712.17"
+    ]
+   }
+  },
+  {
+   "name": "ACE 200",
+   "code": "105190",
+   "quantity": "29주",
+   "profitRate": "+23.36",
+   "averagePrice": "14,344원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "17,695",
+     "1,658,659"
+    ],
+    "averagePrice": [
+     "17,695"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 미디어컨텐츠",
+   "code": "228810",
+   "quantity": "392주",
+   "profitRate": "+1.69",
+   "averagePrice": "84,677원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "86,108",
+     "6,553,417"
+    ],
+    "averagePrice": [
+     "86,108"
+    ]
+   }
+  },
+  {
+   "name": "PLUS 코스피50",
+   "code": "122090",
+   "quantity": "6주",
+   "profitRate": "-2.65",
+   "averagePrice": "13,524원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "13,166",
+     "5,222,075"
+    ],
+    "averagePrice": [
+     "13,166"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 삼성그룹",
+   "code": "138520",
+   "quantity": "43주",
+   "profitRate": "+21.18",
+   "averagePrice": "53,821원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "65,220",
+     "5,502,543"
+    ],
+    "averagePrice": [
+     "65,220"
+    ]
+   }
+  },
+  {
+   "name": "PLUS 코스닥150",
+   "code": "301400",
+   "quantity": "163주",
+   "profitRate": "+66.45",
+   "averagePrice": "86,960원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "144,745",
+     "2,211,625"
+    ],
+    "averagePrice": [
+     "144,745"
+    ]
+   }
+  },
+  {
+   "name": "TIME K컬처액티브",
+   "code": "410870",
+   "quantity": "26주",
+   "profitRate": "-23.05",
+   "averagePrice": "73,440원",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "56,512",
+     "6,871,394"
+    ],
+    "averagePrice": [
+     "56,512"
+    ]
+   }
+  }
+ ]
+}

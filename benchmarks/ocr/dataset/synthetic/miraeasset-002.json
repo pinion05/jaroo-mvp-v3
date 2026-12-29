@@ -1,0 +1,81 @@
+{
+ "id": "miraeasset-002",
+ "broker": "miraeasset",
+ "app": "미래에셋 MTS",
+ "screen": "미국 주식 보유종목",
+ "image": "miraeasset-002.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 table: {\"summary\": true, \"row_h\": 84, \"name_size\": 32, \"cell_size\": 30, \"meta_size\": 24, \"qty_labels\": [\"보유수량\"], \"avg_labels\": [\"매입가격\"], \"rate_label\": \"수익률\", \"shuffle_cols\": false, \"show_code\": false, \"signed\": true, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "table"
+ ],
+ "rows": [
+  {
+   "name": "Antiaging Quantum Living Inc.",
+   "quantity": "22",
+   "profitRate": "-1.07",
+   "ticker": "AAQL",
+   "averagePrice": "584.78",
+   "codeVisible": false
+  },
+  {
+   "name": "MOGU",
+   "quantity": "2",
+   "profitRate": "+6.55",
+   "ticker": "MOGU",
+   "averagePrice": "756.59",
+   "codeVisible": false
+  },
+  {
+   "name": "BURZYNSKI RESEARCH INSTITUTE IN",
+   "quantity": "4",
+   "profitRate": "+98.72",
+   "ticker": "BZYR",
+   "averagePrice": "440.12",
+   "codeVisible": false
+  },
+  {
+   "name": "Western New England Bancorp, Inc.",
+   "quantity": "5",
+   "profitRate": "+49.12",
+   "ticker": "WNEB",
+   "averagePrice": "509.86",
+   "codeVisible": false
+  },
+  {
+   "name": "GLIBA",
+   "quantity": "20",
+   "profitRate": "+62.74",
+   "ticker": "GLIBA",
+   "averagePrice": "671.25",
+   "codeVisible": false
+  },
+  {
+   "name": "FEDERAL NATIONAL MORTGAGE ASSO",
+   "quantity": "22",
+   "profitRate": "+35.25",
+   "ticker": "FNMAH",
+   "averagePrice": "708.58",
+   "codeVisible": false
+  },
+  {
+   "name": "BMWKY",
+   "quantity": "21",
+   "profitRate": "-22.24",
+   "ticker": "BMWKY",
+   "averagePrice": "246.93",
+   "codeVisible": false
+  },
+  {
+   "name": "Pacific Airport Group",
+   "quantity": "17",
+   "profitRate": "+95.96",
+   "ticker": "GPAEF",
+   "averagePrice": "818.99",
+   "codeVisible": false
+  }
+ ]
+}

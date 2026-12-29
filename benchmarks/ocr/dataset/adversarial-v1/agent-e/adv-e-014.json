@@ -1,0 +1,396 @@
+{
+ "id": "adv-e-014",
+ "broker": "shinhan",
+ "app": "신한 SOL증권",
+ "screen": "보유종목",
+ "image": "adv-e-014.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "극단2: 29행 극밀집 목록. 종목명·수익률 18px, 메타(코드·보유·평단·거래량) 15px, 행높이 66px. 거래량을 파란 볼드로 강조(distractors.quantity)하고 수익률은 무부호 색상 표기. 코드 인쇄(codeVisible=true).",
+ "tags": [
+  "extreme",
+  "ultra-dense",
+  "29-rows",
+  "volume-trap",
+  "color-only-rate"
+ ],
+ "rows": [
+  {
+   "name": "코오롱유화",
+   "quantity": "1",
+   "profitRate": "+24.00",
+   "code": "011020",
+   "averagePrice": "6095",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,415,025"
+    ]
+   }
+  },
+  {
+   "name": "현대반도체",
+   "quantity": "1",
+   "profitRate": "+9.76",
+   "code": "029890",
+   "averagePrice": "41256",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,838,299"
+    ]
+   }
+  },
+  {
+   "name": "원진",
+   "quantity": "4",
+   "profitRate": "-25.37",
+   "code": "005370",
+   "averagePrice": "7974",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "329,251"
+    ]
+   }
+  },
+  {
+   "name": "상신이디피",
+   "quantity": "5",
+   "profitRate": "+22.99",
+   "code": "091580",
+   "averagePrice": "3357",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,084,910"
+    ]
+   }
+  },
+  {
+   "name": "카카오엠",
+   "quantity": "1",
+   "profitRate": "-13.08",
+   "code": "016170",
+   "averagePrice": "87041",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,341,482"
+    ]
+   }
+  },
+  {
+   "name": "삼덕제지",
+   "quantity": "27",
+   "profitRate": "-23.13",
+   "code": "000550",
+   "averagePrice": "7881",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,459,732"
+    ]
+   }
+  },
+  {
+   "name": "아이비젼웍스",
+   "quantity": "28",
+   "profitRate": "+57.72",
+   "code": "469750",
+   "averagePrice": "7169",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,226,562"
+    ]
+   }
+  },
+  {
+   "name": "성호전자",
+   "quantity": "190",
+   "profitRate": "-17.61",
+   "code": "043260",
+   "averagePrice": "49808",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,273,996"
+    ]
+   }
+  },
+  {
+   "name": "신화인터텍",
+   "quantity": "2",
+   "profitRate": "+52.88",
+   "code": "056700",
+   "averagePrice": "49947",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,187,444"
+    ]
+   }
+  },
+  {
+   "name": "현대멀티캡",
+   "quantity": "21",
+   "profitRate": "-6.10",
+   "code": "035910",
+   "averagePrice": "25551",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,784,204"
+    ]
+   }
+  },
+  {
+   "name": "한국안전유리",
+   "quantity": "227",
+   "profitRate": "+51.14",
+   "code": "018550",
+   "averagePrice": "10175",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,151,252"
+    ]
+   }
+  },
+  {
+   "name": "스타리스",
+   "quantity": "18",
+   "profitRate": "+26.07",
+   "code": "018020",
+   "averagePrice": "16922",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,466,173"
+    ]
+   }
+  },
+  {
+   "name": "한영전자",
+   "quantity": "2",
+   "profitRate": "-24.44",
+   "code": "008860",
+   "averagePrice": "33280",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,667,449"
+    ]
+   }
+  },
+  {
+   "name": "동화약품",
+   "quantity": "2",
+   "profitRate": "-27.98",
+   "code": "000020",
+   "averagePrice": "5729",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,815,994"
+    ]
+   }
+  },
+  {
+   "name": "CS홀딩스",
+   "quantity": "119",
+   "profitRate": "+17.28",
+   "code": "000590",
+   "averagePrice": "28843",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,902,637"
+    ]
+   }
+  },
+  {
+   "name": "에스에스씨피",
+   "quantity": "8",
+   "profitRate": "-3.62",
+   "code": "071660",
+   "averagePrice": "111059",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,385,469"
+    ]
+   }
+  },
+  {
+   "name": "YW",
+   "quantity": "2",
+   "profitRate": "+51.67",
+   "code": "051390",
+   "averagePrice": "86112",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,143,605"
+    ]
+   }
+  },
+  {
+   "name": "동신특강",
+   "quantity": "25",
+   "profitRate": "-20.84",
+   "code": "024920",
+   "averagePrice": "5771",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,049,331"
+    ]
+   }
+  },
+  {
+   "name": "엠아이텍",
+   "quantity": "1",
+   "profitRate": "+3.24",
+   "code": "179290",
+   "averagePrice": "3157",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,385,745"
+    ]
+   }
+  },
+  {
+   "name": "동양피엔에프",
+   "quantity": "2",
+   "profitRate": "+49.86",
+   "code": "104460",
+   "averagePrice": "19395",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,747,004"
+    ]
+   }
+  },
+  {
+   "name": "엘브이엠씨",
+   "quantity": "20",
+   "profitRate": "+30.30",
+   "code": "900140",
+   "averagePrice": "39706",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,643,873"
+    ]
+   }
+  },
+  {
+   "name": "형지엘리트",
+   "quantity": "1",
+   "profitRate": "+51.92",
+   "code": "093240",
+   "averagePrice": "20250",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,656,856"
+    ]
+   }
+  },
+  {
+   "name": "금강화섬",
+   "quantity": "2",
+   "profitRate": "+31.51",
+   "code": "010730",
+   "averagePrice": "94977",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,698,604"
+    ]
+   }
+  },
+  {
+   "name": "비디아이",
+   "quantity": "2",
+   "profitRate": "-15.28",
+   "code": "148140",
+   "averagePrice": "6248",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,450,312"
+    ]
+   }
+  },
+  {
+   "name": "애경유화",
+   "quantity": "1",
+   "profitRate": "+45.19",
+   "code": "161000",
+   "averagePrice": "48522",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,712,439"
+    ]
+   }
+  },
+  {
+   "name": "케이지에이",
+   "quantity": "10",
+   "profitRate": "-15.93",
+   "code": "455180",
+   "averagePrice": "88071",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,246,935"
+    ]
+   }
+  },
+  {
+   "name": "동국무역",
+   "quantity": "183",
+   "profitRate": "+33.58",
+   "code": "004420",
+   "averagePrice": "10646",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,595,738"
+    ]
+   }
+  },
+  {
+   "name": "재영솔루텍",
+   "quantity": "2",
+   "profitRate": "+34.62",
+   "code": "049630",
+   "averagePrice": "37305",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,835,438"
+    ]
+   }
+  },
+  {
+   "name": "미리넷",
+   "quantity": "2",
+   "profitRate": "+22.94",
+   "code": "056710",
+   "averagePrice": "4007",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,836,626"
+    ]
+   }
+  }
+ ]
+}

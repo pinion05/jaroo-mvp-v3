@@ -1,0 +1,376 @@
+{
+ "id": "adv-b-019",
+ "broker": "other",
+ "app": "증권앱",
+ "screen": "내 주식",
+ "image": "adv-b-019.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-b 밀집·저가독성 테이블",
+ "notes": "테마 dark 다크; 2줄 행; 22행; 행높이 78px(1080 기준); 종목명 24px(1080 기준); 행 우측 현재가 표시(수량 아님); 720×1600 저해상도 렌더; rate=signed(2자리); 최소 대비 4.23:1",
+ "tags": [
+  "dense",
+  "low-contrast",
+  "two-line",
+  "zebra",
+  "dark",
+  "low-res-720",
+  "distractor-numbers",
+  "volume-trap",
+  "rate-signed",
+  "rows-22"
+ ],
+ "rows": [
+  {
+   "name": "신도기연",
+   "code": "290520",
+   "quantity": "5",
+   "profitRate": "+25.97",
+   "averagePrice": "91,027",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "114,667"
+    ],
+    "averagePrice": [
+     "114,667"
+    ]
+   }
+  },
+  {
+   "name": "조이토토",
+   "code": "044370",
+   "quantity": "27",
+   "profitRate": "+14.05",
+   "averagePrice": "21,704",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "24,753"
+    ],
+    "averagePrice": [
+     "24,753"
+    ]
+   }
+  },
+  {
+   "name": "삼보지질",
+   "code": "011870",
+   "quantity": "12",
+   "profitRate": "+8.32",
+   "averagePrice": "7,238",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,840"
+    ],
+    "averagePrice": [
+     "7,840"
+    ]
+   }
+  },
+  {
+   "name": "동산진흥",
+   "code": "031960",
+   "quantity": "4",
+   "profitRate": "+32.72",
+   "averagePrice": "5,769",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,657"
+    ],
+    "averagePrice": [
+     "7,657"
+    ]
+   }
+  },
+  {
+   "name": "케이씨에스",
+   "code": "115500",
+   "quantity": "16",
+   "profitRate": "-36.42",
+   "averagePrice": "120,078",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "76,346"
+    ],
+    "averagePrice": [
+     "76,346"
+    ]
+   }
+  },
+  {
+   "name": "형지I&C",
+   "code": "011080",
+   "quantity": "1,480",
+   "profitRate": "+2.01",
+   "averagePrice": "2,255",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,300"
+    ],
+    "averagePrice": [
+     "2,300"
+    ]
+   }
+  },
+  {
+   "name": "한텍",
+   "code": "098070",
+   "quantity": "23",
+   "profitRate": "+15.17",
+   "averagePrice": "74,063",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "85,298"
+    ],
+    "averagePrice": [
+     "85,298"
+    ]
+   }
+  },
+  {
+   "name": "그린광학",
+   "code": "0015G0",
+   "quantity": "69",
+   "profitRate": "+5.13",
+   "averagePrice": "30,980",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "32,569"
+    ],
+    "averagePrice": [
+     "32,569"
+    ]
+   }
+  },
+  {
+   "name": "하이셈",
+   "code": "200470",
+   "quantity": "6",
+   "profitRate": "+24.52",
+   "averagePrice": "8,130",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "10,123"
+    ],
+    "averagePrice": [
+     "10,123"
+    ]
+   }
+  },
+  {
+   "name": "에이치엘사이언스",
+   "code": "239610",
+   "quantity": "52",
+   "profitRate": "+26.02",
+   "averagePrice": "4,660",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,873"
+    ],
+    "averagePrice": [
+     "5,873"
+    ]
+   }
+  },
+  {
+   "name": "한국통신엠닷컴",
+   "code": "030700",
+   "quantity": "126",
+   "profitRate": "-10.79",
+   "averagePrice": "136,419",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "121,699"
+    ],
+    "averagePrice": [
+     "121,699"
+    ]
+   }
+  },
+  {
+   "name": "KB제29호스팩",
+   "code": "478390",
+   "quantity": "27",
+   "profitRate": "+6.22",
+   "averagePrice": "2,563",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,722"
+    ],
+    "averagePrice": [
+     "2,722"
+    ]
+   }
+  },
+  {
+   "name": "컴투스",
+   "code": "078340",
+   "quantity": "16",
+   "profitRate": "+48.66",
+   "averagePrice": "79,700",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "118,482"
+    ],
+    "averagePrice": [
+     "118,482"
+    ]
+   }
+  },
+  {
+   "name": "영풍정밀",
+   "code": "036560",
+   "quantity": "21",
+   "profitRate": "+6.63",
+   "averagePrice": "17,847",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "19,030"
+    ],
+    "averagePrice": [
+     "19,030"
+    ]
+   }
+  },
+  {
+   "name": "하이비젼시스템",
+   "code": "126700",
+   "quantity": "18",
+   "profitRate": "-5.67",
+   "averagePrice": "8,988",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,478"
+    ],
+    "averagePrice": [
+     "8,478"
+    ]
+   }
+  },
+  {
+   "name": "현대리바트",
+   "code": "012830",
+   "quantity": "21",
+   "profitRate": "-20.09",
+   "averagePrice": "6,867",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,487"
+    ],
+    "averagePrice": [
+     "5,487"
+    ]
+   }
+  },
+  {
+   "name": "티피씨글로벌",
+   "code": "130740",
+   "quantity": "25",
+   "profitRate": "+31.00",
+   "averagePrice": "46,123",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "60,421"
+    ],
+    "averagePrice": [
+     "60,421"
+    ]
+   }
+  },
+  {
+   "name": "청솔종합금융",
+   "code": "015080",
+   "quantity": "1,319",
+   "profitRate": "+31.04",
+   "averagePrice": "50,907",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "66,709"
+    ],
+    "averagePrice": [
+     "66,709"
+    ]
+   }
+  },
+  {
+   "name": "화인써키트",
+   "code": "127980",
+   "quantity": "14",
+   "profitRate": "-31.57",
+   "averagePrice": "6,816",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,664"
+    ],
+    "averagePrice": [
+     "4,664"
+    ]
+   }
+  },
+  {
+   "name": "부흥",
+   "code": "003930",
+   "quantity": "22",
+   "profitRate": "-25.02",
+   "averagePrice": "3,914",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,935"
+    ],
+    "averagePrice": [
+     "2,935"
+    ]
+   }
+  },
+  {
+   "name": "대한모방",
+   "code": "001350",
+   "quantity": "64",
+   "profitRate": "-13.03",
+   "averagePrice": "4,722",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,107"
+    ],
+    "averagePrice": [
+     "4,107"
+    ]
+   }
+  },
+  {
+   "name": "동흥전기",
+   "code": "025960",
+   "quantity": "51",
+   "profitRate": "+2.03",
+   "averagePrice": "37,718",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "38,484"
+    ],
+    "averagePrice": [
+     "38,484"
+    ]
+   }
+  }
+ ]
+}

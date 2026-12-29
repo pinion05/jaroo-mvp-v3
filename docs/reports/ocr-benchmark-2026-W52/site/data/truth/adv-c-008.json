@@ -1,0 +1,104 @@
+{
+ "id": "adv-c-008",
+ "broker": "kb",
+ "rows": [
+  {
+   "name": "씨피시스템",
+   "quantity": "347",
+   "profitRate": "+71.6",
+   "code": "413630",
+   "averagePrice": "42019",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "72,100"
+    ],
+    "averagePrice": [
+     "72,100"
+    ]
+   }
+  },
+  {
+   "name": "푸른기술",
+   "quantity": "1",
+   "profitRate": "+68.2",
+   "code": "094940",
+   "averagePrice": "3403",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,720",
+     "1,251,590"
+    ],
+    "averagePrice": [
+     "5,720"
+    ]
+   }
+  },
+  {
+   "name": "소룩스",
+   "quantity": "2",
+   "profitRate": "-9.6",
+   "code": "290690",
+   "averagePrice": "62563",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "56,560"
+    ],
+    "averagePrice": [
+     "56,560"
+    ]
+   }
+  },
+  {
+   "name": "포스뱅크",
+   "quantity": "1",
+   "profitRate": "-2.1",
+   "code": "105760",
+   "averagePrice": "6714",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,570"
+    ],
+    "averagePrice": [
+     "6,570"
+    ]
+   }
+  },
+  {
+   "name": "태창파로스",
+   "quantity": "26",
+   "profitRate": "+12.2",
+   "code": "039850",
+   "averagePrice": "31719",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "35,590",
+     "925,340"
+    ],
+    "averagePrice": [
+     "35,590"
+    ]
+   }
+  },
+  {
+   "name": "뉴코아",
+   "quantity": "363",
+   "profitRate": "+63.4",
+   "code": "013690",
+   "averagePrice": "15180",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "24,800"
+    ],
+    "averagePrice": [
+     "24,800"
+    ]
+   }
+  }
+ ]
+}

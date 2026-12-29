@@ -1,0 +1,110 @@
+{
+ "id": "adv-e-020",
+ "broker": "hantu",
+ "rows": [
+  {
+   "name": "태영판지공업",
+   "quantity": "2",
+   "profitRate": "+1.66",
+   "code": "011940",
+   "averagePrice": "7084",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "14,403"
+    ]
+   }
+  },
+  {
+   "name": "기산텔레콤",
+   "quantity": "130",
+   "profitRate": "-17.21",
+   "code": "035460",
+   "averagePrice": "96414",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "10,376,750"
+    ]
+   }
+  },
+  {
+   "name": "지역난방공사",
+   "quantity": "296",
+   "profitRate": "-10.39",
+   "code": "071320",
+   "averagePrice": "6805",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,804,996"
+    ]
+   }
+  },
+  {
+   "name": "우양에이치씨",
+   "quantity": "10",
+   "profitRate": "+38.71",
+   "code": "101970",
+   "averagePrice": "125556",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,741,587"
+    ]
+   }
+  },
+  {
+   "name": "CERO THERAPEUTICS HOLDINGS, INC.",
+   "quantity": "0.83",
+   "profitRate": "+36.63",
+   "ticker": "CERO",
+   "averagePrice": "540.02",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$612.40"
+    ]
+   }
+  },
+  {
+   "name": "Bimergen Energy Corp",
+   "quantity": "2.01",
+   "profitRate": "+16.57",
+   "ticker": "BESS-WT",
+   "averagePrice": "630.94",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$1,478.33"
+    ]
+   }
+  },
+  {
+   "name": "Bragg Gaming Group Inc.",
+   "quantity": "3.69",
+   "profitRate": "+38.17",
+   "ticker": "BRAG",
+   "averagePrice": "381.72",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$1,946.19"
+    ]
+   }
+  },
+  {
+   "name": "KEMPER Corp",
+   "quantity": "2.63",
+   "profitRate": "+20.57",
+   "ticker": "KMPB",
+   "averagePrice": "886.10",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$2,809.82"
+    ]
+   }
+  }
+ ]
+}

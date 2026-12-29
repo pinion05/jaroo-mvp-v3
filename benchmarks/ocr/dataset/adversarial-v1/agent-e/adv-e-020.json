@@ -1,0 +1,125 @@
+{
+ "id": "adv-e-020",
+ "broker": "hantu",
+ "app": "한국투자증권 MTS",
+ "screen": "국내/해외 보유종목",
+ "image": "adv-e-020.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "극단8: 한 화면에 \"국내주식\" 4종목과 \"해외주식\" 4종목 두 섹션, 각 섹션 끝에 합계행(국내주식 합계/해외주식 합계: 평가금액+가중 수익률)을 배치. 합계행은 굵은 글씨·회색 배경으로 종목 행과 구분되며 정답 rows에 넣지 않음(허위 행 유도). 해외주식은 $ 평단·평가금액과 티커 인쇄(codeVisible=false), 국내주식은 코드 인쇄(codeVisible=true). 수익률은 무부호 색상 표기 + 평가금액 미끼.",
+ "tags": [
+  "extreme",
+  "sections",
+  "domestic-overseas",
+  "section-totals",
+  "color-only-rate",
+  "eval-amount-decoy",
+  "us-stocks"
+ ],
+ "rows": [
+  {
+   "name": "태영판지공업",
+   "quantity": "2",
+   "profitRate": "+1.66",
+   "code": "011940",
+   "averagePrice": "7084",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "14,403"
+    ]
+   }
+  },
+  {
+   "name": "기산텔레콤",
+   "quantity": "130",
+   "profitRate": "-17.21",
+   "code": "035460",
+   "averagePrice": "96414",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "10,376,750"
+    ]
+   }
+  },
+  {
+   "name": "지역난방공사",
+   "quantity": "296",
+   "profitRate": "-10.39",
+   "code": "071320",
+   "averagePrice": "6805",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,804,996"
+    ]
+   }
+  },
+  {
+   "name": "우양에이치씨",
+   "quantity": "10",
+   "profitRate": "+38.71",
+   "code": "101970",
+   "averagePrice": "125556",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,741,587"
+    ]
+   }
+  },
+  {
+   "name": "CERO THERAPEUTICS HOLDINGS, INC.",
+   "quantity": "0.83",
+   "profitRate": "+36.63",
+   "ticker": "CERO",
+   "averagePrice": "540.02",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$612.40"
+    ]
+   }
+  },
+  {
+   "name": "Bimergen Energy Corp",
+   "quantity": "2.01",
+   "profitRate": "+16.57",
+   "ticker": "BESS-WT",
+   "averagePrice": "630.94",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$1,478.33"
+    ]
+   }
+  },
+  {
+   "name": "Bragg Gaming Group Inc.",
+   "quantity": "3.69",
+   "profitRate": "+38.17",
+   "ticker": "BRAG",
+   "averagePrice": "381.72",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$1,946.19"
+    ]
+   }
+  },
+  {
+   "name": "KEMPER Corp",
+   "quantity": "2.63",
+   "profitRate": "+20.57",
+   "ticker": "KMPB",
+   "averagePrice": "886.10",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "$2,809.82"
+    ]
+   }
+  }
+ ]
+}

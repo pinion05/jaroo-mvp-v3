@@ -1,0 +1,471 @@
+{
+ "id": "adv-b-004",
+ "broker": "toss",
+ "app": "토스증권",
+ "screen": "보유 종목",
+ "image": "adv-b-004.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-b 밀집·저가독성 테이블",
+ "notes": "테마 dark 다크; 2줄 행; 28행; 행높이 70px; 종목명 22px(1080 기준); 행 우측 현재가 표시(수량 아님); rate=color(2자리); 최소 대비 4.23:1",
+ "tags": [
+  "dense",
+  "low-contrast",
+  "two-line",
+  "zebra",
+  "dark",
+  "distractor-numbers",
+  "volume-trap",
+  "rate-color",
+  "rows-28"
+ ],
+ "rows": [
+  {
+   "name": "SG&G",
+   "code": "040610",
+   "quantity": "14주",
+   "profitRate": "+9.87",
+   "averagePrice": "92,867원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "102,033"
+    ],
+    "averagePrice": [
+     "102,033"
+    ]
+   }
+  },
+  {
+   "name": "에이리츠",
+   "code": "140910",
+   "quantity": "1주",
+   "profitRate": "+23.26",
+   "averagePrice": "132,648원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "163,502"
+    ],
+    "averagePrice": [
+     "163,502"
+    ]
+   }
+  },
+  {
+   "name": "C&S자산관리",
+   "code": "032040",
+   "quantity": "7주",
+   "profitRate": "-4.19",
+   "averagePrice": "37,938원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "36,348"
+    ],
+    "averagePrice": [
+     "36,348"
+    ]
+   }
+  },
+  {
+   "name": "와이즈파워",
+   "code": "040670",
+   "quantity": "30주",
+   "profitRate": "+26.41",
+   "averagePrice": "30,931원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "39,100"
+    ],
+    "averagePrice": [
+     "39,100"
+    ]
+   }
+  },
+  {
+   "name": "카티스",
+   "code": "140430",
+   "quantity": "166주",
+   "profitRate": "-20.36",
+   "averagePrice": "1,854원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,477"
+    ],
+    "averagePrice": [
+     "1,477"
+    ]
+   }
+  },
+  {
+   "name": "한전기술",
+   "code": "052690",
+   "quantity": "17주",
+   "profitRate": "-27.18",
+   "averagePrice": "108,545원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "79,042"
+    ],
+    "averagePrice": [
+     "79,042"
+    ]
+   }
+  },
+  {
+   "name": "제일바이오",
+   "code": "052670",
+   "quantity": "18주",
+   "profitRate": "+8.79",
+   "averagePrice": "3,323원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,615"
+    ],
+    "averagePrice": [
+     "3,615"
+    ]
+   }
+  },
+  {
+   "name": "코이즈",
+   "code": "121850",
+   "quantity": "615주",
+   "profitRate": "-27.61",
+   "averagePrice": "139,955원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "101,313"
+    ],
+    "averagePrice": [
+     "101,313"
+    ]
+   }
+  },
+  {
+   "name": "삼도물산",
+   "code": "002930",
+   "quantity": "2주",
+   "profitRate": "+31.15",
+   "averagePrice": "6,363원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,345"
+    ],
+    "averagePrice": [
+     "8,345"
+    ]
+   }
+  },
+  {
+   "name": "코센",
+   "code": "009730",
+   "quantity": "17주",
+   "profitRate": "+36.12",
+   "averagePrice": "12,575원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "17,117"
+    ],
+    "averagePrice": [
+     "17,117"
+    ]
+   }
+  },
+  {
+   "name": "파트론",
+   "code": "091700",
+   "quantity": "245주",
+   "profitRate": "-8.35",
+   "averagePrice": "144,690원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "132,608"
+    ],
+    "averagePrice": [
+     "132,608"
+    ]
+   }
+  },
+  {
+   "name": "대한모방",
+   "code": "001350",
+   "quantity": "27주",
+   "profitRate": "+28.59",
+   "averagePrice": "53,858원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "69,256"
+    ],
+    "averagePrice": [
+     "69,256"
+    ]
+   }
+  },
+  {
+   "name": "유비쿼스홀딩스",
+   "code": "078070",
+   "quantity": "814주",
+   "profitRate": "-14.13",
+   "averagePrice": "7,587원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,515"
+    ],
+    "averagePrice": [
+     "6,515"
+    ]
+   }
+  },
+  {
+   "name": "미래에셋대우스팩1호",
+   "code": "265480",
+   "quantity": "20주",
+   "profitRate": "-8.89",
+   "averagePrice": "143,402원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "130,654"
+    ],
+    "averagePrice": [
+     "130,654"
+    ]
+   }
+  },
+  {
+   "name": "한프",
+   "code": "066110",
+   "quantity": "26주",
+   "profitRate": "-29.05",
+   "averagePrice": "39,610원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "28,103"
+    ],
+    "averagePrice": [
+     "28,103"
+    ]
+   }
+  },
+  {
+   "name": "경남기업보통주",
+   "code": "000800",
+   "quantity": "856주",
+   "profitRate": "+14.41",
+   "averagePrice": "1,847원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,113"
+    ],
+    "averagePrice": [
+     "2,113"
+    ]
+   }
+  },
+  {
+   "name": "카프로",
+   "code": "006380",
+   "quantity": "15주",
+   "profitRate": "+26.71",
+   "averagePrice": "40,074원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "50,778"
+    ],
+    "averagePrice": [
+     "50,778"
+    ]
+   }
+  },
+  {
+   "name": "삼화전자공업",
+   "code": "011230",
+   "quantity": "15주",
+   "profitRate": "-21.38",
+   "averagePrice": "3,518원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,766"
+    ],
+    "averagePrice": [
+     "2,766"
+    ]
+   }
+  },
+  {
+   "name": "한화시스템",
+   "code": "272210",
+   "quantity": "2주",
+   "profitRate": "-16.06",
+   "averagePrice": "39,406원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "33,077"
+    ],
+    "averagePrice": [
+     "33,077"
+    ]
+   }
+  },
+  {
+   "name": "보락",
+   "code": "002760",
+   "quantity": "344주",
+   "profitRate": "+4.91",
+   "averagePrice": "4,734원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,966"
+    ],
+    "averagePrice": [
+     "4,966"
+    ]
+   }
+  },
+  {
+   "name": "중원",
+   "code": "003840",
+   "quantity": "93주",
+   "profitRate": "-24.38",
+   "averagePrice": "5,086원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,846"
+    ],
+    "averagePrice": [
+     "3,846"
+    ]
+   }
+  },
+  {
+   "name": "한국자산신탁",
+   "code": "123890",
+   "quantity": "28주",
+   "profitRate": "+16.52",
+   "averagePrice": "71,645원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "83,481"
+    ],
+    "averagePrice": [
+     "83,481"
+    ]
+   }
+  },
+  {
+   "name": "피엘에이",
+   "code": "082390",
+   "quantity": "2,364주",
+   "profitRate": "-39.90",
+   "averagePrice": "15,411원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "9,262"
+    ],
+    "averagePrice": [
+     "9,262"
+    ]
+   }
+  },
+  {
+   "name": "DB",
+   "code": "012030",
+   "quantity": "18주",
+   "profitRate": "-27.98",
+   "averagePrice": "3,917원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,821"
+    ],
+    "averagePrice": [
+     "2,821"
+    ]
+   }
+  },
+  {
+   "name": "넥스틸",
+   "code": "092790",
+   "quantity": "19주",
+   "profitRate": "+7.70",
+   "averagePrice": "112,673원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "121,349"
+    ],
+    "averagePrice": [
+     "121,349"
+    ]
+   }
+  },
+  {
+   "name": "코프라",
+   "code": "126600",
+   "quantity": "5주",
+   "profitRate": "+55.58",
+   "averagePrice": "2,749원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,277"
+    ],
+    "averagePrice": [
+     "4,277"
+    ]
+   }
+  },
+  {
+   "name": "우정바이오",
+   "code": "215380",
+   "quantity": "2주",
+   "profitRate": "-28.85",
+   "averagePrice": "3,660원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,604"
+    ],
+    "averagePrice": [
+     "2,604"
+    ]
+   }
+  },
+  {
+   "name": "대우기업인수목적3호",
+   "code": "215580",
+   "quantity": "173주",
+   "profitRate": "-21.56",
+   "averagePrice": "109,327원",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "85,756"
+    ],
+    "averagePrice": [
+     "85,756"
+    ]
+   }
+  }
+ ]
+}

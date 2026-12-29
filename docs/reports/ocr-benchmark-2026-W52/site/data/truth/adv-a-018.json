@@ -1,0 +1,141 @@
+{
+ "id": "adv-a-018",
+ "broker": "toss",
+ "rows": [
+  {
+   "name": "현대제철",
+   "quantity": "2",
+   "profitRate": "+29.20",
+   "code": "004020",
+   "averagePrice": "84543",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,316,540주",
+     "731,654백만",
+     "84,893"
+    ]
+   }
+  },
+  {
+   "name": "에이치엘비파워",
+   "quantity": "131",
+   "profitRate": "-22.18",
+   "code": "043220",
+   "averagePrice": "21820",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,757,991주",
+     "375,799백만",
+     "22,170"
+    ]
+   }
+  },
+  {
+   "name": "라이트론",
+   "quantity": "144",
+   "profitRate": "-12.30",
+   "code": "069540",
+   "averagePrice": "124211",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,158,986주",
+     "415,898백만",
+     "124,561"
+    ]
+   }
+  },
+  {
+   "name": "쎌바이오텍",
+   "quantity": "15",
+   "profitRate": "+51.10",
+   "code": "049960",
+   "averagePrice": "5978",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,045,376주",
+     "404,537백만",
+     "6,328"
+    ]
+   }
+  },
+  {
+   "name": "PLUS 태양광&ESS",
+   "quantity": "1",
+   "profitRate": "+80.60",
+   "code": "457990",
+   "averagePrice": "111139",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,892,028주",
+     "289,202백만",
+     "111,489"
+    ]
+   }
+  },
+  {
+   "name": "KoAct 팔란티어밸류체인액티브",
+   "quantity": "1",
+   "profitRate": "+15.00",
+   "code": "0093D0",
+   "averagePrice": "119471",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,876,282주",
+     "287,628백만",
+     "119,821"
+    ]
+   }
+  },
+  {
+   "name": "ACE 골드선물 레버리지(합성 H)",
+   "quantity": "2",
+   "profitRate": "+69.80",
+   "code": "225130",
+   "averagePrice": "3075",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,584,291주",
+     "158,429백만",
+     "3,425"
+    ]
+   }
+  },
+  {
+   "name": "휴맥스",
+   "quantity": "1",
+   "profitRate": "+5.60",
+   "code": "115160",
+   "averagePrice": "82602",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,768,595주",
+     "676,859백만",
+     "82,952"
+    ]
+   }
+  },
+  {
+   "name": "광림",
+   "quantity": "16",
+   "profitRate": "+45.59",
+   "code": "014200",
+   "averagePrice": "3034",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "600,665주",
+     "60,066백만",
+     "3,384"
+    ]
+   }
+  }
+ ]
+}

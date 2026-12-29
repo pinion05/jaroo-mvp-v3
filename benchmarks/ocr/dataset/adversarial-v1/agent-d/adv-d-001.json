@@ -1,0 +1,177 @@
+{
+ "id": "adv-d-001",
+ "broker": "kiwoom",
+ "app": "키움증권",
+ "screen": "보유종목",
+ "image": "adv-d-001.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-d 라벨·형식 다양성 + 미국주식",
+ "notes": "스타일 table / 1080x2340 / 12행 / 수익률 형식 tri(1자리) / 라벨: 종목명, 평균단가, 보유수량, 수익률, 거래량",
+ "tags": [
+  "adversarial-v1",
+  "agent-d",
+  "label-matrix",
+  "rate-tri",
+  "table",
+  "rows-12",
+  "1080x2340"
+ ],
+ "rows": [
+  {
+   "name": "플래티넘성장2호뮤추얼펀드",
+   "quantity": "3",
+   "profitRate": "+12.4",
+   "code": "044740",
+   "averagePrice": "29434",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,802,024"
+    ]
+   }
+  },
+  {
+   "name": "한국단자공업",
+   "quantity": "4",
+   "profitRate": "-3.2",
+   "code": "025540",
+   "averagePrice": "41383",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,208,629"
+    ]
+   }
+  },
+  {
+   "name": "위노바",
+   "quantity": "4",
+   "profitRate": "+54.0",
+   "code": "039790",
+   "averagePrice": "4892",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,855,471"
+    ]
+   }
+  },
+  {
+   "name": "미래에셋박현주일호펀드",
+   "quantity": "19",
+   "profitRate": "+12.3",
+   "code": "034160",
+   "averagePrice": "4457",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,376,663"
+    ]
+   }
+  },
+  {
+   "name": "MP한강",
+   "quantity": "24",
+   "profitRate": "-8.0",
+   "code": "219550",
+   "averagePrice": "35073",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,253,841"
+    ]
+   }
+  },
+  {
+   "name": "한일사료",
+   "quantity": "12",
+   "profitRate": "+1.0",
+   "code": "005860",
+   "averagePrice": "20576",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "2,512,409"
+    ]
+   }
+  },
+  {
+   "name": "진도",
+   "quantity": "2",
+   "profitRate": "+71.0",
+   "code": "088790",
+   "averagePrice": "2284",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,343,802"
+    ]
+   }
+  },
+  {
+   "name": "이루온",
+   "quantity": "22",
+   "profitRate": "+63.6",
+   "code": "065440",
+   "averagePrice": "49716",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "8,283,820"
+    ]
+   }
+  },
+  {
+   "name": "오픈베이스",
+   "quantity": "19",
+   "profitRate": "+51.0",
+   "code": "049480",
+   "averagePrice": "22418",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,704,842"
+    ]
+   }
+  },
+  {
+   "name": "특수건설",
+   "quantity": "8",
+   "profitRate": "+34.7",
+   "code": "026150",
+   "averagePrice": "31968",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,030,618"
+    ]
+   }
+  },
+  {
+   "name": "세중",
+   "quantity": "4",
+   "profitRate": "+38.1",
+   "code": "039310",
+   "averagePrice": "61150",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,782,633"
+    ]
+   }
+  },
+  {
+   "name": "한국알콜",
+   "quantity": "1",
+   "profitRate": "-23.3",
+   "code": "017890",
+   "averagePrice": "4589",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "4,214,278"
+    ]
+   }
+  }
+ ]
+}

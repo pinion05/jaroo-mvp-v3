@@ -1,0 +1,174 @@
+{
+ "id": "adv-a-010",
+ "broker": "db",
+ "rows": [
+  {
+   "name": "엔젯",
+   "quantity": "83",
+   "profitRate": "-21.59",
+   "code": "419080",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,310,616",
+     "10,533,098",
+     "105,754"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 미국S&P500배당귀족커버드콜(합성 H)",
+   "quantity": "15",
+   "profitRate": "-4.60",
+   "code": "276970",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,294,680",
+     "63,666",
+     "3,537"
+    ]
+   }
+  },
+  {
+   "name": "삼본정밀전자",
+   "quantity": "17",
+   "profitRate": "+76.16",
+   "code": "111870",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,842,897",
+     "699,271",
+     "34,278"
+    ]
+   }
+  },
+  {
+   "name": "태일전자",
+   "quantity": "25",
+   "profitRate": "-32.10",
+   "code": "020100",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,403,881",
+     "1,330,980",
+     "44,366"
+    ]
+   }
+  },
+  {
+   "name": "에스엠로보틱스",
+   "quantity": "268",
+   "profitRate": "-12.00",
+   "code": "252940",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,485,980",
+     "1,600,281",
+     "4,976"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 미국AI테크TOP10",
+   "quantity": "3",
+   "profitRate": "+19.06",
+   "code": "485540",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,156,293",
+     "154,573",
+     "42,937"
+    ]
+   }
+  },
+  {
+   "name": "F&F",
+   "quantity": "1",
+   "profitRate": "+82.60",
+   "code": "383220",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,580,113",
+     "16,280",
+     "13,567"
+    ]
+   }
+  },
+  {
+   "name": "케드콤보통주",
+   "quantity": "23",
+   "profitRate": "+78.00",
+   "code": "011050",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,073,262",
+     "100,326",
+     "3,635"
+    ]
+   }
+  },
+  {
+   "name": "덕산테코피아",
+   "quantity": "17",
+   "profitRate": "+49.80",
+   "code": "317330",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,118,439",
+     "1,167,410",
+     "57,226"
+    ]
+   }
+  },
+  {
+   "name": "RISE 버크셔포트폴리오TOP10",
+   "quantity": "3",
+   "profitRate": "-26.06",
+   "code": "475350",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "973,364",
+     "93,222",
+     "25,895"
+    ]
+   }
+  },
+  {
+   "name": "신강제지(주)",
+   "quantity": "10",
+   "profitRate": "+14.91",
+   "code": "019380",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,162,226",
+     "32,700",
+     "2,725"
+    ]
+   }
+  },
+  {
+   "name": "닉스테크 주식회사",
+   "quantity": "2",
+   "profitRate": "+38.10",
+   "code": "063840",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,198,033",
+     "101,496",
+     "42,290"
+    ]
+   }
+  }
+ ]
+}

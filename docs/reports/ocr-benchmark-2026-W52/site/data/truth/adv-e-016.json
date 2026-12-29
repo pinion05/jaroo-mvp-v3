@@ -1,0 +1,125 @@
+{
+ "id": "adv-e-016",
+ "broker": "samsung",
+ "rows": [
+  {
+   "name": "해덕파워웨이",
+   "quantity": "123456",
+   "profitRate": "+1.4",
+   "code": "102210",
+   "averagePrice": "123456",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "125,123",
+     "+205,801,152"
+    ],
+    "averagePrice": [
+     "125,123"
+    ]
+   }
+  },
+  {
+   "name": "미래아이앤지",
+   "quantity": "12345",
+   "profitRate": "+17.6",
+   "code": "007120",
+   "averagePrice": "1050000",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,234,567",
+     "+2,278,479,615"
+    ],
+    "averagePrice": [
+     "1,234,567"
+    ]
+   }
+  },
+  {
+   "name": "삼양통상",
+   "quantity": "12345",
+   "profitRate": "-2.0",
+   "code": "002170",
+   "averagePrice": "123456",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "120,987",
+     "-30,479,805"
+    ],
+    "averagePrice": [
+     "120,987"
+    ]
+   }
+  },
+  {
+   "name": "익산",
+   "quantity": "23456",
+   "profitRate": "+4.7",
+   "code": "023710",
+   "averagePrice": "234567",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "245,678",
+     "+260,619,616"
+    ],
+    "averagePrice": [
+     "245,678"
+    ]
+   }
+  },
+  {
+   "name": "에이스침대",
+   "quantity": "5678",
+   "profitRate": "+7.1",
+   "code": "003800",
+   "averagePrice": "45678",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "48,900",
+     "+18,294,516"
+    ],
+    "averagePrice": [
+     "48,900"
+    ]
+   }
+  },
+  {
+   "name": "지엔코",
+   "quantity": "9876",
+   "profitRate": "+2.5",
+   "code": "065060",
+   "averagePrice": "987654",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,012,345",
+     "+243,848,316"
+    ],
+    "averagePrice": [
+     "1,012,345"
+    ]
+   }
+  },
+  {
+   "name": "케이엠더블유",
+   "quantity": "3456",
+   "profitRate": "+10.0",
+   "code": "032500",
+   "averagePrice": "12345",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "13,579",
+     "+4,264,704"
+    ],
+    "averagePrice": [
+     "13,579"
+    ]
+   }
+  }
+ ]
+}

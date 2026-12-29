@@ -1,0 +1,11 @@
+{"kind":"meta","runId":"reveal-03-reload-on-reveal-20261113T151709","startedAt":"2026-11-13T06:17:09.754Z","base":"https://jaroo.kr","coalesceMs":16,"thresholds":{"hardDelayFailMs":500,"residualFailMs":2000}}
+{"kind":"event","t":1794550629754,"event":"run-start","i":3,"mode":"reload-on-reveal","stock":"미래에셋생명","tabId":"31311DA79BCAE3AC8E23D74CB9475DB5","tabUrl":"https://jaroo.kr/home","observeMs":120000,"scrollProbe":true}
+{"kind":"event","t":1794550631781,"event":"balance-before","bal":3846,"left":384}
+{"kind":"event","t":1794550631781,"event":"reload","url":"https://jaroo.kr/deepscan"}
+{"kind":"samples","from":0,"to":0,"data":[{"t":629,"w":1794550632412,"p":"/deepscan","v":"visible","f":{"badge":false,"ready":false,"price":false,"brief":false,"team1":false,"team2":false,"team3":false,"recovery":false,"conclusion":false,"rerun":false,"wait":false,"empty":false,"loading":false,"seqGuide":false,"doneCnt":0},"skD":0,"skP":0,"skV":0,"skc":[],"y":0,"vh":1000,"x":""}]}
+{"kind":"samples","from":1,"to":1,"data":[{"t":686,"w":1794550632468,"p":"/deepscan","v":"visible","f":{"badge":false,"ready":false,"price":false,"brief":false,"team1":false,"team2":false,"team3":false,"recovery":false,"conclusion":false,"rerun":false,"wait":false,"empty":true,"loading":false,"seqGuide":false,"doneCnt":0},"skD":0,"skP":0,"skV":0,"skc":[],"y":0,"vh":1000,"x":"DeepScan 종목을 선택하면 세 팀이 바로 분석해요 대기 화면 분석할 종목이 없습니다 홈에서 분석할 대상을 선택하면 가격 위치, 핵심 근거, 세 팀 판단을 한 흐름으로 보여드려요. 52주 위치 핵심 근거 세 팀 판단 이렇게 시작하면 됩니다 보유 종목 선택 홈에서 분석할 주식 카드를 "}]}
+{"kind":"event","t":1794550667613,"event":"frame","tag":"settled","file":"docs/tc/skeleton-evidence-v2/frames/reveal-03-reload-on-reveal-20261113T151709/settled.jpg"}
+{"kind":"occlusion","bars":[]}
+{"kind":"event","t":1794550667687,"event":"frame","tag":"residual-end","file":"docs/tc/skeleton-evidence-v2/frames/reveal-03-reload-on-reveal-20261113T151709/residual-end.jpg"}
+{"kind":"event","t":1794550668789,"event":"balance-after","bal":3846,"left":384}
+{"kind":"net","requests":[{"t":1794550632458,"m":"GET","u":"https://jaroo.kr/api/portfolio","type":"Fetch"}]}

@@ -1,0 +1,156 @@
+{
+ "id": "adv-c-009",
+ "broker": "hanwha",
+ "app": "한화투자증권",
+ "screen": "보유종목",
+ "image": "adv-c-009.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-c 레이아웃/가독성 파괴(억지 구조)",
+ "notes": "상단 요약 카드 3개 + 들쭉날쭉 리스트 7행; 인라인 배지 3; 상단 프로모션 배너(신규 고객 이벤트·수수료 0원); 라이트; 라벨 pixel11/본문 bold·숫자 serifbold; 세미그레이 광택+대각선 글레어; 워터마크 '한화투자증권'; 전체 2.5° 회전; PNG; 수익률 표기 mix·소수 2자리; 자동맞춤 배율 1.10",
+ "tags": [
+  "adversarial",
+  "agent-c",
+  "layout-destruction",
+  "list",
+  "light",
+  "rate-mix",
+  "glare",
+  "summary3",
+  "summary3-list",
+  "ragged-rows",
+  "ribbon-badge",
+  "watermark",
+  "promo-banner",
+  "rotated-whole",
+  "volume-trap",
+  "distractors"
+ ],
+ "rows": [
+  {
+   "name": "삼성화재해상보험",
+   "quantity": "1",
+   "profitRate": "+72.82",
+   "code": "000810",
+   "averagePrice": "55556",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,516,616",
+     "96,010",
+     "96,010"
+    ],
+    "averagePrice": [
+     "96,010"
+    ]
+   }
+  },
+  {
+   "name": "상아프론테크",
+   "quantity": "2",
+   "profitRate": "+49.84",
+   "code": "089980",
+   "averagePrice": "47434",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "3,533,326",
+     "71,080",
+     "142,160"
+    ],
+    "averagePrice": [
+     "71,080"
+    ]
+   }
+  },
+  {
+   "name": "더즌",
+   "quantity": "236",
+   "profitRate": "+40.81",
+   "code": "462860",
+   "averagePrice": "5695",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,639,944",
+     "8,020",
+     "1,892,720"
+    ],
+    "averagePrice": [
+     "8,020"
+    ]
+   }
+  },
+  {
+   "name": "한일약품공업",
+   "quantity": "364",
+   "profitRate": "+40.73",
+   "code": "003040",
+   "averagePrice": "4462",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "7,585,148",
+     "6,280",
+     "2,285,920"
+    ],
+    "averagePrice": [
+     "6,280"
+    ]
+   }
+  },
+  {
+   "name": "세미텍",
+   "quantity": "1",
+   "profitRate": "+22.78",
+   "code": "081220",
+   "averagePrice": "50679",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "9,028,929",
+     "62,220",
+     "62,220"
+    ],
+    "averagePrice": [
+     "62,220"
+    ]
+   }
+  },
+  {
+   "name": "한솔홀딩스",
+   "quantity": "311",
+   "profitRate": "-16.17",
+   "code": "004150",
+   "averagePrice": "21261",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "1,090,254",
+     "17,820",
+     "5,542,020"
+    ],
+    "averagePrice": [
+     "17,820"
+    ]
+   }
+  },
+  {
+   "name": "한국전자금융",
+   "quantity": "12",
+   "profitRate": "-32.94",
+   "code": "063570",
+   "averagePrice": "17251",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "6,345,659",
+     "11,570",
+     "138,840"
+    ],
+    "averagePrice": [
+     "11,570"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "id": "adv-a-009",
+ "broker": "hanwha",
+ "rows": [
+  {
+   "name": "아구스",
+   "quantity": "224",
+   "profitRate": "-4.8",
+   "code": "078670",
+   "averagePrice": "3077",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,948,804",
+     "294,880백만",
+     "3,427"
+    ]
+   }
+  },
+  {
+   "name": "우진",
+   "quantity": "2",
+   "profitRate": "+67.2",
+   "code": "105840",
+   "averagePrice": "7610",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,272,994",
+     "327,299백만",
+     "7,960"
+    ]
+   }
+  },
+  {
+   "name": "ACE 미국S&P500",
+   "quantity": "20",
+   "profitRate": "-6.8",
+   "code": "360200",
+   "averagePrice": "34998",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,386,446",
+     "338,644백만",
+     "35,348"
+    ]
+   }
+  },
+  {
+   "name": "삼한실업",
+   "quantity": "1",
+   "profitRate": "+44.4",
+   "code": "009950",
+   "averagePrice": "32885",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,898,094",
+     "589,809백만",
+     "33,235"
+    ]
+   }
+  },
+  {
+   "name": "송원산업",
+   "quantity": "136",
+   "profitRate": "+9.9",
+   "code": "004430",
+   "averagePrice": "87862",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,996,521",
+     "199,652백만",
+     "88,212"
+    ]
+   }
+  },
+  {
+   "name": "해동신용금고",
+   "quantity": "1",
+   "profitRate": "+54.0",
+   "code": "007420",
+   "averagePrice": "70353",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,069,561",
+     "106,956백만",
+     "70,703"
+    ]
+   }
+  },
+  {
+   "name": "인산가",
+   "quantity": "6",
+   "profitRate": "+67.6",
+   "code": "277410",
+   "averagePrice": "105517",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,837,793",
+     "583,779백만",
+     "105,867"
+    ]
+   }
+  }
+ ]
+}

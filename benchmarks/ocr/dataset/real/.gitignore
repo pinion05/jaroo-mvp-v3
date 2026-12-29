@@ -1,0 +1,6 @@
+# 마스킹을 확인한 쌍만 git add -f 로 올린다 (README 참고)
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic

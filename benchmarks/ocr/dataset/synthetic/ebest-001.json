@@ -1,0 +1,89 @@
+{
+ "id": "ebest-001",
+ "broker": "ebest",
+ "app": "이베스트 MTS",
+ "screen": "보유종목",
+ "image": "ebest-001.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 table: {\"summary\": true, \"row_h\": 84, \"name_size\": 32, \"cell_size\": 30, \"meta_size\": 24, \"qty_labels\": [\"보유수량\"], \"avg_labels\": [\"평균단가\"], \"rate_label\": \"수익률\", \"shuffle_cols\": false, \"show_code\": false, \"signed\": true, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "table"
+ ],
+ "rows": [
+  {
+   "name": "샘표",
+   "quantity": "130",
+   "profitRate": "+65.18",
+   "code": "007540",
+   "averagePrice": "4324",
+   "codeVisible": false
+  },
+  {
+   "name": "신도리코",
+   "quantity": "180",
+   "profitRate": "+52.91",
+   "code": "029530",
+   "averagePrice": "9228",
+   "codeVisible": false
+  },
+  {
+   "name": "삼보산업",
+   "quantity": "13",
+   "profitRate": "+60.68",
+   "code": "009620",
+   "averagePrice": "27064",
+   "codeVisible": false
+  },
+  {
+   "name": "디씨엠",
+   "quantity": "21",
+   "profitRate": "+53.89",
+   "code": "024090",
+   "averagePrice": "13706",
+   "codeVisible": false
+  },
+  {
+   "name": "금화피에스시",
+   "quantity": "426",
+   "profitRate": "+17.48",
+   "code": "036190",
+   "averagePrice": "3180",
+   "codeVisible": false
+  },
+  {
+   "name": "서울교통공사(주)",
+   "quantity": "190",
+   "profitRate": "-15.68",
+   "code": "000730",
+   "averagePrice": "32888",
+   "codeVisible": false
+  },
+  {
+   "name": "글로벌텍스프리",
+   "quantity": "77",
+   "profitRate": "+39.16",
+   "code": "204620",
+   "averagePrice": "37948",
+   "codeVisible": false
+  },
+  {
+   "name": "두산유리(1신)",
+   "quantity": "2",
+   "profitRate": "+1.25",
+   "code": "001690",
+   "averagePrice": "7222",
+   "codeVisible": false
+  },
+  {
+   "name": "대우정밀공업",
+   "quantity": "79",
+   "profitRate": "+66.93",
+   "code": "015730",
+   "averagePrice": "117185",
+   "codeVisible": false
+  }
+ ]
+}

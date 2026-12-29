@@ -1,0 +1,198 @@
+{
+ "id": "adv-b-007",
+ "broker": "shinhan",
+ "rows": [
+  {
+   "name": "지케이파워",
+   "code": "054020",
+   "quantity": "27주",
+   "profitRate": "+36.03",
+   "averagePrice": "46,284원",
+   "codeVisible": false
+  },
+  {
+   "name": "원익테라세미콘",
+   "code": "123100",
+   "quantity": "4주",
+   "profitRate": "+33.28",
+   "averagePrice": "77,906원",
+   "codeVisible": false
+  },
+  {
+   "name": "액티투오",
+   "code": "047710",
+   "quantity": "8주",
+   "profitRate": "-9.91",
+   "averagePrice": "6,830원",
+   "codeVisible": false
+  },
+  {
+   "name": "삼영에스앤씨",
+   "code": "361670",
+   "quantity": "381주",
+   "profitRate": "-7.08",
+   "averagePrice": "5,817원",
+   "codeVisible": false
+  },
+  {
+   "name": "외환신용카드",
+   "code": "038400",
+   "quantity": "6주",
+   "profitRate": "+16.11",
+   "averagePrice": "30,742원",
+   "codeVisible": false
+  },
+  {
+   "name": "엠아이큐브솔루션",
+   "code": "373170",
+   "quantity": "97주",
+   "profitRate": "-23.43",
+   "averagePrice": "3,269원",
+   "codeVisible": false
+  },
+  {
+   "name": "금호에이치티",
+   "code": "214330",
+   "quantity": "13주",
+   "profitRate": "-1.53",
+   "averagePrice": "133,802원",
+   "codeVisible": false
+  },
+  {
+   "name": "DB금융투자",
+   "code": "016610",
+   "quantity": "85주",
+   "profitRate": "-13.93",
+   "averagePrice": "6,019원",
+   "codeVisible": false
+  },
+  {
+   "name": "삼호건설",
+   "code": "004520",
+   "quantity": "4주",
+   "profitRate": "-18.89",
+   "averagePrice": "85,350원",
+   "codeVisible": false
+  },
+  {
+   "name": "에이제이에스",
+   "code": "013340",
+   "quantity": "331주",
+   "profitRate": "+6.76",
+   "averagePrice": "17,281원",
+   "codeVisible": false
+  },
+  {
+   "name": "현대울산종합금융",
+   "code": "015620",
+   "quantity": "203주",
+   "profitRate": "-16.28",
+   "averagePrice": "68,762원",
+   "codeVisible": false
+  },
+  {
+   "name": "SAMG엔터",
+   "code": "419530",
+   "quantity": "24주",
+   "profitRate": "+25.43",
+   "averagePrice": "72,000원",
+   "codeVisible": false
+  },
+  {
+   "name": "알티캐스트",
+   "code": "085810",
+   "quantity": "8주",
+   "profitRate": "-8.32",
+   "averagePrice": "45,167원",
+   "codeVisible": false
+  },
+  {
+   "name": "상아프론테크",
+   "code": "089980",
+   "quantity": "400주",
+   "profitRate": "+5.28",
+   "averagePrice": "7,240원",
+   "codeVisible": false
+  },
+  {
+   "name": "다보링크",
+   "code": "340360",
+   "quantity": "303주",
+   "profitRate": "+28.48",
+   "averagePrice": "1,641원",
+   "codeVisible": false
+  },
+  {
+   "name": "애경유화",
+   "code": "161000",
+   "quantity": "27주",
+   "profitRate": "+25.07",
+   "averagePrice": "80,010원",
+   "codeVisible": false
+  },
+  {
+   "name": "조이웍스앤코",
+   "code": "309930",
+   "quantity": "205주",
+   "profitRate": "-11.54",
+   "averagePrice": "57,568원",
+   "codeVisible": false
+  },
+  {
+   "name": "세아베스틸",
+   "code": "001430",
+   "quantity": "20주",
+   "profitRate": "+28.63",
+   "averagePrice": "47,999원",
+   "codeVisible": false
+  },
+  {
+   "name": "한도하이테크",
+   "code": "060660",
+   "quantity": "207주",
+   "profitRate": "-31.73",
+   "averagePrice": "8,414원",
+   "codeVisible": false
+  },
+  {
+   "name": "씨제이엔터테인먼트",
+   "code": "049370",
+   "quantity": "5주",
+   "profitRate": "-42.12",
+   "averagePrice": "76,288원",
+   "codeVisible": false
+  },
+  {
+   "name": "신한은행",
+   "code": "015580",
+   "quantity": "174주",
+   "profitRate": "+32.74",
+   "averagePrice": "4,696원",
+   "codeVisible": false
+  },
+  {
+   "name": "텔슨정보통신",
+   "code": "018180",
+   "quantity": "127주",
+   "profitRate": "-11.63",
+   "averagePrice": "6,945원",
+   "codeVisible": false
+  },
+  {
+   "name": "부산방직공업",
+   "code": "025270",
+   "quantity": "15주",
+   "profitRate": "+31.21",
+   "averagePrice": "7,324원",
+   "codeVisible": false
+  },
+  {
+   "name": "이노에이엑스",
+   "code": "296640",
+   "quantity": "66주",
+   "profitRate": "+24.95",
+   "averagePrice": "2,385원",
+   "codeVisible": false
+  }
+ ]
+}

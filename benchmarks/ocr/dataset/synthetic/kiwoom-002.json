@@ -1,0 +1,113 @@
+{
+ "id": "kiwoom-002",
+ "broker": "kiwoom",
+ "app": "영웅문 모바일 / 키움증권 앱",
+ "screen": "투자현황",
+ "image": "kiwoom-002.png",
+ "synthetic": true,
+ "source": "render_synthetic.py 고정 레이아웃(합성) — 실제 캡처 아님",
+ "notes": "스타일 volume: {\"row_h\": 200, \"name_size\": 36, \"rate_size\": 32, \"volume_size\": 50, \"meta_size\": 26, \"show_avg\": false, \"signed\": true, \"decimals\": 2}",
+ "tags": [
+  "synthetic",
+  "fixed",
+  "volume"
+ ],
+ "rows": [
+  {
+   "name": "액트로",
+   "quantity": "19",
+   "profitRate": "-24.44",
+   "code": "290740",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "915,785"
+    ]
+   }
+  },
+  {
+   "name": "지아이이노베이션",
+   "quantity": "17",
+   "profitRate": "-25.99",
+   "code": "358570",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,815,853"
+    ]
+   }
+  },
+  {
+   "name": "MH에탄올",
+   "quantity": "22",
+   "profitRate": "+24.25",
+   "code": "023150",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,749,686"
+    ]
+   }
+  },
+  {
+   "name": "디에이피",
+   "quantity": "446",
+   "profitRate": "-24.53",
+   "code": "066900",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,887,240"
+    ]
+   }
+  },
+  {
+   "name": "유니온",
+   "quantity": "215",
+   "profitRate": "-0.37",
+   "code": "000910",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,890,397"
+    ]
+   }
+  },
+  {
+   "name": "이엑스티",
+   "quantity": "2",
+   "profitRate": "-14.86",
+   "code": "226360",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,853,745"
+    ]
+   }
+  },
+  {
+   "name": "마제스타",
+   "quantity": "2",
+   "profitRate": "-4.90",
+   "code": "035480",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "1,107,579"
+    ]
+   }
+  },
+  {
+   "name": "동일방직",
+   "quantity": "3",
+   "profitRate": "+6.76",
+   "code": "001530",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,709,762"
+    ]
+   }
+  }
+ ]
+}

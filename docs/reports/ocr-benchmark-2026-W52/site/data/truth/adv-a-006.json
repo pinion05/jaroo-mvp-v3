@@ -1,0 +1,141 @@
+{
+ "id": "adv-a-006",
+ "broker": "shinhan",
+ "rows": [
+  {
+   "name": "KB제30호스팩",
+   "quantity": "15",
+   "profitRate": "-3.5",
+   "code": "486630",
+   "averagePrice": "34213",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,107,923",
+     "410,792백만",
+     "34,563"
+    ]
+   }
+  },
+  {
+   "name": "RISE 인도디지털성장",
+   "quantity": "1",
+   "profitRate": "+49.1",
+   "code": "498610",
+   "averagePrice": "2633",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,568,706",
+     "356,870백만",
+     "2,983"
+    ]
+   }
+  },
+  {
+   "name": "이니텍",
+   "quantity": "2",
+   "profitRate": "+50.3",
+   "code": "053350",
+   "averagePrice": "7358",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,768,846",
+     "576,884백만",
+     "7,708"
+    ]
+   }
+  },
+  {
+   "name": "샤페론",
+   "quantity": "2",
+   "profitRate": "+14.2",
+   "code": "378800",
+   "averagePrice": "3629",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "488,576",
+     "48,857백만",
+     "3,979"
+    ]
+   }
+  },
+  {
+   "name": "케이비드림투게더제3호기업인수목적",
+   "quantity": "15",
+   "profitRate": "+32.6",
+   "code": "221950",
+   "averagePrice": "2499",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "2,104,319",
+     "210,431백만",
+     "2,849"
+    ]
+   }
+  },
+  {
+   "name": "넷웨이브",
+   "quantity": "8",
+   "profitRate": "-27.5",
+   "code": "047730",
+   "averagePrice": "117378",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "612,098",
+     "61,209백만",
+     "117,728"
+    ]
+   }
+  },
+  {
+   "name": "엘앤에프",
+   "quantity": "2",
+   "profitRate": "+69.6",
+   "code": "066970",
+   "averagePrice": "81499",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,067,332",
+     "606,733백만",
+     "81,849"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 미국S&P500선물(H)",
+   "quantity": "2",
+   "profitRate": "+34.9",
+   "code": "219480",
+   "averagePrice": "4014",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,106,025",
+     "410,602백만",
+     "4,364"
+    ]
+   }
+  },
+  {
+   "name": "일양약품",
+   "quantity": "1",
+   "profitRate": "-31.3",
+   "code": "007570",
+   "averagePrice": "3362",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,401,110",
+     "440,111백만",
+     "3,712"
+    ]
+   }
+  }
+ ]
+}

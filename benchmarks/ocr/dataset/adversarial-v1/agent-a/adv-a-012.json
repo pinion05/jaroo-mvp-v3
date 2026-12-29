@@ -1,0 +1,198 @@
+{
+ "id": "adv-a-012",
+ "broker": "ebest",
+ "app": "이베스트투자증권",
+ "screen": "투자현황",
+ "image": "adv-a-012.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-a 숫자 함정(거래량·금액 미끼)",
+ "notes": "style=table rate=signed summary=True avg=shown size=1080x2400",
+ "tags": [
+  "adversarial-v1",
+  "agent-a",
+  "table",
+  "amount-trap"
+ ],
+ "rows": [
+  {
+   "name": "코리아이앤디",
+   "quantity": "2",
+   "profitRate": "+72.71",
+   "code": "027440",
+   "averagePrice": "5726",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,013,410",
+     "13,742",
+     "5,726"
+    ]
+   }
+  },
+  {
+   "name": "삼협개발",
+   "quantity": "143",
+   "profitRate": "-31.43",
+   "code": "008010",
+   "averagePrice": "3127",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "645,608",
+     "536,593",
+     "3,127"
+    ]
+   }
+  },
+  {
+   "name": "삼성 코스피 양매도 5% OTM ETN",
+   "quantity": "15",
+   "profitRate": "+51.70",
+   "code": "530060",
+   "averagePrice": "22397",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,951,790",
+     "403,146",
+     "22,397"
+    ]
+   }
+  },
+  {
+   "name": "매커스",
+   "quantity": "21",
+   "profitRate": "+23.60",
+   "code": "093520",
+   "averagePrice": "3313",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,218,093",
+     "83,487",
+     "3,313"
+    ]
+   }
+  },
+  {
+   "name": "ACE 삼성그룹섹터가중",
+   "quantity": "17",
+   "profitRate": "+8.30",
+   "code": "108450",
+   "averagePrice": "142673",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,121,308",
+     "2,910,529",
+     "142,673"
+    ]
+   }
+  },
+  {
+   "name": "제일모직보통주",
+   "quantity": "1",
+   "profitRate": "-31.77",
+   "code": "001300",
+   "averagePrice": "2745",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,731,587",
+     "3,294",
+     "2,745"
+    ]
+   }
+  },
+  {
+   "name": "SOL 미국양자컴퓨팅TOP10",
+   "quantity": "291",
+   "profitRate": "+2.90",
+   "code": "0023A0",
+   "averagePrice": "54527",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,351,230",
+     "19,040,828",
+     "54,527"
+    ]
+   }
+  },
+  {
+   "name": "동양현대종합금융",
+   "quantity": "19",
+   "profitRate": "+28.30",
+   "code": "008980",
+   "averagePrice": "40128",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,247,571",
+     "914,918",
+     "40,128"
+    ]
+   }
+  },
+  {
+   "name": "고려화학",
+   "quantity": "153",
+   "profitRate": "+6.53",
+   "code": "010110",
+   "averagePrice": "61327",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "4,972,207",
+     "11,259,637",
+     "61,327"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 차이나항셍테크",
+   "quantity": "2",
+   "profitRate": "-34.40",
+   "code": "372330",
+   "averagePrice": "47080",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "7,716,726",
+     "112,992",
+     "47,080"
+    ]
+   }
+  },
+  {
+   "name": "포이보스",
+   "quantity": "1",
+   "profitRate": "+35.95",
+   "code": "038810",
+   "averagePrice": "39763",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,807,487",
+     "47,715",
+     "39,763"
+    ]
+   }
+  },
+  {
+   "name": "미래에셋 인버스 2X 코스피200 선물 ETN",
+   "quantity": "54",
+   "profitRate": "+3.90",
+   "code": "520055",
+   "averagePrice": "51896",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "278,060",
+     "3,362,860",
+     "51,896"
+    ]
+   }
+  }
+ ]
+}

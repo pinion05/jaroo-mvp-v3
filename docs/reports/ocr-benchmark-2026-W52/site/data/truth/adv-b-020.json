@@ -1,0 +1,182 @@
+{
+ "id": "adv-b-020",
+ "broker": "other",
+ "rows": [
+  {
+   "name": "씨디네트웍스",
+   "code": "073710",
+   "quantity": "13주",
+   "profitRate": "-23.55",
+   "averagePrice": "51,755원",
+   "codeVisible": true
+  },
+  {
+   "name": "로고스바이오",
+   "code": "238120",
+   "quantity": "243주",
+   "profitRate": "+1.12",
+   "averagePrice": "47,937원",
+   "codeVisible": true
+  },
+  {
+   "name": "쓰리빌리언",
+   "code": "394800",
+   "quantity": "1,004주",
+   "profitRate": "+17.23",
+   "averagePrice": "3,652원",
+   "codeVisible": true
+  },
+  {
+   "name": "서울도시가스",
+   "code": "017390",
+   "quantity": "5주",
+   "profitRate": "-20.47",
+   "averagePrice": "22,447원",
+   "codeVisible": true
+  },
+  {
+   "name": "신한서부티엔디리츠",
+   "code": "404990",
+   "quantity": "63주",
+   "profitRate": "+19.12",
+   "averagePrice": "5,442원",
+   "codeVisible": true
+  },
+  {
+   "name": "파미셀",
+   "code": "005690",
+   "quantity": "275주",
+   "profitRate": "+33.18",
+   "averagePrice": "79,698원",
+   "codeVisible": true
+  },
+  {
+   "name": "신원",
+   "code": "009270",
+   "quantity": "28주",
+   "profitRate": "-9.04",
+   "averagePrice": "34,643원",
+   "codeVisible": true
+  },
+  {
+   "name": "동인기연",
+   "code": "111380",
+   "quantity": "14주",
+   "profitRate": "-11.53",
+   "averagePrice": "109,214원",
+   "codeVisible": true
+  },
+  {
+   "name": "General Motors Co",
+   "ticker": "GM",
+   "quantity": "14주",
+   "profitRate": "+21.38",
+   "averagePrice": "$542.38",
+   "codeVisible": false
+  },
+  {
+   "name": "Merck & Co., Inc.",
+   "ticker": "MRK",
+   "quantity": "13주",
+   "profitRate": "-13.70",
+   "averagePrice": "$425.06",
+   "codeVisible": false
+  },
+  {
+   "name": "MICROSOFT CORP",
+   "ticker": "MSFT",
+   "quantity": "33.28주",
+   "profitRate": "-22.96",
+   "averagePrice": "$373.96",
+   "codeVisible": false
+  },
+  {
+   "name": "AbbVie Inc.",
+   "ticker": "ABBV",
+   "quantity": "13.20주",
+   "profitRate": "+39.59",
+   "averagePrice": "$373.04",
+   "codeVisible": false
+  },
+  {
+   "name": "BOEING CO",
+   "ticker": "BA",
+   "quantity": "28주",
+   "profitRate": "-8.76",
+   "averagePrice": "$420.78",
+   "codeVisible": false
+  },
+  {
+   "name": "Alphabet Inc.",
+   "ticker": "GOOGL",
+   "quantity": "28주",
+   "profitRate": "+11.97",
+   "averagePrice": "$509.32",
+   "codeVisible": false
+  },
+  {
+   "name": "HOME DEPOT, INC.",
+   "ticker": "HD",
+   "quantity": "33.51주",
+   "profitRate": "+13.75",
+   "averagePrice": "$619.93",
+   "codeVisible": false
+  },
+  {
+   "name": "SOL 차이나소비트렌드",
+   "code": "0131A0",
+   "quantity": "152주",
+   "profitRate": "+45.84",
+   "averagePrice": "42,137원",
+   "codeVisible": true
+  },
+  {
+   "name": "TIGER KRX300",
+   "code": "292160",
+   "quantity": "74주",
+   "profitRate": "-21.34",
+   "averagePrice": "46,468원",
+   "codeVisible": true
+  },
+  {
+   "name": "TIGER 경기방어",
+   "code": "139280",
+   "quantity": "7주",
+   "profitRate": "-7.23",
+   "averagePrice": "7,188원",
+   "codeVisible": true
+  },
+  {
+   "name": "PLUS 한화그룹주",
+   "code": "0000J0",
+   "quantity": "5주",
+   "profitRate": "-25.54",
+   "averagePrice": "53,598원",
+   "codeVisible": true
+  },
+  {
+   "name": "KIWOOM 200TR",
+   "code": "294400",
+   "quantity": "13주",
+   "profitRate": "+9.79",
+   "averagePrice": "60,098원",
+   "codeVisible": true
+  },
+  {
+   "name": "HANARO 유럽방산",
+   "code": "0082F0",
+   "quantity": "171주",
+   "profitRate": "+28.41",
+   "averagePrice": "30,224원",
+   "codeVisible": true
+  },
+  {
+   "name": "HK 200",
+   "code": "491700",
+   "quantity": "27주",
+   "profitRate": "-27.09",
+   "averagePrice": "62,964원",
+   "codeVisible": true
+  }
+ ]
+}

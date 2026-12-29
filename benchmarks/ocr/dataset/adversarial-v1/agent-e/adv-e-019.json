@@ -1,0 +1,151 @@
+{
+ "id": "adv-e-019",
+ "broker": "db",
+ "app": "DB모바일증권",
+ "screen": "보유종목",
+ "image": "adv-e-019.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent e 실제 앱 모형 12증권사 + 극단 케이스",
+ "notes": "극단7: 900x2000 세로 화면. 표가 화면 좌우 끝까지 풀블리드(좌 여백 8px), 숫자(수량·평단·수익률)를 오른쪽 끝 24px 안에 바짝 붙여 우측 정렬. 오른쪽 끝에 세로 스크롤바(트랙+썸) 표시. 거래대금 미끼 + 색상 수익률 + 코드 인쇄.",
+ "tags": [
+  "extreme",
+  "zero-margin",
+  "right-edge-numbers",
+  "scrollbar",
+  "trade-value-decoy",
+  "color-only-rate",
+  "narrow-900"
+ ],
+ "rows": [
+  {
+   "name": "카라반케이디이",
+   "quantity": "80",
+   "profitRate": "+42.70",
+   "code": "032570",
+   "averagePrice": "42540",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "78,254,686"
+    ]
+   }
+  },
+  {
+   "name": "뉴인텍",
+   "quantity": "2",
+   "profitRate": "+23.65",
+   "code": "012340",
+   "averagePrice": "47428",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "5,049,820"
+    ]
+   }
+  },
+  {
+   "name": "알파홀딩스",
+   "quantity": "86",
+   "profitRate": "+43.35",
+   "code": "117670",
+   "averagePrice": "3990",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "32,974,651"
+    ]
+   }
+  },
+  {
+   "name": "브이케이",
+   "quantity": "30",
+   "profitRate": "+47.29",
+   "code": "048760",
+   "averagePrice": "51993",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "15,793,646"
+    ]
+   }
+  },
+  {
+   "name": "옴니텔",
+   "quantity": "18",
+   "profitRate": "+41.42",
+   "code": "057680",
+   "averagePrice": "58757",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "82,550,461"
+    ]
+   }
+  },
+  {
+   "name": "농우바이오",
+   "quantity": "69",
+   "profitRate": "+20.43",
+   "code": "054050",
+   "averagePrice": "49713",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "81,240,217"
+    ]
+   }
+  },
+  {
+   "name": "포바이포",
+   "quantity": "9",
+   "profitRate": "+30.26",
+   "code": "389140",
+   "averagePrice": "4340",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "97,666,019"
+    ]
+   }
+  },
+  {
+   "name": "크라우드웍스",
+   "quantity": "167",
+   "profitRate": "-23.29",
+   "code": "355390",
+   "averagePrice": "17139",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "97,280,004"
+    ]
+   }
+  },
+  {
+   "name": "모토닉",
+   "quantity": "17",
+   "profitRate": "+50.39",
+   "code": "009680",
+   "averagePrice": "32613",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "88,740,454"
+    ]
+   }
+  },
+  {
+   "name": "한솔시큐어",
+   "quantity": "2",
+   "profitRate": "-15.09",
+   "code": "070300",
+   "averagePrice": "30116",
+   "codeVisible": true,
+   "distractors": {
+    "quantity": [
+     "24,979,346"
+    ]
+   }
+  }
+ ]
+}

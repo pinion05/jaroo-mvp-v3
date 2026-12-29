@@ -1,0 +1,178 @@
+{
+ "id": "adv-a-014",
+ "broker": "kiwoom",
+ "app": "키움증권",
+ "screen": "투자현황",
+ "image": "adv-a-014.png",
+ "synthetic": true,
+ "source": "adversarial-v1 agent-a 숫자 함정(거래량·금액 미끼)",
+ "notes": "style=volume_mixed rate=arrow summary=True avg=hidden(매입금액 미끼) size=1080x2400",
+ "tags": [
+  "adversarial-v1",
+  "agent-a",
+  "volume_mixed",
+  "volume-trap"
+ ],
+ "rows": [
+  {
+   "name": "이트로닉스",
+   "quantity": "105",
+   "profitRate": "+82.00",
+   "code": "013090",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,363,750",
+     "707,175"
+    ],
+    "averagePrice": [
+     "707,175"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 은행고배당플러스TOP10",
+   "quantity": "1",
+   "profitRate": "+36.78",
+   "code": "466940",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,110,418",
+     "17,559"
+    ],
+    "averagePrice": [
+     "17,559"
+    ]
+   }
+  },
+  {
+   "name": "나노스",
+   "quantity": "1",
+   "profitRate": "+25.86",
+   "code": "151910",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,881,031",
+     "4,792"
+    ],
+    "averagePrice": [
+     "4,792"
+    ]
+   }
+  },
+  {
+   "name": "그래피",
+   "quantity": "1",
+   "profitRate": "+79.66",
+   "code": "318060",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,045,373",
+     "2,082"
+    ],
+    "averagePrice": [
+     "2,082"
+    ]
+   }
+  },
+  {
+   "name": "에프엔에스테크",
+   "quantity": "1",
+   "profitRate": "+44.00",
+   "code": "083500",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,832,987",
+     "109,484"
+    ],
+    "averagePrice": [
+     "109,484"
+    ]
+   }
+  },
+  {
+   "name": "한국통신데이타",
+   "quantity": "1",
+   "profitRate": "+79.30",
+   "code": "045760",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "6,179,199",
+     "24,613"
+    ],
+    "averagePrice": [
+     "24,613"
+    ]
+   }
+  },
+  {
+   "name": "TIGER 글로벌온디바이스AI",
+   "quantity": "9",
+   "profitRate": "-29.80",
+   "code": "480310",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,615,920",
+     "664,767"
+    ],
+    "averagePrice": [
+     "664,767"
+    ]
+   }
+  },
+  {
+   "name": "PLUS 글로벌휴머노이드로봇액티브",
+   "quantity": "229",
+   "profitRate": "+39.29",
+   "code": "0035T0",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "3,673,848",
+     "8,930,313"
+    ],
+    "averagePrice": [
+     "8,930,313"
+    ]
+   }
+  },
+  {
+   "name": "CMG제약",
+   "quantity": "21",
+   "profitRate": "+40.20",
+   "code": "058820",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "8,874,112",
+     "142,296"
+    ],
+    "averagePrice": [
+     "142,296"
+    ]
+   }
+  },
+  {
+   "name": "KODEX 구리선물(H)",
+   "quantity": "1",
+   "profitRate": "+2.00",
+   "code": "138910",
+   "codeVisible": false,
+   "distractors": {
+    "quantity": [
+     "5,648,026",
+     "34,788"
+    ],
+    "averagePrice": [
+     "34,788"
+    ]
+   }
+  }
+ ]
+}
