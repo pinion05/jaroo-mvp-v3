@@ -385,6 +385,52 @@ test('getNaverCurrentQuotes limits concurrent Naver mobile quote fetches', async
   assert.deepEqual(result.missing, []);
 });
 
+test('getNaverCurrentQuotes 기본 동시성은 대량 묶음에서 16까지 올라 왕복 라운드를 줄인다', async () => {
+  const { getNaverCurrentQuotes } = await import('../src/crawlers/current-quotes.js');
+  const originalEnv = process.env.NAVER_CURRENT_QUOTES_CONCURRENCY;
+  delete process.env.NAVER_CURRENT_QUOTES_CONCURRENCY;
+
+  try {
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const codes = Array.from({ length: 32 }, (_, index) => String(index + 1).padStart(6, '0'));
+
+    const result = await getNaverCurrentQuotes(codes, {
+      naverQuoteFetcher: async (code) => {
+        inFlight += 1;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+          return {
+            market: 'KR',
+            code,
+            ticker: null,
+            price: Number(code),
+            currency: 'KRW',
+            asOf: '2026-12-29T09:00:00+09:00',
+            source: 'naver-finance',
+            status: 'ok',
+          };
+        } finally {
+          inFlight -= 1;
+        }
+      },
+    });
+
+    // 동시성 4 였다면 32종목 = 8 라운드. 11인 원장(108종목)이 7.5초 걸린 원인.
+    assert.equal(maxInFlight, 16);
+    assert.equal(result.items.length, 32);
+    assert.deepEqual(result.missing, []);
+  } finally {
+    if (originalEnv === undefined) {
+      delete process.env.NAVER_CURRENT_QUOTES_CONCURRENCY;
+    } else {
+      process.env.NAVER_CURRENT_QUOTES_CONCURRENCY = originalEnv;
+    }
+  }
+});
+
 test('getCurrentQuotes uses Naver KR quotes first without blocking on KRX snapshot', async () => {
   const { getCurrentQuotes } = await import('../src/crawlers/current-quotes.js');
   let krxCalled = false;
